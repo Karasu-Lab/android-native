@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.16.7](https://github.com/Karasu-Lab/android-native/compare/v1.16.6...v1.16.7) (2026-11-28)
+
+
+### Bug Fixes
+
+* provide the POM dependencies to the license configuration as a provider ([61d96b3](https://github.com/Karasu-Lab/android-native/commit/61d96b31f8276d02c3cea8aa36693f8b6362d989))
+* resolve the library POM files as artifacts for the license catalog ([1f70f8c](https://github.com/Karasu-Lab/android-native/commit/1f70f8ccfdc9acb32a050d8c897b34404adc262f))
+
 ## [1.16.6](https://github.com/Karasu-Lab/android-native/compare/v1.16.5...v1.16.6) (2026-11-28)
 
 
