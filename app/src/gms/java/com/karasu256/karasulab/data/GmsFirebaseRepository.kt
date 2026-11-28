@@ -51,10 +51,10 @@ class GmsFirebaseRepository @Inject constructor(
 
     override fun <T : Any> remoteConfigValue(key: String, defaultValue: T): T {
         val value = Firebase.remoteConfig.getValue(key)
-        if (value.source == FirebaseRemoteConfigValue.ValueSource.STATIC) return defaultValue
+        if (value.source == FirebaseRemoteConfigValue.VALUE_SOURCE_STATIC) return defaultValue
         val raw = value.asString()
         if (raw.isBlank()) return defaultValue
         @Suppress("UNCHECKED_CAST")
-        return json.decodeFromString(serializer(defaultValue::class), raw) as T
+        return json.decodeFromString(serializer(defaultValue::class.java), raw) as T
     }
 }
