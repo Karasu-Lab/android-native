@@ -7,18 +7,14 @@ import com.google.firebase.analytics.FirebaseAnalytics
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import com.google.firebase.crashlytics.crashlytics
-import com.google.firebase.remoteconfig.FirebaseRemoteConfigValue
 import com.google.firebase.remoteconfig.remoteConfig
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.serializer
 
 @Singleton
 class GmsFirebaseRepository @Inject constructor(
     @param:ApplicationContext private val context: Context,
-    private val json: Json,
 ) : FirebaseRepository {
     override fun initialize() {
         FirebaseApp.initializeApp(context)
@@ -51,10 +47,14 @@ class GmsFirebaseRepository @Inject constructor(
 
     override fun <T : Any> remoteConfigValue(key: String, defaultValue: T): T {
         val value = Firebase.remoteConfig.getValue(key)
-        if (value.source == FirebaseRemoteConfigValue.ValueSource.STATIC) return defaultValue
-        val raw = value.asString()
-        if (raw.isBlank()) return defaultValue
+        if (value.asString().isBlank()) return defaultValue
         @Suppress("UNCHECKED_CAST")
-        return json.decodeFromString(serializer(defaultValue::class), raw) as T
+        return when (defaultValue) {
+            is Boolean -> value.asBoolean()
+            is Long -> value.asLong()
+            is Double -> value.asDouble()
+            is String -> value.asString()
+            else -> defaultValue
+        } as T
     }
 }

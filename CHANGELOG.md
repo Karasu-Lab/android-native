@@ -1,5 +1,27 @@
 # Changelog
 
+## [1.17.3](https://github.com/Karasu-Lab/android-native/compare/v1.17.2...v1.17.3) (2026-11-28)
+
+
+### Bug Fixes
+
+* read the remote config flag as a boolean parameter ([79a3e0b](https://github.com/Karasu-Lab/android-native/commit/79a3e0b48c9413c9a8ff05bf03c1d09b66b83298))
+
+## [1.17.2](https://github.com/Karasu-Lab/android-native/compare/v1.17.1...v1.17.2) (2026-11-28)
+
+
+### Bug Fixes
+
+* fall back to the default remote config value when the value is blank ([071889a](https://github.com/Karasu-Lab/android-native/commit/071889aa721f4300bc5b1f70752912ae382623a4))
+
+## [1.17.1](https://github.com/Karasu-Lab/android-native/compare/v1.17.0...v1.17.1) (2026-11-28)
+
+
+### Bug Fixes
+
+* publish the release build to Google Play from every branch ([d9c9312](https://github.com/Karasu-Lab/android-native/commit/d9c93123d697968d8326233b8df1581230c3c2ec))
+* use the remote config value source constant and the class based serializer lookup ([af598b4](https://github.com/Karasu-Lab/android-native/commit/af598b466ac2d7f23a1cdf0206bac524fb934382))
+
 ## [1.17.0](https://github.com/Karasu-Lab/android-native/compare/v1.16.7...v1.17.0) (2026-11-28)
 
 

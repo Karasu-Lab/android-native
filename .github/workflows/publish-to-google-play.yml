@@ -86,15 +86,9 @@ jobs:
       - name: Determine build variant
         id: variant
         run: |
-          if [ "${{ github.ref }}" = "refs/heads/preview" ]; then
-            echo "tasks=:app:assembleGmsDebug :app:bundleGmsDebug" >> "$GITHUB_OUTPUT"
-            echo "apk_dir=app/build/outputs/apk/gms/debug" >> "$GITHUB_OUTPUT"
-            echo "bundle_path=app/build/outputs/bundle/gmsDebug/app-gms-debug.aab" >> "$GITHUB_OUTPUT"
-          else
-            echo "tasks=:app:assembleGmsRelease :app:bundleGmsRelease" >> "$GITHUB_OUTPUT"
-            echo "apk_dir=app/build/outputs/apk/gms/release" >> "$GITHUB_OUTPUT"
-            echo "bundle_path=app/build/outputs/bundle/gmsRelease/app-gms-release.aab" >> "$GITHUB_OUTPUT"
-          fi
+          echo "tasks=:app:assembleGmsRelease :app:bundleGmsRelease" >> "$GITHUB_OUTPUT"
+          echo "apk_dir=app/build/outputs/apk/gms/release" >> "$GITHUB_OUTPUT"
+          echo "bundle_path=app/build/outputs/bundle/gmsRelease/app-gms-release.aab" >> "$GITHUB_OUTPUT"
 
       - name: Prepare Play Store signing key
         env:
