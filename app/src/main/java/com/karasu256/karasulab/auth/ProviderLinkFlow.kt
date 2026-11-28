@@ -34,7 +34,10 @@ open class ProviderLinkFlow(
         ): ProviderLinkFlow =
             when (providerId) {
                 "google" if BuildConfig.GMS_AVAILABLE &&
-                    !firebaseRepository.remoteConfigValue(RemoteConfig.KEY, RemoteConfig()).is_oauth_client_web_google_enabled ->
+                    !firebaseRepository.remoteConfigValue(
+                        RemoteConfig.IS_OAUTH_CLIENT_WEB_GOOGLE_ENABLED,
+                        RemoteConfig().is_oauth_client_web_google_enabled,
+                    ) ->
                     GoogleLinkFlow(authRepository, linkedProviderRepository)
                 "minecraft" -> MinecraftLinkFlow(authRepository, linkedProviderRepository)
                 else -> ProviderLinkFlow(authRepository, linkedProviderRepository)
