@@ -4,6 +4,8 @@ import java.net.URL
 import java.util.Properties
 import javax.xml.parsers.DocumentBuilderFactory
 import org.gradle.api.DefaultTask
+import org.gradle.api.artifacts.component.ModuleComponentIdentifier
+import org.gradle.api.artifacts.result.ResolvedArtifactResult
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.provider.ListProperty
 import org.gradle.api.provider.Property
@@ -39,7 +41,7 @@ abstract class GenerateLicensesTask : DefaultTask() {
 
     @get:InputFiles
     @get:PathSensitive(PathSensitivity.NONE)
-    abstract val artifactFiles: ListProperty<File>
+    abstract val pomFiles: ListProperty<File>
 
     @get:OutputDirectory
     abstract val outputDirectory: DirectoryProperty
@@ -72,6 +74,16 @@ SOFTWARE.
 
     @TaskAction
     fun generate() {
+        val pomIndex = pomFiles.get().mapNotNull { file ->
+            val versionDir = file.parentFile?.parentFile
+            val nameDir = versionDir?.parentFile
+            val groupDir = nameDir?.parentFile
+            if (versionDir == null || nameDir == null || groupDir == null) {
+                null
+            } else {
+                "${groupDir.name}:${nameDir.name}:${versionDir.name}" to file
+            }
+        }.toMap()
         val entries = linkedMapOf<String, List<String>>()
         dependencyCoordinates.get().forEach { coordinate ->
             val parts = coordinate.split(":")
@@ -81,7 +93,7 @@ SOFTWARE.
                 val version = parts.drop(2).joinToString(":")
                 val key = "$group:$name"
                 if (!entries.containsKey(key)) {
-                    val licenses = findLicenses(group, name, version)
+                    val licenses = findLicenses(group, name, version, pomIndex)
                     val text = licenseTextFor(licenses.first, licenses.second)
                     entries[key] = listOf(name, group, version, licenses.first, licenses.second, text)
                 }
@@ -156,8 +168,14 @@ SOFTWARE.
         }
     }
 
-    private fun findLicenses(group: String, name: String, version: String, depth: Int = 0): Pair<String, String> {
-        val pom = findPom(group, name, version) ?: return "" to ""
+    private fun findLicenses(
+        group: String,
+        name: String,
+        version: String,
+        pomIndex: Map<String, File>,
+        depth: Int = 0,
+    ): Pair<String, String> {
+        val pom = findPom(group, name, version, pomIndex) ?: return "" to ""
         val document = runCatching {
             DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(pom)
         }.getOrNull() ?: return "" to ""
@@ -176,14 +194,15 @@ SOFTWARE.
                 val parentName = parent.getElementsByTagName("artifactId").item(0)?.textContent?.trim().orEmpty()
                 val parentVersion = parent.getElementsByTagName("version").item(0)?.textContent?.trim().orEmpty()
                 if (parentGroup.isNotEmpty() && parentName.isNotEmpty() && parentVersion.isNotEmpty()) {
-                    return findLicenses(parentGroup, parentName, parentVersion, depth + 1)
+                    return findLicenses(parentGroup, parentName, parentVersion, pomIndex, depth + 1)
                 }
             }
         }
         return "" to ""
     }
 
-    private fun findPom(group: String, name: String, version: String): File? {
+    private fun findPom(group: String, name: String, version: String, pomIndex: Map<String, File>): File? {
+        pomIndex["$group:$name:$version"]?.let { return it }
         val base = File(
             gradleUserHome.get(),
             "caches/modules-2/files-2.1/$group/$name/$version",
@@ -468,6 +487,21 @@ androidComponents {
             output.versionName.set("$baseVersionName-${variant.name}-$shortCommit+$appVersionCode")
         }
         val capitalized = variant.name.replaceFirstChar { it.uppercase() }
+        val runtimeClasspath = configurations.getByName("${variant.name}RuntimeClasspath")
+        val pomConfiguration = configurations.create("${variant.name}LicensesPom") {
+            isCanBeResolved = true
+            isCanBeConsumed = false
+            isVisible = false
+        }
+        pomConfiguration.dependencies.addAllLater(
+            providers.provider {
+                runtimeClasspath.incoming.resolutionResult.allComponents
+                    .map { component -> component.id }
+                    .filterIsInstance<ModuleComponentIdentifier>()
+                    .map { id -> dependencies.create("${id.group}:${id.module}:${id.version}@pom") }
+                    .distinct()
+            }
+        )
         val licensesTask = tasks.register<GenerateLicensesTask>("generate${capitalized}Licenses") {
             outputs.upToDateWhen { false }
             dependencyCoordinates.set(
@@ -478,10 +512,9 @@ androidComponents {
             gradleUserHome.set(gradle.gradleUserHomeDir.absolutePath)
             appVersion.set(appVersionName)
             fetchLicenseTexts.set(!isFdroid)
-            artifactFiles.set(
-                configurations.getByName("${variant.name}RuntimeClasspath")
-                    .incoming.artifacts.resolvedArtifacts
-                    .map { results -> results.map { result -> result.file } }
+            pomFiles.set(
+                pomConfiguration.incoming.artifactView { isLenient = true }.artifacts.resolvedArtifacts
+                    .map { results -> results.filterIsInstance<ResolvedArtifactResult>().map { result -> result.file } }
             )
             outputDirectory.set(layout.buildDirectory.dir("generated/licenses/${variant.name}"))
         }
