@@ -494,8 +494,9 @@ androidComponents {
             isVisible = false
         }
         pomConfiguration.dependencies.addAllLater(
-            runtimeClasspath.incoming.resolutionResult.allComponents.map { components ->
-                components.map { component -> component.id }
+            providers.provider {
+                runtimeClasspath.incoming.resolutionResult.allComponents
+                    .map { component -> component.id }
                     .filterIsInstance<ModuleComponentIdentifier>()
                     .map { id -> dependencies.create("${id.group}:${id.module}:${id.version}@pom") }
                     .distinct()
