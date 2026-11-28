@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.17.2](https://github.com/Karasu-Lab/android-native/compare/v1.17.1...v1.17.2) (2026-11-28)
+
+
+### Bug Fixes
+
+* fall back to the default remote config value when the value is blank ([071889a](https://github.com/Karasu-Lab/android-native/commit/071889aa721f4300bc5b1f70752912ae382623a4))
+
 ## [1.17.1](https://github.com/Karasu-Lab/android-native/compare/v1.17.0...v1.17.1) (2026-11-28)
 
 
