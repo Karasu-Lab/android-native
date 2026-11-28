@@ -41,7 +41,10 @@ open class ProviderLoginFlow(
         ): ProviderLoginFlow =
             when (providerId) {
                 "google" if BuildConfig.GMS_AVAILABLE &&
-                    !firebaseRepository.remoteConfigValue(RemoteConfig.KEY, RemoteConfig()).is_oauth_client_web_google_enabled ->
+                    !firebaseRepository.remoteConfigValue(
+                        RemoteConfig.IS_OAUTH_CLIENT_WEB_GOOGLE_ENABLED,
+                        RemoteConfig().is_oauth_client_web_google_enabled,
+                    ) ->
                     GoogleLoginFlow(authRepository)
                 "passkey" -> PasskeyLoginFlow(authRepository, email)
                 else -> ProviderLoginFlow(authRepository)
