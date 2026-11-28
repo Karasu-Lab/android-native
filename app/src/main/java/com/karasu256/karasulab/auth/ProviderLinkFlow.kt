@@ -2,7 +2,9 @@ package com.karasu256.karasulab.auth
 
 import com.karasu256.karasulab.BuildConfig
 import com.karasu256.karasulab.data.AuthRepository
+import com.karasu256.karasulab.data.FirebaseRepository
 import com.karasu256.karasulab.data.LinkedProviderRepository
+import com.karasu256.karasulab.data.RemoteConfig
 
 sealed interface LinkStart {
     data class Browser(val url: String) : LinkStart
@@ -24,9 +26,16 @@ open class ProviderLinkFlow(
     open suspend fun save(providerId: String, credential: String) = Unit
 
     companion object {
-        fun forProvider(providerId: String, authRepository: AuthRepository, linkedProviderRepository: LinkedProviderRepository): ProviderLinkFlow =
+        fun forProvider(
+            providerId: String,
+            authRepository: AuthRepository,
+            linkedProviderRepository: LinkedProviderRepository,
+            firebaseRepository: FirebaseRepository,
+        ): ProviderLinkFlow =
             when (providerId) {
-                "google" if BuildConfig.GMS_AVAILABLE -> GoogleLinkFlow(authRepository, linkedProviderRepository)
+                "google" if BuildConfig.GMS_AVAILABLE &&
+                    !firebaseRepository.remoteConfigValue(RemoteConfig.KEY, RemoteConfig()).is_oauth_client_web_google_enabled ->
+                    GoogleLinkFlow(authRepository, linkedProviderRepository)
                 "minecraft" -> MinecraftLinkFlow(authRepository, linkedProviderRepository)
                 else -> ProviderLinkFlow(authRepository, linkedProviderRepository)
             }

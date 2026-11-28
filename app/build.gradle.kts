@@ -464,6 +464,7 @@ dependencies {
     "gmsImplementation"(libs.firebase.firestore)
     "gmsImplementation"(libs.firebase.crashlytics)
     "gmsImplementation"(libs.firebase.analytics)
+    "gmsImplementation"(libs.firebase.config)
     implementation(libs.multiplatform.settings)
     "gmsImplementation"(libs.compose.markdown)
     "nogmsImplementation"(libs.compose.markdown)
