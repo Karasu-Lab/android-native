@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.17.0](https://github.com/Karasu-Lab/android-native/compare/v1.16.7...v1.17.0) (2026-11-28)
+
+
+### Features
+
+* switch the Google sign-in method with a remote config flag ([d5e3855](https://github.com/Karasu-Lab/android-native/commit/d5e3855d8f077755b8358881d00893af9ff8228f))
+
 ## [1.16.7](https://github.com/Karasu-Lab/android-native/compare/v1.16.6...v1.16.7) (2026-11-28)
 
 
