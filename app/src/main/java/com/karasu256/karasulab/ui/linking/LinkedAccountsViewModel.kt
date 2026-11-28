@@ -8,6 +8,7 @@ import com.karasu256.karasulab.auth.CredentialProvider
 import com.karasu256.karasulab.auth.LinkStart
 import com.karasu256.karasulab.auth.ProviderLinkFlow
 import com.karasu256.karasulab.data.AuthRepository
+import com.karasu256.karasulab.data.FirebaseRepository
 import com.karasu256.karasulab.data.LinkedProviderRepository
 import com.karasu256.karasulab.data.OAuthProvider
 import com.karasu256.karasulab.data.ProviderClient
@@ -61,6 +62,7 @@ class LinkedAccountsViewModel @Inject constructor(
     private val authRepository: AuthRepository,
     private val linkedProviderRepository: LinkedProviderRepository,
     private val securityRepository: SecurityRepository,
+    private val firebaseRepository: FirebaseRepository,
     profileCache: ProviderProfileCacheRepository,
     clientRepository: ProviderClientRepository,
 ) : ViewModel() {
@@ -136,7 +138,7 @@ class LinkedAccountsViewModel @Inject constructor(
 
     fun link(provider: ProviderClient, credentials: CredentialProvider) {
         if (_uiState.value.busyProviderId != null) return
-        val flow = ProviderLinkFlow.forProvider(provider.providerId, authRepository, linkedProviderRepository)
+        val flow = ProviderLinkFlow.forProvider(provider.providerId, authRepository, linkedProviderRepository, firebaseRepository)
         activeLinkFlow = flow
         _uiState.update { it.copy(busyProviderId = provider.providerId) }
         viewModelScope.launch {

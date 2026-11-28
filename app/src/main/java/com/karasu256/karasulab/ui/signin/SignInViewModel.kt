@@ -12,6 +12,7 @@ import com.karasu256.karasulab.data.AccountRepository
 import com.karasu256.karasulab.data.AuthRepository
 import com.karasu256.karasulab.data.ChallengeOutcome
 import com.karasu256.karasulab.data.EmailChallenge
+import com.karasu256.karasulab.data.FirebaseRepository
 import com.karasu256.karasulab.data.LookupOutcome
 import com.karasu256.karasulab.data.SignInResult
 import com.karasu256.karasulab.data.auth.OAuthCallback
@@ -36,6 +37,7 @@ import javax.inject.Inject
 class SignInViewModel @Inject constructor(
     private val authRepository: AuthRepository,
     private val accountRepository: AccountRepository,
+    private val firebaseRepository: FirebaseRepository,
     callbackHub: OAuthCallbackHub,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(SignInUiState())
@@ -134,7 +136,7 @@ class SignInViewModel @Inject constructor(
 
     fun signInWithPasskey(credentials: CredentialProvider, fromStep: Boolean) {
         val email = _uiState.value.email.takeIf { fromStep }
-        val flow = ProviderLoginFlow.forProvider("passkey", authRepository, email)
+        val flow = ProviderLoginFlow.forProvider("passkey", authRepository, firebaseRepository, email)
         launchBusy(if (fromStep) null else ProviderMethod.Passkey) {
             if (fromStep) _uiState.update { it.copy(passkeyError = null) }
             val start = attempt { flow.start("passkey", _uiState.value.addingAccount, credentials) }
@@ -150,7 +152,7 @@ class SignInViewModel @Inject constructor(
     }
 
     fun signInWithGoogle(credentials: CredentialProvider) {
-        val flow = ProviderLoginFlow.forProvider("google", authRepository)
+        val flow = ProviderLoginFlow.forProvider("google", authRepository, firebaseRepository)
         activeFlow = flow
         launchBusy(ProviderMethod.Google) {
             val start = attempt { flow.start("google", _uiState.value.addingAccount, credentials) }
@@ -199,7 +201,7 @@ class SignInViewModel @Inject constructor(
         _uiState.update { it.copy(step = SignInStep.Email, emailError = error) }
 
     fun signInWithOAuth(providerId: String, credentials: CredentialProvider) {
-        val flow = ProviderLoginFlow.forProvider(providerId, authRepository)
+        val flow = ProviderLoginFlow.forProvider(providerId, authRepository, firebaseRepository)
         activeFlow = flow
         launchBusy(providerId = providerId) {
             val start = attempt { flow.start(providerId, _uiState.value.addingAccount, credentials) }
