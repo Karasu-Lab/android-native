@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.17.1](https://github.com/Karasu-Lab/android-native/compare/v1.17.0...v1.17.1) (2026-11-28)
+
+
+### Bug Fixes
+
+* use the remote config value source constant and the class based serializer lookup ([af598b4](https://github.com/Karasu-Lab/android-native/commit/af598b466ac2d7f23a1cdf0206bac524fb934382))
+
 ## [1.17.0](https://github.com/Karasu-Lab/android-native/compare/v1.16.7...v1.17.0) (2026-11-28)
 
 
