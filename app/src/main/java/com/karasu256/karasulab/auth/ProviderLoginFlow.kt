@@ -2,6 +2,8 @@ package com.karasu256.karasulab.auth
 
 import com.karasu256.karasulab.BuildConfig
 import com.karasu256.karasulab.data.AuthRepository
+import com.karasu256.karasulab.data.FirebaseRepository
+import com.karasu256.karasulab.data.RemoteConfig
 import com.karasu256.karasulab.data.SignInResult
 
 sealed interface LoginStart {
@@ -31,9 +33,16 @@ open class ProviderLoginFlow(
     }
 
     companion object {
-        fun forProvider(providerId: String, authRepository: AuthRepository, email: String? = null): ProviderLoginFlow =
+        fun forProvider(
+            providerId: String,
+            authRepository: AuthRepository,
+            firebaseRepository: FirebaseRepository,
+            email: String? = null,
+        ): ProviderLoginFlow =
             when (providerId) {
-                "google" if BuildConfig.GMS_AVAILABLE -> GoogleLoginFlow(authRepository)
+                "google" if BuildConfig.GMS_AVAILABLE &&
+                    !firebaseRepository.remoteConfigValue(RemoteConfig.KEY, RemoteConfig()).is_oauth_client_web_google_enabled ->
+                    GoogleLoginFlow(authRepository)
                 "passkey" -> PasskeyLoginFlow(authRepository, email)
                 else -> ProviderLoginFlow(authRepository)
             }

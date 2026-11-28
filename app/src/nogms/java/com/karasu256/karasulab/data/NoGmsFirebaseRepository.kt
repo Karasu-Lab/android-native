@@ -14,4 +14,6 @@ class NoGmsFirebaseRepository @Inject constructor() : FirebaseRepository {
     override fun recordException(throwable: Throwable) = Unit
 
     override fun projectInfo(): FirebaseProjectInfo? = null
+
+    override fun <T : Any> remoteConfigValue(key: String, defaultValue: T): T = defaultValue
 }
