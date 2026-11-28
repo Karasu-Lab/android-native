@@ -7,7 +7,6 @@ import com.google.firebase.analytics.FirebaseAnalytics
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import com.google.firebase.crashlytics.crashlytics
-import com.google.firebase.remoteconfig.FirebaseRemoteConfigValue
 import com.google.firebase.remoteconfig.remoteConfig
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
@@ -50,9 +49,7 @@ class GmsFirebaseRepository @Inject constructor(
         }
 
     override fun <T : Any> remoteConfigValue(key: String, defaultValue: T): T {
-        val value = Firebase.remoteConfig.getValue(key)
-        if (value.source == FirebaseRemoteConfigValue.VALUE_SOURCE_STATIC) return defaultValue
-        val raw = value.asString()
+        val raw = Firebase.remoteConfig.getValue(key).asString()
         if (raw.isBlank()) return defaultValue
         @Suppress("UNCHECKED_CAST")
         return json.decodeFromString(serializer(defaultValue::class.java), raw) as T
