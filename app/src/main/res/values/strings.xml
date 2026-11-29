@@ -84,6 +84,7 @@
     <string name="debug_api_server_section">APIサーバーのホスト</string>
     <string name="debug_auth_server_section">認証APIサーバーのホスト</string>
     <string name="debug_server_version">サーバーバージョン</string>
+    <string name="debug_app_version_section">アプリバージョン</string>
     <string name="debug_branch">ブランチ</string>
     <string name="debug_unavailable">診断情報を取得できませんでした</string>
     <string name="debug_fingerprint_section">フィンガープリント</string>
@@ -122,7 +123,6 @@
     <string name="profile_icon">アイコン</string>
     <string name="profile_change_icon">アイコンを変更</string>
     <string name="profile_upload_icon">新しいアイコンをアップロード</string>
-    <string name="profile_use_provider_icon">連携したアカウントのアイコン</string>
     <string name="profile_delete_icon">アイコンを削除</string>
     <string name="profile_icon_changed">アイコンを変更しました</string>
     <string name="profile_upload_failed">アイコンのアップロードに失敗しました</string>

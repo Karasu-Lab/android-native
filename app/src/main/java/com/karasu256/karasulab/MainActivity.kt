@@ -11,7 +11,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
-import com.karasu256.karasulab.components.ui.theme.AppTheme
+import com.karasu256.karasulab.theme.AppTheme
 import com.karasu256.karasulab.data.auth.NativeOAuthCallbackUri
 import com.karasu256.karasulab.data.auth.OAuthCallbackHub
 import com.karasu256.karasulab.routes.AppRoutes

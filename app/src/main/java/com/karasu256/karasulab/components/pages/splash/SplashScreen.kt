@@ -20,7 +20,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import com.karasu256.karasulab.R
-import com.karasu256.karasulab.components.ui.theme.preloadAppFonts
+import com.karasu256.karasulab.theme.preloadAppFonts
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch

@@ -1,21 +1,27 @@
 # AGENTS.md
 
-## パッケージ構成
+## Package structure
 
-ルートパッケージは `com.karasu256.karasulab` です。
+The root package is `com.karasu256.karasulab`.
 
-- `api`: インターフェースを配置する場所。Firebase のインターフェース、OAuth フローのインターフェースを置きます。
-- `api.client`: api.karasu256.com へのクライアント `ApiClient` と、api-auth.karasu256.com へのクライアント `AuthClient` を切り出して、リクエスト群を置きます。
-- `components.ui`: UI コンポーネントを責務ごとにフォルダ分けして配置します。
-- `components.pages`: ビューモデルとスクリーンをセットで隣接して置き、ページごとにフォルダ分けを行います。
-- `utils`: 各コンポーネントや API で乱雑に置かれたプライベートメソッドや同一の処理を、責務ごとに `...Utils` クラスとして配置します。
-- `logging`: ロギングを配置します。
-- `errors`: カスタムのエラークラスや enum をまとめます。
-- `routes`: Compose Destinations のルーティングをまとめます。
+- `api`: Where interfaces live. Holds the Firebase interfaces and the OAuth flow interfaces.
+- `api.client`: Holds the requests, split into the `ApiClient` for api.karasu256.com and the `AuthClient` for api-auth.karasu256.com.
+- `components.ui`: UI components, foldered by responsibility.
+- `components.pages`: Screens and view models placed next to each other as a set, foldered per page.
+- `utils`: Private methods and shared logic that would otherwise be scattered across components and APIs, grouped by responsibility into `...Utils` classes.
+- `logging`: Logging.
+- `errors`: Custom error classes and enums.
+- `routes`: Compose Destinations routing.
+- `theme`: The Compose theme.
 
-## ルール
+## Rules
 
-- パッケージを発明しないこと。新しいコードは上記のパッケージ構成の範囲に配置すること。
-- 上記のパッケージ構成のルールに従うこと。
-- 単発目的の定数はコンポーネントのデフォルト値へ移動させること。拡張予定がないのに作られた定数はインラインにすること。
-- 各バリアントには GMS なしパターンにダミーの Firebase クラスを配置し、各パターンを細かく制御できるようにすること。
+- Do not invent packages. Place new code within the package structure above.
+- Follow the package structure rules above.
+- Move single-purpose constants into the defaults of the component that uses them. Inline constants that were created without any plan to extend them.
+- Give every variant dummy Firebase classes for the no-GMS pattern, so each pattern can be controlled in detail.
+- Show loading UI elements as skeletons.
+- Do not turn content that exists in cache into a skeleton.
+- Do not hide everything that is loading.
+- Show elements that cannot be operated in a disabled state instead of hiding them.
+- Show elements that cannot be operated because they are loading in a disabled state instead of hiding them.

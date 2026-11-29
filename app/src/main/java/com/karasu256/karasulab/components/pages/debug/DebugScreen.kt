@@ -70,6 +70,15 @@ fun DebugScreen(
                 )
             }
         }
+        SectionHeader(text = stringResource(R.string.debug_app_version_section))
+        SettingsGroup {
+            item {
+                SettingsItem(
+                    title = stringResource(R.string.debug_branch),
+                    description = info?.branch ?: stringResource(R.string.debug_unavailable),
+                )
+            }
+        }
         info?.let { connection ->
             SectionHeader(text = stringResource(R.string.debug_api_server_section))
             SettingsGroup {
@@ -78,12 +87,6 @@ fun DebugScreen(
                     SettingsItem(
                         title = stringResource(R.string.debug_server_version),
                         description = serverVersions.api ?: stringResource(R.string.debug_unavailable),
-                    )
-                }
-                item {
-                    SettingsItem(
-                        title = stringResource(R.string.debug_branch),
-                        description = connection.branch ?: stringResource(R.string.debug_unavailable),
                     )
                 }
             }

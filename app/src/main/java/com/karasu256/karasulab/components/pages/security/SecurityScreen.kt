@@ -13,7 +13,7 @@ import androidx.compose.material.icons.filled.Fingerprint
 import androidx.compose.material.icons.filled.Password
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,9 +37,12 @@ import com.karasu256.karasulab.components.ui.settings.IconTile
 import com.karasu256.karasulab.components.ui.settings.SectionHeader
 import com.karasu256.karasulab.components.ui.settings.SettingsGroup
 import com.karasu256.karasulab.components.ui.settings.SettingsItem
+import com.karasu256.karasulab.components.ui.settings.SettingsItemSkeleton
+import com.karasu256.karasulab.components.ui.settings.SkeletonBar
 import com.karasu256.karasulab.components.ui.settings.Tone
 import com.karasu256.karasulab.components.ui.state.EmptyText
 import com.karasu256.karasulab.components.ui.state.ErrorRetry
+import com.karasu256.karasulab.theme.appIconButtonColors
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
@@ -73,9 +76,22 @@ fun SecurityScreen(
         if (state.loadFailed) {
             ErrorRetry(message = stringResource(R.string.load_error), onRetry = viewModel::load)
         }
-        if (settings != null) {
-            SettingsGroup {
-                item {
+        SettingsGroup {
+            item {
+                if (settings == null) {
+                    SettingsItem(
+                        title = stringResource(R.string.security_password),
+                        descriptionContent = if (state.loading) {
+                            { SkeletonBar(width = 80.dp, height = 12.dp) }
+                        } else {
+                            null
+                        },
+                        leading = { IconTile(Icons.Filled.Password, Tone.Primary) },
+                        onClick = viewModel::openPasswordDialog,
+                        enabled = false,
+                        chevron = true,
+                    )
+                } else {
                     SettingsItem(
                         title = stringResource(R.string.security_password),
                         description = if (settings.hasPassword) "••••••••" else stringResource(R.string.security_password_not_set),
@@ -85,21 +101,32 @@ fun SecurityScreen(
                     )
                 }
             }
-            SectionHeader(
-                text = stringResource(R.string.passkey_title),
-                action = {
-                    IconButton(onClick = { viewModel.addPasskey(credentials) }, enabled = !state.registering) {
-                        if (state.registering) {
-                            CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
-                        } else {
-                            Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.passkey_register))
-                        }
+        }
+        SectionHeader(
+            text = stringResource(R.string.passkey_title),
+            action = {
+                FilledIconButton(onClick = { viewModel.addPasskey(credentials) }, enabled = !state.registering && settings != null, colors = appIconButtonColors()) {
+                    if (state.registering) {
+                        CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                    } else {
+                        Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.passkey_register))
                     }
-                },
-            )
-            if (settings.passkeys.isEmpty()) {
+                }
+            },
+        )
+        when {
+            settings == null -> {
+                if (state.loading) {
+                    SettingsGroup {
+                        item { SettingsItemSkeleton(leading = { IconTile(Icons.Filled.Fingerprint, Tone.Neutral) }) }
+                        item { SettingsItemSkeleton(leading = { IconTile(Icons.Filled.Fingerprint, Tone.Neutral) }) }
+                    }
+                }
+            }
+            settings.passkeys.isEmpty() -> {
                 EmptyText(stringResource(R.string.passkey_none))
-            } else {
+            }
+            else -> {
                 SettingsGroup {
                     settings.passkeys.forEach { passkey ->
                         item {
@@ -108,9 +135,10 @@ fun SecurityScreen(
                                 description = passkey.createdOn,
                                 leading = { IconTile(Icons.Filled.Fingerprint, Tone.Neutral) },
                                 trailing = {
-                                    IconButton(
+                                    FilledIconButton(
                                         onClick = { viewModel.askDeletePasskey(passkey) },
                                         enabled = state.deletingPasskeyId != passkey.id,
+                                        colors = appIconButtonColors(),
                                     ) {
                                         if (state.deletingPasskeyId == passkey.id) {
                                             CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
@@ -124,16 +152,17 @@ fun SecurityScreen(
                     }
                 }
             }
-            SectionHeader(text = stringResource(R.string.danger_title))
-            SettingsGroup {
-                item {
-                    SettingsItem(
-                        title = stringResource(R.string.danger_delete_account),
-                        leading = { IconTile(Icons.Filled.DeleteForever, Tone.Error) },
-                        onClick = viewModel::openDeleteDialog,
-                        destructive = true,
-                    )
-                }
+        }
+        SectionHeader(text = stringResource(R.string.danger_title))
+        SettingsGroup {
+            item {
+                SettingsItem(
+                    title = stringResource(R.string.danger_delete_account),
+                    leading = { IconTile(Icons.Filled.DeleteForever, Tone.Error) },
+                    onClick = viewModel::openDeleteDialog,
+                    enabled = settings != null,
+                    destructive = true,
+                )
             }
         }
 

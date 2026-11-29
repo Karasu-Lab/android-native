@@ -8,7 +8,6 @@ import androidx.compose.material.icons.filled.PhoneAndroid
 import androidx.compose.material.icons.filled.PhoneIphone
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -21,6 +20,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.karasu256.karasulab.R
 import com.karasu256.karasulab.data.ActiveSession
+import com.karasu256.karasulab.components.ui.button.RoundIconButton
 import com.karasu256.karasulab.components.ui.dialog.ConfirmDialog
 import com.karasu256.karasulab.components.ui.layout.SettingsScaffold
 import com.karasu256.karasulab.components.ui.settings.IconTile
@@ -107,16 +107,12 @@ private fun SessionItem(session: ActiveSession, revoking: Boolean, onRevoke: () 
             }
             IconTile(icon, if (session.current) Tone.Primary else Tone.Neutral)
         },
-        trailing = if (session.current) {
-            null
-        } else {
-            {
-                IconButton(onClick = onRevoke, enabled = !revoking) {
-                    if (revoking) {
-                        CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
-                    } else {
-                        Icon(Icons.Filled.LinkOff, contentDescription = stringResource(R.string.active_sessions_revoke))
-                    }
+        trailing = {
+            RoundIconButton(onClick = onRevoke, enabled = !session.current && !revoking) {
+                if (revoking) {
+                    CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                } else {
+                    Icon(Icons.Filled.LinkOff, contentDescription = stringResource(R.string.active_sessions_revoke))
                 }
             }
         },

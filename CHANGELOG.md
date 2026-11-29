@@ -1,5 +1,54 @@
 # Changelog
 
+## [1.24.0](https://github.com/Karasu-Lab/android-native/compare/v1.23.1...v1.24.0) (2026-11-29)
+
+
+### Features
+
+* give the shell layout a frosted glass header component ([c7d994f](https://github.com/Karasu-Lab/android-native/commit/c7d994f0c9ee53967deac645ae812f6902098ef6))
+
+## [1.23.1](https://github.com/Karasu-Lab/android-native/compare/v1.23.0...v1.23.1) (2026-11-29)
+
+
+### Bug Fixes
+
+* keep item names and icons real on the security screen skeletons ([30a82cd](https://github.com/Karasu-Lab/android-native/commit/30a82cdfdb6041a46dfe91c0581b440583ef28c1))
+
+## [1.23.0](https://github.com/Karasu-Lab/android-native/compare/v1.22.0...v1.23.0) (2026-11-29)
+
+
+### Features
+
+* always show the session revoke button, disabled for the current session ([e8eaf2f](https://github.com/Karasu-Lab/android-native/commit/e8eaf2f1721aac21a51021e1dc626336445b6613))
+
+## [1.22.0](https://github.com/Karasu-Lab/android-native/compare/v1.21.0...v1.22.0) (2026-11-29)
+
+
+### Features
+
+* split the provider link button into a UI component ([970e644](https://github.com/Karasu-Lab/android-native/commit/970e64499d94f8e3e9ea61b5547ae1b25c1c6002))
+
+## [1.21.0](https://github.com/Karasu-Lab/android-native/compare/v1.20.1...v1.21.0) (2026-11-29)
+
+
+### Features
+
+* move the theme to the theme package, restyle icon buttons and add security skeletons ([8e37d93](https://github.com/Karasu-Lab/android-native/commit/8e37d939e6c9dc2b5de7c5cf2035b9797b22d7ff))
+
+## [1.20.1](https://github.com/Karasu-Lab/android-native/compare/v1.20.0...v1.20.1) (2026-11-29)
+
+
+### Bug Fixes
+
+* show the provider name in the icon sheet ([bb074c8](https://github.com/Karasu-Lab/android-native/commit/bb074c81b0e8215a09da5e12ce979cf42b1e2841))
+
+## [1.20.0](https://github.com/Karasu-Lab/android-native/compare/v1.19.0...v1.20.0) (2026-11-29)
+
+
+### Features
+
+* move the branch item into an app version section ([59caaac](https://github.com/Karasu-Lab/android-native/commit/59caaacbc9d8df89169b27f18315cbf9113d37c4))
+
 ## [1.19.0](https://github.com/Karasu-Lab/android-native/compare/v1.18.0...v1.19.0) (2026-11-29)
 
 

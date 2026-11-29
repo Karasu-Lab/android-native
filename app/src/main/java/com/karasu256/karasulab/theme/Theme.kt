@@ -1,4 +1,4 @@
-package com.karasu256.karasulab.components.ui.theme
+package com.karasu256.karasulab.theme
 import android.app.Activity
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -7,6 +7,8 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
+import androidx.compose.material3.IconButtonColors
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -275,5 +277,31 @@ fun AppTheme(
     typography = AppTypography,
     content = content
   )
+}
+
+@Immutable
+data class FrostedGlassColors(
+    val containerColor: Color,
+    val contentColor: Color,
+)
+
+@Composable
+fun frostedGlassColors(): FrostedGlassColors = FrostedGlassColors(
+    containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.6f),
+    contentColor = MaterialTheme.colorScheme.onSurface,
+)
+
+enum class IconButtonTone { Primary, Secondary }
+
+@Composable
+fun appIconButtonColors(tone: IconButtonTone = IconButtonTone.Primary): IconButtonColors = when (tone) {
+    IconButtonTone.Primary -> IconButtonDefaults.filledIconButtonColors(
+        containerColor = MaterialTheme.colorScheme.primary,
+        contentColor = MaterialTheme.colorScheme.onPrimary,
+    )
+    IconButtonTone.Secondary -> IconButtonDefaults.filledIconButtonColors(
+        containerColor = MaterialTheme.colorScheme.secondary,
+        contentColor = MaterialTheme.colorScheme.onSecondary,
+    )
 }
 

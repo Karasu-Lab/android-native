@@ -4,17 +4,19 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -22,7 +24,6 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -33,7 +34,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -45,12 +45,12 @@ import com.karasu256.karasulab.components.pages.settings.AccountSheet
 import com.karasu256.karasulab.components.ui.avatar.UserAvatar
 import com.karasu256.karasulab.components.ui.state.BusyBar
 import com.karasu256.karasulab.components.ui.state.LoadingView
+import com.karasu256.karasulab.theme.appIconButtonColors
 import com.ramcosta.composedestinations.generated.NavGraphs
 import com.ramcosta.composedestinations.generated.destinations.SettingsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.SignInScreenDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScaffold(
     title: String,
@@ -84,19 +84,45 @@ fun SettingsScaffold(
 
     Scaffold(
         modifier = modifier,
-        topBar = {
-            TopAppBar(
-                title = { Text(text = title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+    ) { padding ->
+        val headerTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 64.dp
+        Box(modifier = Modifier.fillMaxSize()) {
+            Box(modifier = Modifier.padding(bottom = padding.calculateBottomPadding()).fillMaxSize()) {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                    Column(
+                        modifier = Modifier
+                            .widthIn(max = 640.dp)
+                            .fillMaxWidth()
+                            .verticalScroll(rememberScrollState())
+                            .padding(top = headerTop + 8.dp, bottom = 8.dp),
+                    ) {
+                        active?.takeIf { !it.emailVerified }?.let {
+                            EmailVerificationBanner(onSend = menuViewModel::resendVerification)
+                        }
+                        content()
+                    }
+                }
+                BusyBar(active = loading, modifier = Modifier.align(Alignment.TopCenter).padding(top = headerTop))
+                when (menu.busy) {
+                    AccountMenuBusy.SigningOut -> BusyOverlay(stringResource(R.string.settings_signing_out))
+                    AccountMenuBusy.Switching -> BusyOverlay(stringResource(R.string.account_switching))
+                    AccountMenuBusy.None -> Unit
+                }
+            }
+            Header(
+                title = title,
+                modifier = Modifier.align(Alignment.TopCenter),
                 navigationIcon = {
                     if (showBack) {
-                        IconButton(onClick = { navigator.popBackStack() }) {
+                        FilledIconButton(onClick = { navigator.popBackStack() }, colors = appIconButtonColors()) {
                             Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
                         }
                     }
                 },
                 actions = {
                     active?.let { account ->
-                        IconButton(onClick = { sheetOpen = true }) {
+                        FilledIconButton(onClick = { sheetOpen = true }, colors = appIconButtonColors()) {
                             UserAvatar(
                                 id = account.id,
                                 label = account.displayName,
@@ -107,31 +133,6 @@ fun SettingsScaffold(
                     }
                 },
             )
-        },
-        snackbarHost = { SnackbarHost(snackbarHostState) },
-    ) { padding ->
-        Box(modifier = Modifier.padding(padding).fillMaxSize()) {
-            Column(modifier = Modifier.fillMaxSize()) {
-                active?.takeIf { !it.emailVerified }?.let {
-                    EmailVerificationBanner(onSend = menuViewModel::resendVerification)
-                }
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-                    Column(
-                        modifier = Modifier
-                            .widthIn(max = 640.dp)
-                            .fillMaxWidth()
-                            .verticalScroll(rememberScrollState())
-                            .padding(vertical = 8.dp),
-                        content = content,
-                    )
-                }
-            }
-            BusyBar(active = loading, modifier = Modifier.align(Alignment.TopCenter))
-            when (menu.busy) {
-                AccountMenuBusy.SigningOut -> BusyOverlay(stringResource(R.string.settings_signing_out))
-                AccountMenuBusy.Switching -> BusyOverlay(stringResource(R.string.account_switching))
-                AccountMenuBusy.None -> Unit
-            }
         }
     }
 
