@@ -113,7 +113,7 @@ fun ProfileScreen(
                         state.providerIcons.forEach { option ->
                             ListItem(
                                 headlineContent = { Text(option.accountName ?: option.provider.label) },
-                                supportingContent = { Text(stringResource(R.string.profile_use_provider_icon)) },
+                                supportingContent = { Text(option.provider.label) },
                                 modifier = Modifier.clickable { viewModel.useProviderIcon(option) },
                                 leadingContent = {
                                     if (option.provider.id == "minecraft") {
