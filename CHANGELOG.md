@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.24.0](https://github.com/Karasu-Lab/android-native/compare/v1.23.1...v1.24.0) (2026-11-29)
+
+
+### Features
+
+* give the shell layout a frosted glass header component ([c7d994f](https://github.com/Karasu-Lab/android-native/commit/c7d994f0c9ee53967deac645ae812f6902098ef6))
+
 ## [1.23.1](https://github.com/Karasu-Lab/android-native/compare/v1.23.0...v1.23.1) (2026-11-29)
 
 
