@@ -17,6 +17,9 @@ interface ApiClient {
     @GET("meta")
     suspend fun meta(): MetaResponse
 
+    @GET("api/version")
+    suspend fun serverVersion(): ServerVersion
+
     @Multipart
     @POST("user/profile/image")
     suspend fun uploadProfileImage(@Part file: MultipartBody.Part): ProfileImageResponse

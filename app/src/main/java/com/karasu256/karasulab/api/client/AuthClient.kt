@@ -85,6 +85,9 @@ interface AuthClient {
     @GET("api/auth/ok")
     suspend fun ok()
 
+    @GET("api/version")
+    suspend fun serverVersion(): ServerVersion
+
     @GET("api/auth/get-session")
     suspend fun getSession(@Header("Cookie") cookie: String): Response<ResponseBody>
 

@@ -41,6 +41,7 @@ fun DebugScreen(
     viewModel: DebugViewModel = hiltViewModel(),
 ) {
     val info by viewModel.connection.collectAsStateWithLifecycle()
+    val serverVersions by viewModel.serverVersions.collectAsStateWithLifecycle()
     val developerOptionsEnabled by viewModel.developerOptionsEnabled.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
@@ -70,13 +71,29 @@ fun DebugScreen(
             }
         }
         info?.let { connection ->
+            SectionHeader(text = stringResource(R.string.debug_api_server_section))
             SettingsGroup {
                 item { HostItem(connection.api) }
-                item { HostItem(connection.auth) }
+                item {
+                    SettingsItem(
+                        title = stringResource(R.string.debug_server_version),
+                        description = serverVersions.api ?: stringResource(R.string.debug_unavailable),
+                    )
+                }
                 item {
                     SettingsItem(
                         title = stringResource(R.string.debug_branch),
                         description = connection.branch ?: stringResource(R.string.debug_unavailable),
+                    )
+                }
+            }
+            SectionHeader(text = stringResource(R.string.debug_auth_server_section))
+            SettingsGroup {
+                item { HostItem(connection.auth) }
+                item {
+                    SettingsItem(
+                        title = stringResource(R.string.debug_server_version),
+                        description = serverVersions.auth ?: stringResource(R.string.debug_unavailable),
                     )
                 }
             }
@@ -128,7 +145,7 @@ fun DebugScreen(
 private fun HostItem(connection: HostConnection) {
     SettingsItem(
         title = stringResource(R.string.debug_api_host),
-        description = connection.host,
+        description = "https://${connection.host}",
         trailing = {
             when (connection.status) {
                 HostStatus.Connecting -> CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
