@@ -38,6 +38,7 @@ import com.karasu256.karasulab.components.ui.settings.SectionHeader
 import com.karasu256.karasulab.components.ui.settings.SettingsGroup
 import com.karasu256.karasulab.components.ui.settings.SettingsItem
 import com.karasu256.karasulab.components.ui.settings.SettingsItemSkeleton
+import com.karasu256.karasulab.components.ui.settings.SkeletonBar
 import com.karasu256.karasulab.components.ui.settings.Tone
 import com.karasu256.karasulab.components.ui.state.EmptyText
 import com.karasu256.karasulab.components.ui.state.ErrorRetry
@@ -78,7 +79,18 @@ fun SecurityScreen(
         SettingsGroup {
             item {
                 if (settings == null) {
-                    SettingsItemSkeleton()
+                    SettingsItem(
+                        title = stringResource(R.string.security_password),
+                        descriptionContent = if (state.loading) {
+                            { SkeletonBar(width = 80.dp, height = 12.dp) }
+                        } else {
+                            null
+                        },
+                        leading = { IconTile(Icons.Filled.Password, Tone.Primary) },
+                        onClick = viewModel::openPasswordDialog,
+                        enabled = false,
+                        chevron = true,
+                    )
                 } else {
                     SettingsItem(
                         title = stringResource(R.string.security_password),
@@ -106,8 +118,8 @@ fun SecurityScreen(
             settings == null -> {
                 if (state.loading) {
                     SettingsGroup {
-                        item { SettingsItemSkeleton() }
-                        item { SettingsItemSkeleton() }
+                        item { SettingsItemSkeleton(leading = { IconTile(Icons.Filled.Fingerprint, Tone.Neutral) }) }
+                        item { SettingsItemSkeleton(leading = { IconTile(Icons.Filled.Fingerprint, Tone.Neutral) }) }
                     }
                 }
             }
