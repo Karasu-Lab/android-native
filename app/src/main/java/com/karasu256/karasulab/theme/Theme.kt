@@ -279,6 +279,18 @@ fun AppTheme(
   )
 }
 
+@Immutable
+data class FrostedGlassColors(
+    val containerColor: Color,
+    val contentColor: Color,
+)
+
+@Composable
+fun frostedGlassColors(): FrostedGlassColors = FrostedGlassColors(
+    containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.6f),
+    contentColor = MaterialTheme.colorScheme.onSurface,
+)
+
 enum class IconButtonTone { Primary, Secondary }
 
 @Composable
