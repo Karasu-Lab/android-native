@@ -4,8 +4,9 @@ import com.karasu256.karasulab.logging.Log
 import com.karasu256.karasulab.data.local.AccountEntity
 import com.karasu256.karasulab.data.local.AuthTokenEntity
 import com.karasu256.karasulab.data.local.SessionStore
-import com.karasu256.karasulab.data.remote.AuthApi
-import com.karasu256.karasulab.data.remote.GetSessionResponse
+import com.karasu256.karasulab.api.client.AuthClient
+import com.karasu256.karasulab.api.client.GetSessionResponse
+import com.karasu256.karasulab.errors.AccountAlreadySignedInException
 import com.karasu256.karasulab.data.remote.SessionCookie
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -14,11 +15,9 @@ import retrofit2.HttpException
 import javax.inject.Inject
 import javax.inject.Singleton
 
-class AccountAlreadySignedInException(val cookie: SessionCookie) : Exception()
-
 @Singleton
 class SessionTokenExchanger @Inject constructor(
-    private val authApi: AuthApi,
+    private val authClient: AuthClient,
     private val store: SessionStore,
     private val jwtExpiry: JwtExpiry,
     private val json: Json,
@@ -26,7 +25,7 @@ class SessionTokenExchanger @Inject constructor(
     private val mutex = Mutex()
 
     suspend fun exchange(cookie: SessionCookie, rejectKnown: Boolean = false): AuthTokenEntity? {
-        val response = authApi.getSession(cookie.toHeader())
+        val response = authClient.getSession(cookie.toHeader())
         if (response.code() in 401..403) {
             response.errorBody()?.close()
             Log.e(

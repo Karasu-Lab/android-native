@@ -329,10 +329,6 @@ android {
             java.srcDir("src/composeMarkdown/java")
             kotlin.srcDir("src/composeMarkdown/java")
         }
-        getByName("fdroid") {
-            java.srcDirs("src/fdroid/java", "src/nogms/java")
-            kotlin.srcDirs("src/fdroid/java", "src/nogms/java")
-        }
     }
 
     signingConfigs {

@@ -18,8 +18,4 @@ abstract class AppDatabase : RoomDatabase() {
 
     @DeleteTable(tableName = "user_profile")
     class DropUserProfile : AutoMigrationSpec
-
-    companion object {
-        const val NAME = "app.db"
-    }
 }

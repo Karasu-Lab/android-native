@@ -2,8 +2,8 @@ package com.karasu256.karasulab.data
 
 import com.karasu256.karasulab.logging.Log
 import com.karasu256.karasulab.BuildConfig
-import com.karasu256.karasulab.data.remote.AuthApi
-import com.karasu256.karasulab.data.remote.UserApi
+import com.karasu256.karasulab.api.client.ApiClient
+import com.karasu256.karasulab.api.client.AuthClient
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.channelFlow
@@ -20,8 +20,8 @@ import kotlin.time.Duration.Companion.seconds
 
 @Singleton
 class ConnectionRepository @Inject constructor(
-    private val userApi: UserApi,
-    private val authApi: AuthApi,
+    private val apiClient: ApiClient,
+    private val authClient: AuthClient,
 ) {
     fun observe(): Flow<ConnectionInfo> = channelFlow {
         val lock = Mutex()
@@ -38,7 +38,7 @@ class ConnectionRepository @Inject constructor(
         }
 
         launch {
-            val (status, meta) = probe(BuildConfig.API_HOST) { userApi.meta() }
+            val (status, meta) = probe(BuildConfig.API_HOST) { apiClient.meta() }
             update {
                 it.copy(
                     api = HostConnection(
@@ -48,7 +48,7 @@ class ConnectionRepository @Inject constructor(
             }
         }
         launch {
-            val (status) = probe(BuildConfig.AUTH_HOST) { authApi.ok() }
+            val (status) = probe(BuildConfig.AUTH_HOST) { authClient.ok() }
             update { it.copy(auth = it.auth.copy(status = status)) }
         }
     }

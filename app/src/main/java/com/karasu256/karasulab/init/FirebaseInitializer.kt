@@ -1,7 +1,7 @@
 package com.karasu256.karasulab.init
 
 import com.karasu256.karasulab.R
-import com.karasu256.karasulab.data.FirebaseRepository
+import com.karasu256.karasulab.api.FirebaseRepository
 import com.karasu256.karasulab.logging.Log
 import javax.inject.Inject
 

@@ -5,7 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.karasu256.karasulab.data.AccountRepository
 import com.karasu256.karasulab.data.AuthRepository
-import com.karasu256.karasulab.data.remote.attempt
+import com.karasu256.karasulab.errors.attempt
 import com.karasu256.karasulab.data.SignInResult
 import com.karasu256.karasulab.data.auth.NativeOAuthCallbackUri
 import dagger.hilt.android.lifecycle.HiltViewModel

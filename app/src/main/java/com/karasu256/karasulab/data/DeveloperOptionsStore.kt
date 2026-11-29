@@ -14,7 +14,7 @@ import javax.inject.Singleton
 class DeveloperOptionsStore @Inject constructor(
     @ApplicationContext context: Context,
 ) {
-    private val settings: Settings = SharedPreferencesSettings.Factory(context).create(SETTINGS_NAME)
+    private val settings: Settings = SharedPreferencesSettings.Factory(context).create("developer_options")
 
     private val _enabled = MutableStateFlow(settings.getBoolean(ENABLED_KEY, false))
     val enabled: StateFlow<Boolean> = _enabled.asStateFlow()
@@ -25,7 +25,6 @@ class DeveloperOptionsStore @Inject constructor(
     }
 
     companion object {
-        private const val SETTINGS_NAME = "developer_options"
         private const val ENABLED_KEY = "enabled"
     }
 }

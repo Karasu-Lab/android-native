@@ -1,6 +1,6 @@
 package com.karasu256.karasulab.logging
 
-import com.karasu256.karasulab.data.FirebaseRepository
+import com.karasu256.karasulab.api.FirebaseRepository
 
 object Log {
     @Volatile
