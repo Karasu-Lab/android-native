@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.21.0](https://github.com/Karasu-Lab/android-native/compare/v1.20.1...v1.21.0) (2026-11-29)
+
+
+### Features
+
+* move the theme to the theme package, restyle icon buttons and add security skeletons ([8e37d93](https://github.com/Karasu-Lab/android-native/commit/8e37d939e6c9dc2b5de7c5cf2035b9797b22d7ff))
+
 ## [1.20.1](https://github.com/Karasu-Lab/android-native/compare/v1.20.0...v1.20.1) (2026-11-29)
 
 
