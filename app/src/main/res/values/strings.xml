@@ -80,7 +80,10 @@
     <string name="developer_options_tap_remaining">あと %1$d 回タップすると開発者向けオプションが有効になります</string>
     <string name="developer_options_enabled">開発者向けオプションが有効になりました</string>
     <string name="developer_options_already_enabled">開発者向けオプションは既に有効になっています</string>
-    <string name="debug_api_host">接続先ホスト</string>
+    <string name="debug_api_host">接続先</string>
+    <string name="debug_api_server_section">APIサーバーのホスト</string>
+    <string name="debug_auth_server_section">認証APIサーバーのホスト</string>
+    <string name="debug_server_version">サーバーバージョン</string>
     <string name="debug_branch">ブランチ</string>
     <string name="debug_unavailable">診断情報を取得できませんでした</string>
     <string name="debug_fingerprint_section">フィンガープリント</string>
