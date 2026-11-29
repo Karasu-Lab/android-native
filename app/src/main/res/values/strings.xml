@@ -84,6 +84,7 @@
     <string name="debug_api_server_section">APIサーバーのホスト</string>
     <string name="debug_auth_server_section">認証APIサーバーのホスト</string>
     <string name="debug_server_version">サーバーバージョン</string>
+    <string name="debug_app_version_section">アプリバージョン</string>
     <string name="debug_branch">ブランチ</string>
     <string name="debug_unavailable">診断情報を取得できませんでした</string>
     <string name="debug_fingerprint_section">フィンガープリント</string>
