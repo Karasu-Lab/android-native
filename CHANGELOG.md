@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.19.0](https://github.com/Karasu-Lab/android-native/compare/v1.18.0...v1.19.0) (2026-11-29)
+
+
+### Features
+
+* base the API client on /api/v1 ([6a86d8a](https://github.com/Karasu-Lab/android-native/commit/6a86d8a3cb4347fde5aa8385a2e460f84725857c))
+
 ## [1.18.0](https://github.com/Karasu-Lab/android-native/compare/v1.17.4...v1.18.0) (2026-11-29)
 
 
