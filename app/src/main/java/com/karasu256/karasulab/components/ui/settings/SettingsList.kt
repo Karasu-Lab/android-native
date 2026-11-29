@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -27,6 +26,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 @Stable
@@ -84,6 +84,7 @@ fun SettingsItem(
     title: String,
     modifier: Modifier = Modifier,
     description: String? = null,
+    descriptionContent: (@Composable () -> Unit)? = null,
     leading: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
     onClick: (() -> Unit)? = null,
@@ -96,7 +97,7 @@ fun SettingsItem(
     ListItem(
         headlineContent = { Text(text = title, maxLines = 1, overflow = TextOverflow.Ellipsis, color = titleColor) },
         modifier = modifier.then(clickable),
-        supportingContent = description?.let { { Text(text = it, maxLines = 2, overflow = TextOverflow.Ellipsis) } },
+        supportingContent = descriptionContent ?: description?.let { { Text(text = it, maxLines = 2, overflow = TextOverflow.Ellipsis) } },
         leadingContent = leading,
         trailingContent = trailing ?: if (chevron) {
             {
@@ -114,16 +115,26 @@ fun SettingsItem(
 }
 
 @Composable
-fun SettingsItemSkeleton(modifier: Modifier = Modifier) {
-    val color = MaterialTheme.colorScheme.surfaceVariant
+fun SkeletonBar(width: Dp, height: Dp, modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .width(width)
+            .height(height)
+            .clip(RoundedCornerShape(4.dp))
+            .background(MaterialTheme.colorScheme.surfaceVariant),
+    )
+}
+
+@Composable
+fun SettingsItemSkeleton(modifier: Modifier = Modifier, leading: (@Composable () -> Unit)? = null) {
     Row(
         modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(modifier = Modifier.size(24.dp).clip(CircleShape).background(color))
-        Column(modifier = Modifier.padding(start = 16.dp)) {
-            Box(modifier = Modifier.width(120.dp).height(16.dp).clip(RoundedCornerShape(4.dp)).background(color))
-            Box(modifier = Modifier.padding(top = 6.dp).width(80.dp).height(12.dp).clip(RoundedCornerShape(4.dp)).background(color))
+        leading?.invoke()
+        Column(modifier = if (leading != null) Modifier.padding(start = 16.dp) else Modifier) {
+            SkeletonBar(width = 120.dp, height = 16.dp)
+            SkeletonBar(width = 80.dp, height = 12.dp, modifier = Modifier.padding(top = 6.dp))
         }
     }
 }
