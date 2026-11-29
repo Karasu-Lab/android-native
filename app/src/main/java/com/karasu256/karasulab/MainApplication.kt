@@ -5,7 +5,7 @@ import android.content.Context
 import coil3.ImageLoader
 import coil3.SingletonImageLoader
 import coil3.svg.SvgDecoder
-import com.karasu256.karasulab.data.FirebaseRepository
+import com.karasu256.karasulab.api.FirebaseRepository
 import com.karasu256.karasulab.logging.Log
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject

@@ -1,17 +1,17 @@
 package com.karasu256.karasulab.data
 
-import com.karasu256.karasulab.data.remote.OAuthProviderColors
-import com.karasu256.karasulab.data.remote.OAuthProviderResponse
-import com.karasu256.karasulab.data.remote.UserApi
+import com.karasu256.karasulab.api.client.ApiClient
+import com.karasu256.karasulab.api.client.OAuthProviderColors
+import com.karasu256.karasulab.api.client.OAuthProviderResponse
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
 class OAuthProviderRepository @Inject constructor(
-    private val userApi: UserApi,
+    private val apiClient: ApiClient,
 ) {
     suspend fun list(usage: String): List<OAuthProvider> =
-        userApi.oauthProviders(usage).providers.map(OAuthProviderResponse::toModel)
+        apiClient.oauthProviders(usage).providers.map(OAuthProviderResponse::toModel)
 }
 
 internal fun OAuthProviderResponse.toModel() = OAuthProvider(

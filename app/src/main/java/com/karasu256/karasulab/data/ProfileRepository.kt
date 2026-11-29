@@ -3,12 +3,12 @@ package com.karasu256.karasulab.data
 import com.karasu256.karasulab.data.auth.ActiveSessionCookie
 import com.karasu256.karasulab.data.local.SessionStore
 import com.karasu256.karasulab.data.local.requireAccount
-import com.karasu256.karasulab.data.remote.AuthApi
-import com.karasu256.karasulab.data.remote.UpdateImageRequest
-import com.karasu256.karasulab.data.remote.UpdateNameRequest
-import com.karasu256.karasulab.data.remote.UserApi
-import com.karasu256.karasulab.data.remote.apiCall
-import com.karasu256.karasulab.data.remote.ensureSuccess
+import com.karasu256.karasulab.api.client.ApiClient
+import com.karasu256.karasulab.api.client.AuthClient
+import com.karasu256.karasulab.api.client.UpdateImageRequest
+import com.karasu256.karasulab.api.client.UpdateNameRequest
+import com.karasu256.karasulab.errors.apiCall
+import com.karasu256.karasulab.errors.ensureSuccess
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
 import okhttp3.MediaType.Companion.toMediaType
@@ -19,19 +19,19 @@ import javax.inject.Singleton
 
 @Singleton
 class ProfileRepository @Inject constructor(
-    private val authApi: AuthApi,
-    private val userApi: UserApi,
+    private val authClient: AuthClient,
+    private val apiClient: ApiClient,
     private val store: SessionStore,
     private val sessionCookie: ActiveSessionCookie,
 ) {
     suspend fun refresh() {
-        val profile = apiCall { userApi.profile() }
+        val profile = apiCall { apiClient.profile() }
         store.updateProfile(profile.id, profile.name, profile.image)
     }
 
     suspend fun updateName(name: String) {
         val account = store.requireAccount()
-        authApi.updateUserName(sessionCookie.header(), UpdateNameRequest(name)).ensureSuccess()
+        authClient.updateUserName(sessionCookie.header(), UpdateNameRequest(name)).ensureSuccess()
         store.updateProfile(account.id, name, account.image)
     }
 
@@ -42,13 +42,13 @@ class ProfileRepository @Inject constructor(
             "avatar",
             bytes.toRequestBody(mimeType.toMediaType())
         )
-        val response = apiCall { userApi.uploadProfileImage(part) }
+        val response = apiCall { apiClient.uploadProfileImage(part) }
         store.updateProfile(account.id, account.name, response.image)
     }
 
     suspend fun setIcon(url: String?) {
         val account = store.requireAccount()
-        authApi.updateUserImage(
+        authClient.updateUserImage(
             sessionCookie.header(),
             UpdateImageRequest(if (url == null) JsonNull else JsonPrimitive(url))
         ).ensureSuccess()
@@ -56,6 +56,6 @@ class ProfileRepository @Inject constructor(
     }
 
     suspend fun resendVerificationEmail() {
-        authApi.resendVerificationEmail(sessionCookie.header()).ensureSuccess()
+        authClient.resendVerificationEmail(sessionCookie.header()).ensureSuccess()
     }
 }

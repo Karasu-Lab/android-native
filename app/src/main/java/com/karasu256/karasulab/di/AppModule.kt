@@ -8,12 +8,12 @@ import com.karasu256.karasulab.data.auth.JwtExpiry
 import com.karasu256.karasulab.data.local.AppDatabase
 import com.karasu256.karasulab.data.local.RoomSessionStore
 import com.karasu256.karasulab.data.local.SessionStore
-import com.karasu256.karasulab.data.remote.AuthApi
+import com.karasu256.karasulab.api.client.AuthClient
 import com.karasu256.karasulab.data.remote.CustomTokenAuthenticator
 import com.karasu256.karasulab.data.remote.CustomTokenInterceptor
-import com.karasu256.karasulab.data.remote.HttpErrorLoggingInterceptor
+import com.karasu256.karasulab.logging.HttpErrorLoggingInterceptor
 import com.karasu256.karasulab.data.remote.OriginInterceptor
-import com.karasu256.karasulab.data.remote.UserApi
+import com.karasu256.karasulab.api.client.ApiClient
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -70,32 +70,32 @@ object AppModule {
 
     @Provides
     @Singleton
-    fun provideAuthApi(
+    fun provideAuthClient(
         @AuthHttpClient client: OkHttpClient,
         json: Json,
-    ): AuthApi = Retrofit.Builder()
+    ): AuthClient = Retrofit.Builder()
         .baseUrl("https://${BuildConfig.AUTH_HOST}/")
         .client(client)
         .addConverterFactory(json.asConverterFactory(jsonMediaType))
         .build()
-        .create(AuthApi::class.java)
+        .create(AuthClient::class.java)
 
     @Provides
     @Singleton
-    fun provideUserApi(
+    fun provideApiClient(
         @ApiHttpClient client: OkHttpClient,
         json: Json,
-    ): UserApi = Retrofit.Builder()
+    ): ApiClient = Retrofit.Builder()
         .baseUrl("https://${BuildConfig.API_HOST}/")
         .client(client)
         .addConverterFactory(json.asConverterFactory(jsonMediaType))
         .build()
-        .create(UserApi::class.java)
+        .create(ApiClient::class.java)
 
     @Provides
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): AppDatabase =
-        Room.databaseBuilder(context, AppDatabase::class.java, AppDatabase.NAME).build()
+        Room.databaseBuilder(context, AppDatabase::class.java, "app.db").build()
 }
 
 @Module

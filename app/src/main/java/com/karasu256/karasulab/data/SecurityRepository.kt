@@ -1,23 +1,23 @@
 package com.karasu256.karasulab.data
 
 import com.karasu256.karasulab.data.auth.ActiveSessionCookie
-import com.karasu256.karasulab.data.remote.AuthApi
-import com.karasu256.karasulab.data.remote.ChangePasswordRequest
-import com.karasu256.karasulab.data.remote.DeleteUserRequest
-import com.karasu256.karasulab.data.remote.SetPasswordRequest
-import com.karasu256.karasulab.data.remote.apiCall
-import com.karasu256.karasulab.data.remote.ensureSuccess
+import com.karasu256.karasulab.api.client.AuthClient
+import com.karasu256.karasulab.api.client.ChangePasswordRequest
+import com.karasu256.karasulab.api.client.DeleteUserRequest
+import com.karasu256.karasulab.api.client.SetPasswordRequest
+import com.karasu256.karasulab.errors.apiCall
+import com.karasu256.karasulab.errors.ensureSuccess
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
 class SecurityRepository @Inject constructor(
-    private val authApi: AuthApi,
+    private val authClient: AuthClient,
     private val sessionCookie: ActiveSessionCookie,
     private val accountRepository: AccountRepository,
 ) {
     suspend fun settings(): SecuritySettings {
-        val response = apiCall { authApi.securitySettings(sessionCookie.header()) }
+        val response = apiCall { authClient.securitySettings(sessionCookie.header()) }
         return SecuritySettings(
             hasPassword = response.hasPassword,
             passkeys = response.passkeys.map {
@@ -31,18 +31,18 @@ class SecurityRepository @Inject constructor(
     }
 
     suspend fun changePassword(currentPassword: String, newPassword: String) {
-        authApi.changePassword(
+        authClient.changePassword(
             sessionCookie.header(),
             ChangePasswordRequest(currentPassword, newPassword)
         ).ensureSuccess()
     }
 
     suspend fun setPassword(newPassword: String) {
-        authApi.setPassword(sessionCookie.header(), SetPasswordRequest(newPassword)).ensureSuccess()
+        authClient.setPassword(sessionCookie.header(), SetPasswordRequest(newPassword)).ensureSuccess()
     }
 
     suspend fun deleteAccount(password: String?) {
-        authApi.deleteUser(sessionCookie.header(), DeleteUserRequest(password)).ensureSuccess()
+        authClient.deleteUser(sessionCookie.header(), DeleteUserRequest(password)).ensureSuccess()
         accountRepository.signOutActive()
     }
 }

@@ -1,7 +1,7 @@
 package com.karasu256.karasulab.data
 
 import com.karasu256.karasulab.BuildConfig
-import com.karasu256.karasulab.data.remote.ProviderClientResponse
+import com.karasu256.karasulab.api.client.ProviderClientResponse
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

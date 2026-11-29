@@ -4,7 +4,7 @@ import com.karasu256.karasulab.logging.Log
 import com.karasu256.karasulab.data.auth.SessionTokenExchanger
 import com.karasu256.karasulab.data.local.AccountEntity
 import com.karasu256.karasulab.data.local.SessionStore
-import com.karasu256.karasulab.data.remote.AuthApi
+import com.karasu256.karasulab.api.client.AuthClient
 import com.karasu256.karasulab.data.remote.SessionCookie
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -14,7 +14,7 @@ import kotlin.coroutines.cancellation.CancellationException
 
 @Singleton
 class AccountRepository @Inject constructor(
-    private val authApi: AuthApi,
+    private val authClient: AuthClient,
     private val store: SessionStore,
     private val exchanger: SessionTokenExchanger,
 ) {
@@ -72,7 +72,7 @@ class AccountRepository @Inject constructor(
                 account.sessionCookieValue,
                 account.sessionExpiresAtMs
             )
-            authApi.signOut(cookie.toHeader()).also {
+            authClient.signOut(cookie.toHeader()).also {
                 it.body()?.close()
                 it.errorBody()?.close()
             }
