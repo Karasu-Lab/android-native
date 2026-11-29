@@ -17,7 +17,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,6 +27,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.karasu256.karasulab.R
 import com.karasu256.karasulab.components.ui.state.BusyBar
+import com.karasu256.karasulab.theme.appIconButtonColors
 
 @Composable
 fun AuthFrame(
@@ -39,7 +40,7 @@ fun AuthFrame(
         Column(modifier = Modifier.fillMaxSize()) {
             Box(modifier = Modifier.padding(start = 4.dp, top = 4.dp)) {
                 if (onBack != null) {
-                    IconButton(onClick = onBack, enabled = !busy) {
+                    FilledIconButton(onClick = onBack, enabled = !busy, colors = appIconButtonColors()) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
                     }
                 } else {

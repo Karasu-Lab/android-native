@@ -14,7 +14,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -45,6 +45,7 @@ import com.karasu256.karasulab.components.pages.settings.AccountSheet
 import com.karasu256.karasulab.components.ui.avatar.UserAvatar
 import com.karasu256.karasulab.components.ui.state.BusyBar
 import com.karasu256.karasulab.components.ui.state.LoadingView
+import com.karasu256.karasulab.theme.appIconButtonColors
 import com.ramcosta.composedestinations.generated.NavGraphs
 import com.ramcosta.composedestinations.generated.destinations.SettingsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.SignInScreenDestination
@@ -89,14 +90,14 @@ fun SettingsScaffold(
                 title = { Text(text = title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = {
                     if (showBack) {
-                        IconButton(onClick = { navigator.popBackStack() }) {
+                        FilledIconButton(onClick = { navigator.popBackStack() }, colors = appIconButtonColors()) {
                             Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
                         }
                     }
                 },
                 actions = {
                     active?.let { account ->
-                        IconButton(onClick = { sheetOpen = true }) {
+                        FilledIconButton(onClick = { sheetOpen = true }, colors = appIconButtonColors()) {
                             UserAvatar(
                                 id = account.id,
                                 label = account.displayName,

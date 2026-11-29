@@ -1,4 +1,4 @@
-package com.karasu256.karasulab.components.ui.theme
+package com.karasu256.karasulab.theme
 import android.app.Activity
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -7,6 +7,8 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
+import androidx.compose.material3.IconButtonColors
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -276,4 +278,10 @@ fun AppTheme(
     content = content
   )
 }
+
+@Composable
+fun appIconButtonColors(): IconButtonColors = IconButtonDefaults.filledIconButtonColors(
+    containerColor = MaterialTheme.colorScheme.background,
+    contentColor = MaterialTheme.colorScheme.onBackground,
+)
 

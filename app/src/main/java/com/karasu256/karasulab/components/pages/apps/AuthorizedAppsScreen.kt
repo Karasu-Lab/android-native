@@ -15,7 +15,7 @@ import androidx.compose.material.icons.filled.LinkOff
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SnackbarHostState
@@ -41,6 +41,7 @@ import com.karasu256.karasulab.components.ui.settings.SettingsItem
 import com.karasu256.karasulab.components.ui.settings.Tone
 import com.karasu256.karasulab.components.ui.state.EmptyText
 import com.karasu256.karasulab.components.ui.state.ErrorRetry
+import com.karasu256.karasulab.theme.appIconButtonColors
 import com.karasu256.karasulab.utils.DateTimeUtils
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
@@ -81,7 +82,7 @@ fun AuthorizedAppsScreen(
                             description = DateTimeUtils.formatDateTime(app.createdAt),
                             leading = { IconTile(Icons.Filled.Apps, Tone.Neutral) },
                             trailing = {
-                                IconButton(onClick = { viewModel.askRevoke(app) }, enabled = state.revokingId != app.id) {
+                                FilledIconButton(onClick = { viewModel.askRevoke(app) }, enabled = state.revokingId != app.id, colors = appIconButtonColors()) {
                                     if (state.revokingId == app.id) {
                                         CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
                                     } else {

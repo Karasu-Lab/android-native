@@ -1,4 +1,4 @@
-package com.karasu256.karasulab.components.ui.theme
+package com.karasu256.karasulab.theme
 import androidx.compose.ui.graphics.Color
 
 val primaryLight = Color(0xFF834C75)
