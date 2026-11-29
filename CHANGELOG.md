@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.23.0](https://github.com/Karasu-Lab/android-native/compare/v1.22.0...v1.23.0) (2026-11-29)
+
+
+### Features
+
+* always show the session revoke button, disabled for the current session ([e8eaf2f](https://github.com/Karasu-Lab/android-native/commit/e8eaf2f1721aac21a51021e1dc626336445b6613))
+
 ## [1.22.0](https://github.com/Karasu-Lab/android-native/compare/v1.21.0...v1.22.0) (2026-11-29)
 
 
