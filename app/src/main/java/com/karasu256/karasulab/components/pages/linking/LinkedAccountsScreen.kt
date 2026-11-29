@@ -8,6 +8,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Link
+import androidx.compose.material.icons.filled.LinkOff
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -37,7 +42,7 @@ import androidx.compose.ui.graphics.ColorFilter
 import coil3.compose.AsyncImage
 import com.karasu256.karasulab.components.pages.providers.OAuthProvidersViewModel
 import com.karasu256.karasulab.components.ui.auth.ProviderIcon
-import com.karasu256.karasulab.components.ui.auth.ProviderLinkButton
+import com.karasu256.karasulab.components.ui.button.RoundIconButton
 import com.karasu256.karasulab.components.ui.avatar.MinecraftAvatar
 import com.karasu256.karasulab.components.ui.avatar.UserAvatar
 import com.karasu256.karasulab.components.ui.dialog.ConfirmDialog
@@ -135,9 +140,7 @@ fun LinkedAccountsScreen(
                             }
                         },
                         trailing = {
-                            ProviderLinkButton(
-                                linked = profile != null,
-                                busy = busy,
+                            RoundIconButton(
                                 enabled = !busy && if (profile != null) state.canUnlink else state.linkable[provider.providerId] != false,
                                 onClick = {
                                     if (profile != null) {
@@ -146,7 +149,15 @@ fun LinkedAccountsScreen(
                                         viewModel.link(provider, CredentialAuthenticator(checkNotNull(activity)))
                                     }
                                 },
-                            )
+                            ) {
+                                if (busy) {
+                                    CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                                } else if (profile != null) {
+                                    Icon(Icons.Filled.LinkOff, contentDescription = stringResource(R.string.connections_unlink))
+                                } else {
+                                    Icon(Icons.Filled.Link, contentDescription = stringResource(R.string.connections_link))
+                                }
+                            }
                         },
                     )
                 }
