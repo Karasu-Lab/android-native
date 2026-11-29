@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.23.1](https://github.com/Karasu-Lab/android-native/compare/v1.23.0...v1.23.1) (2026-11-29)
+
+
+### Bug Fixes
+
+* keep item names and icons real on the security screen skeletons ([30a82cd](https://github.com/Karasu-Lab/android-native/commit/30a82cdfdb6041a46dfe91c0581b440583ef28c1))
+
 ## [1.23.0](https://github.com/Karasu-Lab/android-native/compare/v1.22.0...v1.23.0) (2026-11-29)
 
 
