@@ -279,9 +279,17 @@ fun AppTheme(
   )
 }
 
+enum class IconButtonTone { Primary, Secondary }
+
 @Composable
-fun appIconButtonColors(): IconButtonColors = IconButtonDefaults.filledIconButtonColors(
-    containerColor = MaterialTheme.colorScheme.background,
-    contentColor = MaterialTheme.colorScheme.onBackground,
-)
+fun appIconButtonColors(tone: IconButtonTone = IconButtonTone.Primary): IconButtonColors = when (tone) {
+    IconButtonTone.Primary -> IconButtonDefaults.filledIconButtonColors(
+        containerColor = MaterialTheme.colorScheme.primary,
+        contentColor = MaterialTheme.colorScheme.onPrimary,
+    )
+    IconButtonTone.Secondary -> IconButtonDefaults.filledIconButtonColors(
+        containerColor = MaterialTheme.colorScheme.secondary,
+        contentColor = MaterialTheme.colorScheme.onSecondary,
+    )
+}
 
