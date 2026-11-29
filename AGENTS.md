@@ -12,6 +12,7 @@
 - `logging`: ロギングを配置します。
 - `errors`: カスタムのエラークラスや enum をまとめます。
 - `routes`: Compose Destinations のルーティングをまとめます。
+- `theme`: Compose のテーマを配置します。
 
 ## ルール
 

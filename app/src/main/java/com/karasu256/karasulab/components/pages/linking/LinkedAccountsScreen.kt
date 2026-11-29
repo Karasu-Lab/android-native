@@ -13,7 +13,7 @@ import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.LinkOff
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -50,6 +50,7 @@ import com.karasu256.karasulab.components.ui.layout.SettingsScaffold
 import com.karasu256.karasulab.components.ui.settings.SettingsGroup
 import com.karasu256.karasulab.components.ui.settings.SettingsItem
 import com.karasu256.karasulab.components.ui.state.ErrorRetry
+import com.karasu256.karasulab.theme.appIconButtonColors
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
@@ -140,7 +141,8 @@ fun LinkedAccountsScreen(
                             }
                         },
                         trailing = {
-                            IconButton(
+                            FilledIconButton(
+                                colors = appIconButtonColors(),
                                 onClick = {
                                     if (profile != null) {
                                         viewModel.askUnlink(provider)

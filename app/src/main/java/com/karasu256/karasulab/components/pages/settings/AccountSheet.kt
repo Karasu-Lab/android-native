@@ -19,7 +19,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import com.karasu256.karasulab.R
 import com.karasu256.karasulab.data.Account
 import com.karasu256.karasulab.components.ui.avatar.UserAvatar
+import com.karasu256.karasulab.theme.appIconButtonColors
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -69,7 +70,7 @@ fun AccountSheet(
                                     tint = MaterialTheme.colorScheme.primary,
                                 )
                             }
-                            IconButton(onClick = { onRemove(account.id) }, enabled = removingId == null) {
+                            FilledIconButton(onClick = { onRemove(account.id) }, enabled = removingId == null, colors = appIconButtonColors()) {
                                 if (removingId == account.id) {
                                     CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
                                 } else {

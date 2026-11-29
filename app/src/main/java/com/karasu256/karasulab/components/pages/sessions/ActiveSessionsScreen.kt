@@ -8,7 +8,7 @@ import androidx.compose.material.icons.filled.PhoneAndroid
 import androidx.compose.material.icons.filled.PhoneIphone
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -29,6 +29,7 @@ import com.karasu256.karasulab.components.ui.settings.SettingsItem
 import com.karasu256.karasulab.components.ui.settings.Tone
 import com.karasu256.karasulab.components.ui.state.EmptyText
 import com.karasu256.karasulab.components.ui.state.ErrorRetry
+import com.karasu256.karasulab.theme.appIconButtonColors
 import com.karasu256.karasulab.utils.DateTimeUtils
 import com.karasu256.karasulab.utils.UserAgentUtils
 import com.ramcosta.composedestinations.annotation.Destination
@@ -111,7 +112,7 @@ private fun SessionItem(session: ActiveSession, revoking: Boolean, onRevoke: () 
             null
         } else {
             {
-                IconButton(onClick = onRevoke, enabled = !revoking) {
+                FilledIconButton(onClick = onRevoke, enabled = !revoking, colors = appIconButtonColors()) {
                     if (revoking) {
                         CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
                     } else {

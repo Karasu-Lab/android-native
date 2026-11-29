@@ -1,4 +1,4 @@
-package com.karasu256.karasulab.components.ui.theme
+package com.karasu256.karasulab.theme
 
 import com.karasu256.karasulab.logging.Log
 import com.karasu256.karasulab.R
