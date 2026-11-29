@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.22.0](https://github.com/Karasu-Lab/android-native/compare/v1.21.0...v1.22.0) (2026-11-29)
+
+
+### Features
+
+* split the provider link button into a UI component ([970e644](https://github.com/Karasu-Lab/android-native/commit/970e64499d94f8e3e9ea61b5547ae1b25c1c6002))
+
 ## [1.21.0](https://github.com/Karasu-Lab/android-native/compare/v1.20.1...v1.21.0) (2026-11-29)
 
 
