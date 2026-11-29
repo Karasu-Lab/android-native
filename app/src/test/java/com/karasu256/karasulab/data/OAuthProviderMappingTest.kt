@@ -1,7 +1,7 @@
 package com.karasu256.karasulab.data
 
-import com.karasu256.karasulab.data.remote.OAuthProviderColors
-import com.karasu256.karasulab.data.remote.OAuthProviderResponse
+import com.karasu256.karasulab.api.client.OAuthProviderColors
+import com.karasu256.karasulab.api.client.OAuthProviderResponse
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

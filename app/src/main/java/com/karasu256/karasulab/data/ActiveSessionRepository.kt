@@ -1,21 +1,21 @@
 package com.karasu256.karasulab.data
 
 import com.karasu256.karasulab.data.auth.ActiveSessionCookie
-import com.karasu256.karasulab.data.remote.AuthApi
-import com.karasu256.karasulab.data.remote.RevokeSessionRequest
-import com.karasu256.karasulab.data.remote.apiCall
-import com.karasu256.karasulab.data.remote.ensureSuccess
+import com.karasu256.karasulab.api.client.AuthClient
+import com.karasu256.karasulab.api.client.RevokeSessionRequest
+import com.karasu256.karasulab.errors.apiCall
+import com.karasu256.karasulab.errors.ensureSuccess
 import java.net.URLDecoder
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
 class ActiveSessionRepository @Inject constructor(
-    private val authApi: AuthApi,
+    private val authClient: AuthClient,
     private val sessionCookie: ActiveSessionCookie,
 ) {
     suspend fun list(): List<ActiveSession> {
-        return apiCall { authApi.listSessions(sessionCookie.header()) }.map {
+        return apiCall { authClient.listSessions(sessionCookie.header()) }.map {
             ActiveSession(
                 id = it.id,
                 token = it.token,
@@ -29,7 +29,7 @@ class ActiveSessionRepository @Inject constructor(
 
     suspend fun revoke(session: ActiveSession): Boolean {
         if (isCurrent(session.token)) return false
-        authApi.revokeSession(sessionCookie.header(), RevokeSessionRequest(session.token))
+        authClient.revokeSession(sessionCookie.header(), RevokeSessionRequest(session.token))
             .ensureSuccess()
         return true
     }

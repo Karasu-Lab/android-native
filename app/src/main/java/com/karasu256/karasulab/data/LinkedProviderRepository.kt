@@ -4,15 +4,16 @@ import com.karasu256.karasulab.logging.Log
 import com.karasu256.karasulab.BuildConfig
 import com.karasu256.karasulab.data.auth.ActiveSessionCookie
 import com.karasu256.karasulab.data.auth.SessionTokenExchanger
-import com.karasu256.karasulab.data.remote.AuthApi
-import com.karasu256.karasulab.data.remote.IdTokenPayload
-import com.karasu256.karasulab.data.remote.LinkSocialRequest
-import com.karasu256.karasulab.data.remote.ProviderProfileResponse
-import com.karasu256.karasulab.data.remote.ProviderStreamClient
-import com.karasu256.karasulab.data.remote.ProviderStreamEvent
-import com.karasu256.karasulab.data.remote.UnlinkAccountRequest
-import com.karasu256.karasulab.data.remote.apiCall
-import com.karasu256.karasulab.data.remote.ensureSuccess
+import com.karasu256.karasulab.api.client.AuthClient
+import com.karasu256.karasulab.api.client.IdTokenPayload
+import com.karasu256.karasulab.api.client.LinkSocialRequest
+import com.karasu256.karasulab.api.client.ProviderProfileResponse
+import com.karasu256.karasulab.api.client.ProviderStreamClient
+import com.karasu256.karasulab.api.client.ProviderStreamEvent
+import com.karasu256.karasulab.api.client.UnlinkAccountRequest
+import com.karasu256.karasulab.errors.apiCall
+import com.karasu256.karasulab.errors.ensureSuccess
+import com.karasu256.karasulab.utils.AvatarUtils
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -28,7 +29,7 @@ import javax.inject.Singleton
 
 @Singleton
 class LinkedProviderRepository @Inject constructor(
-    private val authApi: AuthApi,
+    private val authClient: AuthClient,
     private val accountRepository: AccountRepository,
     private val sessionCookie: ActiveSessionCookie,
     private val exchanger: SessionTokenExchanger,
@@ -44,10 +45,10 @@ class LinkedProviderRepository @Inject constructor(
 
     suspend fun profiles(): Map<String, ProviderProfile?> {
         val userId = accountRepository.activeAccountId()
-        val profiles = apiCall { authApi.linkedProviders(sessionCookie.header()) }.mapValues { (providerId, value) ->
+        val profiles = apiCall { authClient.linkedProviders(sessionCookie.header()) }.mapValues { (providerId, value) ->
             (value as? JsonObject)?.takeIf { it.isNotEmpty() }
                 ?.let { json.decodeFromJsonElement<ProviderProfileResponse>(it) }
-                ?.let { ProviderProfile(it.name, it.email, it.accountId, avatarUrl(userId, providerId, it.avatarUrl)) }
+                ?.let { ProviderProfile(it.name, it.email, it.accountId, AvatarUtils.avatarUrl(userId, providerId, it.avatarUrl)) }
         }
         profiles.forEach { (providerId, profile) -> profileCache.apply(userId, providerId, profile) }
         return profiles
@@ -74,13 +75,8 @@ class LinkedProviderRepository @Inject constructor(
         }
     }
 
-    private fun avatarUrl(userId: String?, providerId: String, served: String?): String? {
-        if (served == null || providerId == "minecraft" || userId == null) return served
-        return "${BuildConfig.CDN_URL}u/profiles/$userId/avatars/$providerId/avatar.png"
-    }
-
     suspend fun linkGoogle(idToken: String) {
-        authApi.linkSocial(
+        authClient.linkSocial(
             sessionCookie.header(),
             LinkSocialRequest("google", IdTokenPayload(idToken))
         ).ensureSuccess()
@@ -88,12 +84,12 @@ class LinkedProviderRepository @Inject constructor(
     }
 
     suspend fun verifyMinecraft(code: String) {
-        authApi.verifyMinecraft("https://${BuildConfig.MC_AUTH_HOST}/api/mc/verify", sessionCookie.header(), code).ensureSuccess()
+        authClient.verifyMinecraft("https://${BuildConfig.MC_AUTH_HOST}/api/mc/verify", sessionCookie.header(), code).ensureSuccess()
     }
 
     suspend fun unlink(providerId: String) {
         runCatching {
-            authApi.unlinkAccount(sessionCookie.header(), UnlinkAccountRequest(providerId)).ensureSuccess()
+            authClient.unlinkAccount(sessionCookie.header(), UnlinkAccountRequest(providerId)).ensureSuccess()
         }.onFailure { Log.e("LinkedProviderRepository", "Unlinking $providerId failed", it) }.getOrThrow()
     }
 }

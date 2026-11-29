@@ -1,6 +1,7 @@
 package com.karasu256.karasulab.data.local
 
 import androidx.room.withTransaction
+import com.karasu256.karasulab.errors.NotSignedInException
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 
@@ -31,8 +32,6 @@ interface SessionStore {
 
     suspend fun clear()
 }
-
-class NotSignedInException : IllegalStateException("Not signed in")
 
 suspend fun SessionStore.requireToken(): AuthTokenEntity =
     currentToken() ?: throw NotSignedInException()

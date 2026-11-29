@@ -1,27 +1,27 @@
 package com.karasu256.karasulab.data
 
 import com.karasu256.karasulab.logging.Log
-import com.karasu256.karasulab.data.auth.AccountAlreadySignedInException
+import com.karasu256.karasulab.errors.AccountAlreadySignedInException
 import com.karasu256.karasulab.data.auth.OAuthRedirect
 import com.karasu256.karasulab.data.auth.ActiveSessionCookie
 import com.karasu256.karasulab.data.auth.NativeOAuthCallbackUri
 import com.karasu256.karasulab.data.auth.NativeOAuthStateStore
 import com.karasu256.karasulab.data.auth.SessionTokenExchanger
 import com.karasu256.karasulab.data.local.SessionStore
-import com.karasu256.karasulab.data.remote.AuthApi
-import com.karasu256.karasulab.data.remote.EmailChallengeRequest
-import com.karasu256.karasulab.data.remote.ErrorBody
-import com.karasu256.karasulab.data.remote.IdTokenPayload
-import com.karasu256.karasulab.data.remote.OAuthLinkRequest
-import com.karasu256.karasulab.data.remote.OAuthLinkResponse
-import com.karasu256.karasulab.data.remote.OneTimeTokenRequest
-import com.karasu256.karasulab.data.remote.PasskeyVerifyRequest
-import com.karasu256.karasulab.data.remote.RateLimitBody
+import com.karasu256.karasulab.api.client.AuthClient
+import com.karasu256.karasulab.api.client.EmailChallengeRequest
+import com.karasu256.karasulab.api.client.ErrorBody
+import com.karasu256.karasulab.api.client.IdTokenPayload
+import com.karasu256.karasulab.api.client.OAuthLinkRequest
+import com.karasu256.karasulab.api.client.OAuthLinkResponse
+import com.karasu256.karasulab.api.client.OneTimeTokenRequest
+import com.karasu256.karasulab.api.client.PasskeyVerifyRequest
+import com.karasu256.karasulab.api.client.RateLimitBody
+import com.karasu256.karasulab.api.client.SignInLookupResponse
+import com.karasu256.karasulab.api.client.SocialSignInRequest
+import com.karasu256.karasulab.api.client.VerifyOtpRequest
 import com.karasu256.karasulab.data.remote.SessionCookie
-import com.karasu256.karasulab.data.remote.SignInLookupResponse
-import com.karasu256.karasulab.data.remote.SocialSignInRequest
-import com.karasu256.karasulab.data.remote.VerifyOtpRequest
-import com.karasu256.karasulab.data.remote.bodyString
+import com.karasu256.karasulab.errors.bodyString
 import com.karasu256.karasulab.data.remote.cookieHeader
 import com.karasu256.karasulab.data.remote.setCookies
 import kotlinx.coroutines.flow.Flow
@@ -43,7 +43,7 @@ import kotlin.coroutines.cancellation.CancellationException
 
 @Singleton
 class AuthRepository @Inject constructor(
-    private val authApi: AuthApi,
+    private val authClient: AuthClient,
     private val store: SessionStore,
     private val exchanger: SessionTokenExchanger,
     private val sessionCookie: ActiveSessionCookie,
@@ -60,7 +60,7 @@ class AuthRepository @Inject constructor(
     val isSignedIn: Flow<Boolean> = store.token.map { it != null }.distinctUntilChanged()
 
     suspend fun lookup(email: String): LookupOutcome {
-        val response = authApi.lookupSignIn(email)
+        val response = authClient.lookupSignIn(email)
         return when {
             response.code() == 404 -> {
                 response.errorBody()?.close()
@@ -93,7 +93,7 @@ class AuthRepository @Inject constructor(
 
     suspend fun signInWithGoogle(idToken: String, rejectKnown: Boolean = false): SignInResult =
         signIn("Google", rejectKnown) {
-            authApi.signInSocial(
+            authClient.signInSocial(
                 SocialSignInRequest(
                     provider = "google",
                     idToken = IdTokenPayload(idToken)
@@ -126,7 +126,7 @@ class AuthRepository @Inject constructor(
     suspend fun startOAuthSignIn(providerId: String, rejectKnown: Boolean = false): String {
         val state = NativeOAuthCallbackUri.newState()
         val callbackURL = NativeOAuthCallbackUri.callback(providerId, state)
-        val response = authApi.startOAuthSignIn(
+        val response = authClient.startOAuthSignIn(
             OAuthLinkRequest(provider = providerId, callbackURL = callbackURL),
         )
         val body = response.body()?.string()
@@ -147,7 +147,7 @@ class AuthRepository @Inject constructor(
     suspend fun startOAuthLink(providerId: String): String {
         val state = NativeOAuthCallbackUri.newState()
         val callbackURL = NativeOAuthCallbackUri.callback(providerId, state)
-        val response = authApi.startOAuthLink(
+        val response = authClient.startOAuthLink(
             sessionCookie.header(),
             OAuthLinkRequest(provider = providerId, callbackURL = callbackURL),
         )
@@ -191,7 +191,7 @@ class AuthRepository @Inject constructor(
 
     private suspend fun completeNativeSignIn(state: String, token: String, rejectKnown: Boolean): SignInResult {
         return try {
-            val response = authApi.verifyOneTimeToken(state, OneTimeTokenRequest(token))
+            val response = authClient.verifyOneTimeToken(state, OneTimeTokenRequest(token))
             response.body()?.close()
             response.errorBody()?.close()
             if (!response.isSuccessful) {
@@ -218,7 +218,7 @@ class AuthRepository @Inject constructor(
     }
 
     suspend fun requestPasskeyChallenge(): PasskeyChallenge {
-        val response = authApi.generatePasskeyAuthenticateOptions()
+        val response = authClient.generatePasskeyAuthenticateOptions()
         if (!response.isSuccessful) throw HttpException(response)
         val options = response.bodyString()
         return PasskeyChallenge(optionsJson = options, cookieHeader = response.cookieHeader())
@@ -231,7 +231,7 @@ class AuthRepository @Inject constructor(
         rejectKnown: Boolean = false,
     ): SignInResult {
         val result = signIn("Passkey", rejectKnown) {
-            authApi.verifyPasskeyAuthentication(
+            authClient.verifyPasskeyAuthentication(
                 cookie = challenge.cookieHeader,
                 body = PasskeyVerifyRequest(json.parseToJsonElement(responseJson)),
             )
@@ -254,7 +254,7 @@ class AuthRepository @Inject constructor(
     }
 
     suspend fun startEmailChallenge(email: String): ChallengeOutcome = try {
-        val response = authApi.startEmailChallenge(EmailChallengeRequest(email))
+        val response = authClient.startEmailChallenge(EmailChallengeRequest(email))
         when {
             response.code() == 429 -> {
                 response.errorBody()?.close()
@@ -284,7 +284,7 @@ class AuthRepository @Inject constructor(
         rejectKnown: Boolean = false
     ): SignInResult {
         val response = try {
-            authApi.verifyEmailOtp(challenge.cookieHeader, VerifyOtpRequest(otp.trim().uppercase()))
+            authClient.verifyEmailOtp(challenge.cookieHeader, VerifyOtpRequest(otp.trim().uppercase()))
         } catch (e: CancellationException) {
             throw e
         } catch (e: IOException) {
@@ -366,7 +366,7 @@ class AuthRepository @Inject constructor(
 
     private suspend fun revoke(cookie: SessionCookie) {
         try {
-            authApi.signOut(cookie.toHeader()).also {
+            authClient.signOut(cookie.toHeader()).also {
                 it.body()?.close()
                 it.errorBody()?.close()
             }

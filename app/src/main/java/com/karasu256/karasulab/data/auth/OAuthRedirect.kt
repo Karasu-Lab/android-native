@@ -2,10 +2,10 @@ package com.karasu256.karasulab.data.auth
 
 import android.net.Uri
 import com.karasu256.karasulab.BuildConfig
-import com.karasu256.karasulab.data.remote.AuthApi
-import com.karasu256.karasulab.data.remote.OneTimeTokenRequest
+import com.karasu256.karasulab.api.client.AuthClient
+import com.karasu256.karasulab.api.client.OneTimeTokenRequest
 import com.karasu256.karasulab.data.remote.SessionCookie
-import com.karasu256.karasulab.data.remote.ensureSuccess
+import com.karasu256.karasulab.errors.ensureSuccess
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -45,10 +45,10 @@ class OAuthCallbackHub @Inject constructor() {
 
 @Singleton
 class OAuthRedirect @Inject constructor(
-    private val authApi: AuthApi,
+    private val authClient: AuthClient,
 ) {
     suspend fun exchangeToken(token: String, state: String): SessionCookie? {
-        val response = authApi.verifyOneTimeToken(state, OneTimeTokenRequest(token))
+        val response = authClient.verifyOneTimeToken(state, OneTimeTokenRequest(token))
         response.ensureSuccess()
         return SessionCookie.from(response)
     }
