@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.17.4](https://github.com/Karasu-Lab/android-native/compare/v1.17.3...v1.17.4) (2026-11-29)
+
+
+### Bug Fixes
+
+* import the account menu types in the settings scaffold ([d00585f](https://github.com/Karasu-Lab/android-native/commit/d00585f15601459843a9396c86cfb14c0c0f017e))
+* import the add account dialog in the settings scaffold ([f0da6cd](https://github.com/Karasu-Lab/android-native/commit/f0da6cd322a9c9f2c8ed411e9dd2b889291f3be5))
+
 ## [1.17.3](https://github.com/Karasu-Lab/android-native/compare/v1.17.2...v1.17.3) (2026-11-28)
 
 
