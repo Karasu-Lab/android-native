@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.20.0](https://github.com/Karasu-Lab/android-native/compare/v1.19.0...v1.20.0) (2026-11-29)
+
+
+### Features
+
+* move the branch item into an app version section ([59caaac](https://github.com/Karasu-Lab/android-native/commit/59caaacbc9d8df89169b27f18315cbf9113d37c4))
+
 ## [1.19.0](https://github.com/Karasu-Lab/android-native/compare/v1.18.0...v1.19.0) (2026-11-29)
 
 
