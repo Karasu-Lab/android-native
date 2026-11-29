@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.18.0](https://github.com/Karasu-Lab/android-native/compare/v1.17.4...v1.18.0) (2026-11-29)
+
+
+### Features
+
+* show the server versions on the developer options screen ([0a881cb](https://github.com/Karasu-Lab/android-native/commit/0a881cbf3200c25713b15c1edd953f1f24211e91))
+
 ## [1.17.4](https://github.com/Karasu-Lab/android-native/compare/v1.17.3...v1.17.4) (2026-11-29)
 
 
