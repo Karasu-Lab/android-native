@@ -8,7 +8,7 @@ import retrofit2.http.Part
 import retrofit2.http.Query
 
 interface ApiClient {
-    @GET("api/oauth/providers")
+    @GET("oauth/providers")
     suspend fun oauthProviders(@Query("usage") usage: String): OAuthProvidersResponse
 
     @GET("user/profile")
@@ -17,7 +17,7 @@ interface ApiClient {
     @GET("meta")
     suspend fun meta(): MetaResponse
 
-    @GET("api/version")
+    @GET("/api/version")
     suspend fun serverVersion(): ServerVersion
 
     @Multipart

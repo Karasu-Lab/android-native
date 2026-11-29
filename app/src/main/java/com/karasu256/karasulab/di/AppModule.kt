@@ -86,7 +86,7 @@ object AppModule {
         @ApiHttpClient client: OkHttpClient,
         json: Json,
     ): ApiClient = Retrofit.Builder()
-        .baseUrl("https://${BuildConfig.API_HOST}/")
+        .baseUrl("https://${BuildConfig.API_HOST}/api/v1/")
         .client(client)
         .addConverterFactory(json.asConverterFactory(jsonMediaType))
         .build()
