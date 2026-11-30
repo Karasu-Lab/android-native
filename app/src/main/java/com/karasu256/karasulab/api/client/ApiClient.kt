@@ -1,10 +1,12 @@
 package com.karasu256.karasulab.api.client
 
-import okhttp3.MultipartBody
+import okhttp3.ResponseBody
+import retrofit2.Response
+import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.GET
-import retrofit2.http.Multipart
 import retrofit2.http.POST
-import retrofit2.http.Part
+import retrofit2.http.Path
 import retrofit2.http.Query
 
 interface ApiClient {
@@ -20,7 +22,15 @@ interface ApiClient {
     @GET("/api/version")
     suspend fun serverVersion(): ServerVersion
 
-    @Multipart
-    @POST("user/profile/image")
-    suspend fun uploadProfileImage(@Part file: MultipartBody.Part): ProfileImageResponse
+    @POST("upload/verify")
+    suspend fun verifyUpload(@Body body: UploadVerifyRequest): UploadVerifyResponse
+
+    @POST("users/{userId}/avatar")
+    suspend fun storeAvatar(
+        @Path("userId") userId: String,
+        @Body body: StoreAvatarRequest,
+    ): StoredAvatarResponse
+
+    @DELETE("users/{userId}/avatar")
+    suspend fun deleteAvatar(@Path("userId") userId: String): Response<ResponseBody>
 }

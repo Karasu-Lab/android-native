@@ -39,6 +39,39 @@ data class ProfileResponse(
 )
 
 @Serializable
-data class ProfileImageResponse(
-    val image: String,
+data class StoreAvatarRequest(
+    val source: String,
+)
+
+@Serializable
+data class StoredAvatarResponse(
+    val url: String,
+)
+
+@Serializable
+data class UploadTicketRequest(
+    val path: String,
+    val ttlSeconds: Int,
+)
+
+@Serializable
+data class UploadTicketResponse(
+    val ticket: String,
+)
+
+@Serializable
+data class UploadVerifyRequest(
+    val path: String,
+    val sha256: String,
+    val contentType: String,
+    val size: Long,
+    val uploaderId: String,
+)
+
+@Serializable
+data class UploadVerifyResponse(
+    val url: String,
+    val sha256: String,
+    val contentType: String,
+    val size: Long,
 )
