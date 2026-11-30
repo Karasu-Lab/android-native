@@ -14,6 +14,7 @@ import com.karasu256.karasulab.data.remote.CustomTokenInterceptor
 import com.karasu256.karasulab.logging.HttpErrorLoggingInterceptor
 import com.karasu256.karasulab.data.remote.OriginInterceptor
 import com.karasu256.karasulab.api.client.ApiClient
+import com.karasu256.karasulab.api.client.CdnClient
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -91,6 +92,18 @@ object AppModule {
         .addConverterFactory(json.asConverterFactory(jsonMediaType))
         .build()
         .create(ApiClient::class.java)
+
+    @Provides
+    @Singleton
+    fun provideCdnClient(
+        @ApiHttpClient client: OkHttpClient,
+        json: Json,
+    ): CdnClient = Retrofit.Builder()
+        .baseUrl(BuildConfig.CDN_URL)
+        .client(client)
+        .addConverterFactory(json.asConverterFactory(jsonMediaType))
+        .build()
+        .create(CdnClient::class.java)
 
     @Provides
     @Singleton

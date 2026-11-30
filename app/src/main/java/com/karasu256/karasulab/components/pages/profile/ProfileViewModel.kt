@@ -71,6 +71,7 @@ class ProfileViewModel @Inject constructor(
     private var providers: List<OAuthProvider> = emptyList()
 
     init {
+        viewModelScope.launch { attempt { profileRepository.refresh() } }
         linkedProviderRepository.startStream(viewModelScope)
         viewModelScope.launch { attempt { linkedProviderRepository.profiles() } }
         viewModelScope.launch {
@@ -125,7 +126,7 @@ class ProfileViewModel @Inject constructor(
         if (option.provider.id == "minecraft") {
             changeIcon { profileRepository.uploadIcon(minecraftFaceBytes(option.iconUrl), "image/png") }
         } else {
-            changeIcon { profileRepository.setIcon(option.iconUrl) }
+            changeIcon { profileRepository.copyIcon(option.iconUrl) }
         }
     }
 
@@ -145,7 +146,7 @@ class ProfileViewModel @Inject constructor(
         return stream.toByteArray()
     }
 
-    fun deleteIcon() = changeIcon { profileRepository.setIcon(null) }
+    fun deleteIcon() = changeIcon { profileRepository.deleteIcon() }
 
     private fun changeIcon(failure: Int = R.string.error_unknown, block: suspend () -> Unit) {
         if (_uiState.value.iconBusy) return
