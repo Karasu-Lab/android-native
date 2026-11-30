@@ -5,15 +5,15 @@ import com.karasu256.karasulab.data.local.SessionStore
 import com.karasu256.karasulab.data.local.requireAccount
 import com.karasu256.karasulab.api.client.ApiClient
 import com.karasu256.karasulab.api.client.AuthClient
+import com.karasu256.karasulab.api.client.StoreAvatarRequest
 import com.karasu256.karasulab.api.client.UpdateImageRequest
 import com.karasu256.karasulab.api.client.UpdateNameRequest
 import com.karasu256.karasulab.errors.apiCall
 import com.karasu256.karasulab.errors.ensureSuccess
+import com.karasu256.karasulab.utils.AvatarUtils
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
-import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.MultipartBody
-import okhttp3.RequestBody.Companion.toRequestBody
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -21,6 +21,7 @@ import javax.inject.Singleton
 class ProfileRepository @Inject constructor(
     private val authClient: AuthClient,
     private val apiClient: ApiClient,
+    private val uploads: CdnUploadRepository,
     private val store: SessionStore,
     private val sessionCookie: ActiveSessionCookie,
 ) {
@@ -30,29 +31,35 @@ class ProfileRepository @Inject constructor(
     }
 
     suspend fun updateName(name: String) {
-        val account = store.requireAccount()
         authClient.updateUserName(sessionCookie.header(), UpdateNameRequest(name)).ensureSuccess()
-        store.updateProfile(account.id, name, account.image)
+        refresh()
     }
 
     suspend fun uploadIcon(bytes: ByteArray, mimeType: String) {
+        require(mimeType in setOf("image/jpeg", "image/png", "image/webp") && bytes.size in 1..5 * 1024 * 1024) {
+            "Unsupported icon file"
+        }
         val account = store.requireAccount()
-        val part = MultipartBody.Part.createFormData(
-            "file",
-            "avatar",
-            bytes.toRequestBody(mimeType.toMediaType())
-        )
-        val response = apiCall { apiClient.uploadProfileImage(part) }
-        store.updateProfile(account.id, account.name, response.image)
+        val path = AvatarUtils.defaultAvatarPath(account.id)
+        val uploaded = uploads.upload(path, bytes, mimeType, account.id)
+        updateImage(JsonPrimitive(AvatarUtils.versionedUrl(path, uploaded.sha256)))
     }
 
-    suspend fun setIcon(url: String?) {
+    suspend fun copyIcon(sourceUrl: String) {
         val account = store.requireAccount()
-        authClient.updateUserImage(
-            sessionCookie.header(),
-            UpdateImageRequest(if (url == null) JsonNull else JsonPrimitive(url))
-        ).ensureSuccess()
-        store.updateProfile(account.id, account.name, url)
+        val stored = apiCall { apiClient.storeAvatar(account.id, StoreAvatarRequest(sourceUrl)) }
+        updateImage(JsonPrimitive(stored.url))
+    }
+
+    suspend fun deleteIcon() {
+        val account = store.requireAccount()
+        apiClient.deleteAvatar(account.id).ensureSuccess()
+        updateImage(JsonNull)
+    }
+
+    private suspend fun updateImage(image: JsonElement) {
+        authClient.updateUserImage(sessionCookie.header(), UpdateImageRequest(image)).ensureSuccess()
+        refresh()
     }
 
     suspend fun resendVerificationEmail() {
