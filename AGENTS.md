@@ -16,6 +16,7 @@ The root package is `com.karasu256.karasulab`.
 
 ## Rules
 
+- When creating a pull request, always branch from `preview` and open it against `preview`.
 - Do not invent packages. Place new code within the package structure above.
 - Follow the package structure rules above.
 - Move single-purpose constants into the defaults of the component that uses them. Inline constants that were created without any plan to extend them.
