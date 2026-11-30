@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.24.1](https://github.com/Karasu-Lab/android-native/compare/v1.24.0...v1.24.1) (2026-11-30)
+
+
+### Bug Fixes
+
+* make cdn.karasu256.com the single source of the profile icon ([58dc4a5](https://github.com/Karasu-Lab/android-native/commit/58dc4a58eab6fbd977b736394bdca5d4add35043))
+
 ## [1.24.0](https://github.com/Karasu-Lab/android-native/compare/v1.23.1...v1.24.0) (2026-11-29)
 
 
