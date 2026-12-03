@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.25.0](https://github.com/Karasu-Lab/android-native/compare/v1.24.1...v1.25.0) (2026-12-03)
+
+
+### Features
+
+* add a button to test each passkey ([a1608f8](https://github.com/Karasu-Lab/android-native/commit/a1608f8ab93692aeb82c74d59bf1dc84d3684950))
+
 ## [1.24.1](https://github.com/Karasu-Lab/android-native/compare/v1.24.0...v1.24.1) (2026-11-30)
 
 
