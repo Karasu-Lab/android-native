@@ -21,11 +21,33 @@ jobs:
     name: Build fdroid APK without GMS or Firebase
     runs-on: ubuntu-latest
     if: github.event.action != 'edited' || github.event.changes.base != null
+    environment:
+      name: ${{ (github.event_name == 'pull_request' || github.ref == 'refs/heads/preview') && 'preview' || 'production' }}
     steps:
       - name: Check out source
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
+
+      - name: Prepare Android signing key
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          SIGNING_KEY_BASE64: ${{ secrets.SIGNING_KEY_BASE64 || secrets.SIGNING_KEY }}
+          SIGNING_PASS: ${{ secrets.SIGNING_PASS }}
+          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+          SIGNING_ALIAS: ${{ vars.SIGNING_ALIAS }}
+        run: |
+          tr -d ' \n\r' <<< "$SIGNING_KEY_BASE64" | base64 -d > ./.keystore
+          STORE_PASS=$(tr -d '\n\r' <<< "${SIGNING_STORE_PASSWORD:-$SIGNING_PASS}")
+          KEY_PASS=$(tr -d '\n\r' <<< "${SIGNING_KEY_PASSWORD:-$STORE_PASS}")
+          DETECTED_ALIAS=$(keytool -list -keystore ./.keystore -storepass "${STORE_PASS}" 2>/dev/null | grep "Alias name:" | head -n1 | sed 's/.*Alias name: *//' | tr -d ' \r')
+          KEY_ALIAS=$(tr -d '\n\r' <<< "${SIGNING_ALIAS:-${DETECTED_ALIAS:-release}}")
+          {
+            echo "signing.storePassword=${STORE_PASS}"
+            echo "signing.keyPassword=${KEY_PASS}"
+            echo "signing.Alias=${KEY_ALIAS}"
+          } > ./local.properties
 
       - name: Set up Java
         uses: actions/setup-java@v6
@@ -104,3 +126,33 @@ jobs:
             app/build/outputs/apk/fdroid/release/*.apk
           if-no-files-found: error
           retention-days: 14
+
+  publish:
+    name: Publish to repository
+    needs: fdroid
+    runs-on: ubuntu-latest
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    concurrency:
+      group: publish-to-repository
+      cancel-in-progress: false
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Download fdroid APK
+        uses: actions/download-artifact@v4
+        with:
+          name: android-fdroid-${{ github.sha }}
+          path: fdroid-apk
+
+      - name: Locate the APK
+        id: apk
+        run: echo "path=$(ls fdroid-apk/*.apk | head -n1)" >> "$GITHUB_OUTPUT"
+
+      - name: Publish to repository
+        uses: Karasu-Lab/apps.karasu256.com/action@main
+        with:
+          api-url: https://api-apps.karasu256.com
+          token: ${{ secrets.APPS_DEPLOY_API_KEY }}
+          apk: ${{ steps.apk.outputs.path }}
+          icon: fastlane/metadata/android/en-US/images/icon.png
