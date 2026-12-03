@@ -48,6 +48,7 @@ data class SecurityUiState(
     val passkeyNameDialog: PasskeyNameDialogState? = null,
     val passkeyToDelete: Passkey? = null,
     val deletingPasskeyId: String? = null,
+    val testingPasskeyId: String? = null,
     val deleteDialog: DeleteDialogState? = null,
     val message: UiText? = null,
 )
@@ -149,6 +150,19 @@ class SecurityViewModel @Inject constructor(
                 .onFailure {
                     _uiState.update { it.copy(passkeyNameDialog = dialog.copy(saving = false), message = UiText(R.string.passkey_register_failed)) }
                 }
+        }
+    }
+
+    fun testPasskey(passkey: Passkey, credentials: CredentialProvider) {
+        if (_uiState.value.testingPasskeyId != null) return
+        _uiState.update { it.copy(testingPasskeyId = passkey.id) }
+        viewModelScope.launch {
+            attempt { passkeyRepository.test(passkey.id, credentials) }
+                .onSuccess { verified ->
+                    if (verified) _uiState.update { it.copy(message = UiText(R.string.passkey_test_succeeded)) }
+                }
+                .onFailure { _uiState.update { it.copy(message = UiText(R.string.passkey_test_failed)) } }
+            _uiState.update { it.copy(testingPasskeyId = null) }
         }
     }
 

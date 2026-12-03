@@ -144,6 +144,9 @@
     <string name="passkey_none">パスキーが登録されていません</string>
     <string name="passkey_unnamed">名前未設定</string>
     <string name="passkey_remove">パスキーを削除</string>
+    <string name="passkey_test">パスキーを試す</string>
+    <string name="passkey_test_succeeded">パスキーを確認しました</string>
+    <string name="passkey_test_failed">パスキーを確認できませんでした</string>
     <string name="passkey_remove_title">パスキーを削除しますか？</string>
     <string name="passkey_remove_description">「%1$s」を削除します。この操作は取り消せません。</string>
     <string name="passkey_name">パスキー名</string>
