@@ -54,6 +54,7 @@ data class PasskeyResponse(
     val id: String,
     val name: String? = null,
     val createdAt: String? = null,
+    val credentialID: String? = null,
 )
 
 @Serializable

@@ -1,6 +1,8 @@
 package com.karasu256.karasulab.components.pages.security
 
 import androidx.activity.compose.LocalActivity
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -10,6 +12,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.Fingerprint
+import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.Password
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -135,15 +138,28 @@ fun SecurityScreen(
                                 description = passkey.createdOn,
                                 leading = { IconTile(Icons.Filled.Fingerprint, Tone.Neutral) },
                                 trailing = {
-                                    FilledIconButton(
-                                        onClick = { viewModel.askDeletePasskey(passkey) },
-                                        enabled = state.deletingPasskeyId != passkey.id,
-                                        colors = appIconButtonColors(),
-                                    ) {
-                                        if (state.deletingPasskeyId == passkey.id) {
-                                            CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
-                                        } else {
-                                            Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.passkey_remove))
+                                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        FilledIconButton(
+                                            onClick = { viewModel.testPasskey(passkey, credentials) },
+                                            enabled = state.testingPasskeyId == null && state.deletingPasskeyId != passkey.id,
+                                            colors = appIconButtonColors(),
+                                        ) {
+                                            if (state.testingPasskeyId == passkey.id) {
+                                                CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                                            } else {
+                                                Icon(Icons.Filled.Key, contentDescription = stringResource(R.string.passkey_test))
+                                            }
+                                        }
+                                        FilledIconButton(
+                                            onClick = { viewModel.askDeletePasskey(passkey) },
+                                            enabled = state.deletingPasskeyId != passkey.id,
+                                            colors = appIconButtonColors(),
+                                        ) {
+                                            if (state.deletingPasskeyId == passkey.id) {
+                                                CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                                            } else {
+                                                Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.passkey_remove))
+                                            }
                                         }
                                     }
                                 },
