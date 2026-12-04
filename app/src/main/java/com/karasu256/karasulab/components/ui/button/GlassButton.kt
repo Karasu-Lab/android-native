@@ -64,7 +64,7 @@ fun AppButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    colors: ButtonColors = ButtonDefaults.buttonColors(),
+    colors: ButtonColors? = null,
     outlined: Boolean = false,
     content: @Composable RowScope.() -> Unit,
 ) {
@@ -72,14 +72,14 @@ fun AppButton(
         val foreground = LocalContentColor.current
         GlassButtonSurface(modifier, enabled) { interactions ->
             Button(onClick, enabled = enabled, interactionSource = interactions, elevation = null,
-                colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent, contentColor = foreground,
+                colors = colors ?: ButtonDefaults.buttonColors(containerColor = Color.Transparent, contentColor = foreground,
                     disabledContainerColor = Color.Transparent, disabledContentColor = foreground.copy(alpha = 0.38f)),
                 content = content)
         }
     } else if (outlined) {
         OutlinedButton(onClick, modifier, enabled, content = content)
     } else {
-        Button(onClick, modifier, enabled, colors = colors, content = content)
+        Button(onClick, modifier, enabled, colors = colors ?: ButtonDefaults.buttonColors(), content = content)
     }
 }
 

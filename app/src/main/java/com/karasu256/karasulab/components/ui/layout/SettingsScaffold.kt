@@ -51,6 +51,8 @@ import com.karasu256.karasulab.components.pages.settings.SignOutDialog
 import com.karasu256.karasulab.components.ui.avatar.UserAvatar
 import com.karasu256.karasulab.components.ui.state.BusyBar
 import com.karasu256.karasulab.components.ui.state.LoadingView
+import com.karasu256.karasulab.components.ui.dialog.AppDialogSurface
+import androidx.compose.foundation.layout.height
 import com.karasu256.karasulab.theme.ContainerStyle
 import com.karasu256.karasulab.theme.LocalContainerStyle
 import com.karasu256.karasulab.components.ui.settings.glassGradient
@@ -192,6 +194,12 @@ fun SettingsScaffold(
 
 @Composable
 private fun BusyOverlay(message: String) {
+    if (LocalContainerStyle.current == ContainerStyle.LiquidGlass) {
+        AppDialogSurface(onDismissRequest = {}) {
+            LoadingView(modifier = Modifier.height(160.dp), message = message)
+        }
+        return
+    }
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface.copy(alpha = 0.7f)) {
         LoadingView(message = message)
     }
