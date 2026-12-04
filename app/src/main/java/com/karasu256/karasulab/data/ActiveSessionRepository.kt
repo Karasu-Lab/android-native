@@ -1,10 +1,10 @@
 package com.karasu256.karasulab.data
 
 import com.karasu256.karasulab.data.auth.ActiveSessionCookie
-import com.karasu256.karasulab.data.remote.AuthApi
-import com.karasu256.karasulab.data.remote.RevokeSessionRequest
-import com.karasu256.karasulab.data.remote.apiCall
-import com.karasu256.karasulab.data.remote.ensureSuccess
+import com.karasu256.karasulab.api.client.AuthClient
+import com.karasu256.karasulab.api.client.RevokeSessionRequest
+import com.karasu256.karasulab.errors.apiCall
+import com.karasu256.karasulab.errors.ensureSuccess
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.net.URLDecoder
