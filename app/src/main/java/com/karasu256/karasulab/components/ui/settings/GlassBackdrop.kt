@@ -6,6 +6,18 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.layer.GraphicsLayer
+import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionOnScreen
+import com.karasu256.karasulab.theme.glassScrimBlur
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
@@ -39,9 +51,38 @@ fun AppBackdrop(content: @Composable () -> Unit) {
             AndroidView(factory = { gradient }, modifier = Modifier.matchParentSize())
             gradient
         } else null
-        CompositionLocalProvider(LocalGlassSource provides source, content = content)
+        val screen = rememberGraphicsLayer()
+        val capture = remember(screen) { ScreenCapture(screen) }
+        val glass = source != null
+        val blur = if (glass && capture.openDialogs > 0) Modifier.blur(glassScrimBlur) else Modifier
+        Box(
+            Modifier
+                .fillMaxSize()
+                .then(blur)
+                .onGloballyPositioned { capture.origin = it.positionOnScreen() }
+                .drawWithContent {
+                    if (glass) {
+                        screen.record {
+                            drawRect(glassGradient)
+                            this@drawWithContent.drawContent()
+                        }
+                        drawLayer(screen)
+                    } else {
+                        drawContent()
+                    }
+                },
+        ) {
+            CompositionLocalProvider(LocalGlassSource provides source, LocalScreenCapture provides capture, content = content)
+        }
     }
 }
+
+internal class ScreenCapture(val layer: GraphicsLayer) {
+    var origin = Offset.Zero
+    var openDialogs by mutableIntStateOf(0)
+}
+
+internal val LocalScreenCapture = staticCompositionLocalOf<ScreenCapture?> { null }
 
 @Composable
 internal fun GlassBackdrop(modifier: Modifier, radius: Dp, strongBlur: Boolean = false) {

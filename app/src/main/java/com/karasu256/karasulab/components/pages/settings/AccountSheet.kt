@@ -14,19 +14,15 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.material3.MaterialTheme
 import com.karasu256.karasulab.components.ui.layout.BackdropSnapshot
 import com.karasu256.karasulab.components.ui.layout.FrostedBackdrop
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Group
-import androidx.compose.material3.BasicAlertDialog
-import androidx.compose.runtime.SideEffect
-import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.window.DialogWindowProvider
-import androidx.compose.material3.Surface
+import com.karasu256.karasulab.components.ui.dialog.AppDialog
+import com.karasu256.karasulab.components.ui.dialog.AppDialogButton
+import com.karasu256.karasulab.components.ui.dialog.AppDialogSurface
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -118,16 +114,13 @@ fun AccountSheet(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SignOutDialog(
-    backdrop: BackdropSnapshot?,
     onSignOutCurrent: () -> Unit,
     onSignOutAll: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val glass = LocalContainerStyle.current == ContainerStyle.LiquidGlass
-    val body: @Composable () -> Unit = {
+    AppDialogSurface(onDismiss) {
         Column(modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp)) {
             Text(
                 text = stringResource(R.string.settings_sign_out),
@@ -151,25 +144,14 @@ fun SignOutDialog(
             )
         }
     }
-    BasicAlertDialog(onDismissRequest = onDismiss) {
-        val window = (LocalView.current.parent as? DialogWindowProvider)?.window
-        SideEffect { window?.setDimAmount(0f) }
-        Surface(
-            shape = AlertDialogDefaults.shape,
-            color = if (glass) Color.Transparent else AlertDialogDefaults.containerColor,
-            contentColor = MaterialTheme.colorScheme.onSurface,
-        ) {
-            if (glass) FrostedBackdrop(backdrop, content = body) else body()
-        }
-    }
 }
 
 @Composable
 fun AddAccountDialog(onContinue: (switchToNew: Boolean) -> Unit, onDismiss: () -> Unit) {
     var switchToNew by rememberSaveable { mutableStateOf(false) }
-    AlertDialog(
+    AppDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.account_add)) },
+        title = stringResource(R.string.account_add),
         text = {
             Row(
                 modifier = Modifier.fillMaxWidth().clickable { switchToNew = !switchToNew },
@@ -181,10 +163,10 @@ fun AddAccountDialog(onContinue: (switchToNew: Boolean) -> Unit, onDismiss: () -
             }
         },
         confirmButton = {
-            TextButton(onClick = { onContinue(switchToNew) }) { Text(stringResource(R.string.account_continue_to_sign_in)) }
+            AppDialogButton(onClick = { onContinue(switchToNew) }) { Text(stringResource(R.string.account_continue_to_sign_in)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+            AppDialogButton(onClick = onDismiss, secondary = true) { Text(stringResource(R.string.action_cancel)) }
         },
     )
 }

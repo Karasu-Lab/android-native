@@ -102,16 +102,15 @@ fun SettingsScaffold(
     val screen = rememberGraphicsLayer()
     var screenOrigin by remember { mutableStateOf(Offset.Zero) }
     var snapshot by remember { mutableStateOf<BackdropSnapshot?>(null) }
-    val overlayOpen = sheetOpen || menu.signOutDialogOpen
-    LaunchedEffect(glass, overlayOpen) {
-        snapshot = if (glass && overlayOpen) {
+    LaunchedEffect(glass, sheetOpen) {
+        snapshot = if (glass && sheetOpen) {
             withFrameNanos { }
             BackdropSnapshot(screen.toImageBitmap(), screenOrigin)
         } else {
             null
         }
     }
-    val screenBlur = if (glass && overlayOpen) Modifier.blur(glassScrimBlur) else Modifier
+    val screenBlur = if (glass && sheetOpen)Modifier.blur(glassScrimBlur) else Modifier
     Scaffold(
         containerColor = if (glass) Color.Transparent else MaterialTheme.colorScheme.background,
         modifier = modifier
@@ -203,7 +202,6 @@ fun SettingsScaffold(
     }
     if (menu.signOutDialogOpen) {
         SignOutDialog(
-            backdrop = snapshot,
             onSignOutCurrent = menuViewModel::signOut,
             onSignOutAll = menuViewModel::signOutAll,
             onDismiss = menuViewModel::dismissSignOut,

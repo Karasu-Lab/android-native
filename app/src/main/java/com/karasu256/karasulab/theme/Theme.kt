@@ -306,6 +306,20 @@ data class AccountColors(
 @Composable
 fun accountColors(): AccountColors = AccountColors(activeBorder = Color(0xFF93E7E1))
 
+@Immutable
+data class GlassFieldColors(
+    val container: Color,
+    val shade: Color,
+    val light: Color,
+)
+
+@Composable
+fun glassFieldColors(): GlassFieldColors = GlassFieldColors(
+    container = Color.White.copy(alpha = 0.16f),
+    shade = Color(0xFF2E2E6E).copy(alpha = 0.45f),
+    light = Color.White.copy(alpha = 0.6f),
+)
+
 val glassBackgroundBlur = 32.dp
 val glassScrimBlur = 4.dp
 
