@@ -12,9 +12,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import com.karasu256.karasulab.theme.iconTint
-import com.karasu256.karasulab.theme.sheetScrimColor
-import com.karasu256.karasulab.components.ui.settings.SheetOverlayEffect
-import androidx.compose.material3.ModalBottomSheet
+import com.karasu256.karasulab.components.ui.dialog.AppBottomSheet
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -99,8 +97,7 @@ fun ProfileScreen(
                 )
             }
             if (state.iconSheetOpen) {
-                ModalBottomSheet(onDismissRequest = viewModel::closeIconSheet, scrimColor = sheetScrimColor()) {
-                    SheetOverlayEffect { Column(modifier = Modifier.navigationBarsPadding()) {
+                AppBottomSheet(onDismissRequest = viewModel::closeIconSheet) {
                         SettingsItem(
                             title = stringResource(R.string.profile_upload_icon),
                             modifier = Modifier.clickable {
@@ -136,7 +133,6 @@ fun ProfileScreen(
 
                             )
                         }
-                    } }
                 }
             }
         }

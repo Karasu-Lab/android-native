@@ -6,7 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
+import com.karasu256.karasulab.components.ui.dialog.AppBottomSheet
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -14,26 +14,21 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.material3.MaterialTheme
-import com.karasu256.karasulab.components.ui.settings.SheetOverlayEffect
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Group
 import com.karasu256.karasulab.components.ui.dialog.AppDialog
 import com.karasu256.karasulab.components.ui.dialog.AppDialogButton
 import com.karasu256.karasulab.components.ui.dialog.AppDialogSurface
-import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import com.karasu256.karasulab.components.ui.layout.ThemeDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import com.karasu256.karasulab.theme.ContainerStyle
 import com.karasu256.karasulab.theme.LocalContainerStyle
 import com.karasu256.karasulab.theme.accountColors
-import com.karasu256.karasulab.theme.sheetScrimColor
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -51,7 +46,6 @@ import com.karasu256.karasulab.R
 import com.karasu256.karasulab.data.Account
 import com.karasu256.karasulab.components.ui.avatar.UserAvatar
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AccountSheet(
     accounts: List<Account>,
@@ -60,10 +54,7 @@ fun AccountSheet(
     onSignOut: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val glass = LocalContainerStyle.current == ContainerStyle.LiquidGlass
-    val body: @Composable () -> Unit = {
-        Column(modifier = Modifier.fillMaxWidth().navigationBarsPadding()) {
-            if (glass) BottomSheetDefaults.DragHandle(Modifier.align(Alignment.CenterHorizontally))
+    AppBottomSheet(onDismissRequest = onDismiss) {
             accounts.forEach { account ->
                 SettingsItem(
                     title = account.displayName,
@@ -96,21 +87,6 @@ fun AccountSheet(
                 leading = { Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null) },
 
             )
-        }
-    }
-    if (glass) {
-        ModalBottomSheet(
-            onDismissRequest = onDismiss,
-            containerColor = Color.Transparent,
-            scrimColor = sheetScrimColor(),
-            contentColor = MaterialTheme.colorScheme.onSurface,
-            dragHandle = null,
-            contentWindowInsets = { WindowInsets(0, 0, 0, 0) },
-        ) {
-            SheetOverlayEffect(frosted = true, content = body)
-        }
-    } else {
-        ModalBottomSheet(onDismissRequest = onDismiss) { body() }
     }
 }
 
