@@ -1,6 +1,6 @@
 package com.karasu256.karasulab.components.ui.auth
 
-import androidx.compose.foundation.isSystemInDarkTheme
+import com.karasu256.karasulab.theme.isAppInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -59,7 +59,7 @@ private fun ProviderButton(
     enabled: Boolean,
     busy: Boolean,
 ) {
-    val dark = isSystemInDarkTheme()
+    val dark = isAppInDarkTheme()
     val background = provider.backgroundColor.composeColor(dark)
     val foreground = provider.foregroundColor.composeColor(dark)
     AppButton(

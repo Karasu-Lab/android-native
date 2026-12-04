@@ -3,7 +3,6 @@ package com.karasu256.karasulab.components.pages.settings
 import android.widget.Toast
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Code
@@ -32,7 +31,6 @@ import com.karasu256.karasulab.components.ui.settings.IconTile
 import com.karasu256.karasulab.components.ui.settings.SectionHeader
 import com.karasu256.karasulab.components.ui.settings.SettingsGroup
 import com.karasu256.karasulab.components.ui.settings.SettingsItem
-import com.karasu256.karasulab.components.ui.settings.Tone
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.generated.destinations.ActiveSessionsScreenDestination
@@ -172,8 +170,8 @@ fun SettingsScreen(
                 )
             }
         }
-        ThemeDivider(modifier = Modifier.padding(vertical = 8.dp))
         if (developerOptionsEnabled) {
+            ThemeDivider(modifier = Modifier.padding(vertical = 8.dp))
             SettingsItem(
                 title = stringResource(R.string.settings_developer_options),
                 description = stringResource(R.string.settings_developer_options_description),
@@ -181,13 +179,6 @@ fun SettingsScreen(
                 chevron = true,
                 onClick = { navigator.navigate(DebugScreenDestination) },
             )
-            ThemeDivider(modifier = Modifier.padding(vertical = 8.dp))
         }
-        SettingsItem(
-            title = stringResource(R.string.settings_sign_out),
-            leading = { IconTile(Icons.AutoMirrored.Filled.Logout, Tone.Error) },
-            onClick = menuViewModel::requestSignOut,
-            destructive = true,
-        )
     }
 }

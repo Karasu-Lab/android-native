@@ -1,6 +1,10 @@
 package com.karasu256.karasulab.theme
 
+import android.app.Activity
 import android.os.Build
+import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -265,19 +269,31 @@ enum class ContainerStyle { MaterialDesign, Redesigned, LiquidGlass }
 val LocalContainerStyle = staticCompositionLocalOf { ContainerStyle.MaterialDesign }
 
 @Composable
+fun isAppInDarkTheme(): Boolean = isSystemInDarkTheme() && LocalContainerStyle.current != ContainerStyle.LiquidGlass
+
+@Composable
 fun AppTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     dynamicColor: Boolean = true,
     containerStyle: ContainerStyle = ContainerStyle.MaterialDesign,
     content: @Composable() () -> Unit
 ) {
+  val dark = darkTheme && containerStyle != ContainerStyle.LiquidGlass
+  val view = LocalView.current
+  SideEffect {
+      (view.context as? Activity)?.window?.let { window ->
+          val insets = WindowCompat.getInsetsController(window, view)
+          insets.isAppearanceLightStatusBars = !dark
+          insets.isAppearanceLightNavigationBars = !dark
+      }
+  }
   val colorScheme = when {
       dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
           val context = LocalContext.current
-          if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+          if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
       }
-      
-      darkTheme -> darkScheme
+
+      dark -> darkScheme
       else -> lightScheme
   }
 
