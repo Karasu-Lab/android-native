@@ -89,7 +89,10 @@ Markdown rendering. Its license body is shown as plain text through
 the Markdown renderer interface, and its license catalog is generated
 without fetching license texts from the network. The F-Droid workflow
 builds this variant with the same procedure as the build recipe in
-`metadata/com.karasu256.karasulab.fdroid.yml`.
+`metadata/com.karasu256.karasulab.fdroid.yml`. On every run, it also
+signs the APK and its `Publish to repository` job uploads it to
+apps.karasu256.com as a draft release, using the repository secret
+`APPS_DEPLOY_API_KEY`.
 
 The license catalog shown in the app is generated at build time from the
 resolved dependencies of each variant and is included in the APK as

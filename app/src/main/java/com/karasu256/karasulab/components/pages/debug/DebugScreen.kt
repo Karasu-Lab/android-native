@@ -10,8 +10,9 @@ import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import com.karasu256.karasulab.theme.iconTint
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Switch
+import com.karasu256.karasulab.components.ui.button.AppSwitch
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -62,7 +63,7 @@ fun DebugScreen(
                 SettingsItem(
                     title = stringResource(R.string.developer_options_use),
                     trailing = {
-                        Switch(
+                        AppSwitch(
                             checked = developerOptionsEnabled,
                             onCheckedChange = viewModel::setDeveloperOptionsEnabled,
                         )
@@ -155,17 +156,17 @@ private fun HostItem(connection: HostConnection) {
                 HostStatus.Connected -> Icon(
                     imageVector = Icons.Filled.Check,
                     contentDescription = stringResource(R.string.connection_connected),
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = iconTint(MaterialTheme.colorScheme.primary),
                 )
                 HostStatus.Failed -> Icon(
                     imageVector = Icons.Filled.Close,
                     contentDescription = stringResource(R.string.connection_failed),
-                    tint = MaterialTheme.colorScheme.error,
+                    tint = iconTint(MaterialTheme.colorScheme.error),
                 )
                 HostStatus.TimedOut -> Icon(
                     imageVector = Icons.Filled.Schedule,
                     contentDescription = stringResource(R.string.connection_timed_out),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    tint = iconTint(MaterialTheme.colorScheme.onSurfaceVariant),
                 )
             }
         },

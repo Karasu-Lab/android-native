@@ -4,11 +4,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.ui.graphics.Color
+import com.karasu256.karasulab.theme.ContainerStyle
+import com.karasu256.karasulab.theme.LocalContainerStyle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -30,20 +32,25 @@ fun ConfirmDialog(
     onDismiss: () -> Unit,
     destructive: Boolean = true,
 ) {
-    AlertDialog(
+    val glass = LocalContainerStyle.current == ContainerStyle.LiquidGlass
+    AppDialog(
         onDismissRequest = onDismiss,
-        title = { Text(title) },
+        title = title,
         text = { Text(description) },
         confirmButton = {
-            TextButton(onClick = onConfirm) {
+            AppDialogButton(onClick = onConfirm) {
                 Text(
                     text = confirmLabel,
-                    color = if (destructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                    color = when {
+                        glass -> Color.Unspecified
+                        destructive -> MaterialTheme.colorScheme.error
+                        else -> MaterialTheme.colorScheme.primary
+                    },
                 )
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+            AppDialogButton(onClick = onDismiss, secondary = true) { Text(stringResource(R.string.action_cancel)) }
         },
     )
 }
@@ -59,9 +66,9 @@ fun FormDialog(
     error: String? = null,
     content: @Composable () -> Unit,
 ) {
-    AlertDialog(
+    AppDialog(
         onDismissRequest = { if (!busy) onDismiss() },
-        title = { Text(title) },
+        title = title,
         text = {
             Column {
                 content()
@@ -72,16 +79,16 @@ fun FormDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onConfirm, enabled = confirmEnabled && !busy) {
+            AppDialogButton(onClick = onConfirm, enabled = confirmEnabled && !busy) {
                 if (busy) {
-                    CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                    CircularProgressIndicator(modifier = Modifier.size(18.dp), color = LocalContentColor.current, strokeWidth = 2.dp)
                 } else {
                     Text(confirmLabel)
                 }
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, enabled = !busy) { Text(stringResource(R.string.action_cancel)) }
+            AppDialogButton(onClick = onDismiss, enabled = !busy, secondary = true) { Text(stringResource(R.string.action_cancel)) }
         },
     )
 }

@@ -1,20 +1,28 @@
 package com.karasu256.karasulab.theme
+
 import android.app.Activity
 import android.os.Build
+import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.BottomSheetDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.IconButtonColors
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.lightColorScheme
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
-import androidx.compose.material3.IconButtonColors
-import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.Typography
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 
 private val lightScheme = lightColorScheme(
     primary = primaryLight,
@@ -256,26 +264,43 @@ val unspecified_scheme = ColorFamily(
     Color.Unspecified, Color.Unspecified, Color.Unspecified, Color.Unspecified
 )
 
+enum class ContainerStyle { MaterialDesign, Redesigned, LiquidGlass }
+
+val LocalContainerStyle = staticCompositionLocalOf { ContainerStyle.MaterialDesign }
+
+@Composable
+fun isAppInDarkTheme(): Boolean = isSystemInDarkTheme() && LocalContainerStyle.current != ContainerStyle.LiquidGlass
+
 @Composable
 fun AppTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     dynamicColor: Boolean = true,
+    containerStyle: ContainerStyle = ContainerStyle.MaterialDesign,
     content: @Composable() () -> Unit
 ) {
+  val dark = darkTheme && containerStyle != ContainerStyle.LiquidGlass
+  val view = LocalView.current
+  SideEffect {
+      (view.context as? Activity)?.window?.let { window ->
+          val insets = WindowCompat.getInsetsController(window, view)
+          insets.isAppearanceLightStatusBars = !dark
+          insets.isAppearanceLightNavigationBars = !dark
+      }
+  }
   val colorScheme = when {
       dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
           val context = LocalContext.current
-          if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+          if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
       }
-      
-      darkTheme -> darkScheme
+
+      dark -> darkScheme
       else -> lightScheme
   }
 
   MaterialTheme(
     colorScheme = colorScheme,
     typography = AppTypography,
-    content = content
+    content = { CompositionLocalProvider(LocalContainerStyle provides containerStyle, content = content) }
   )
 }
 
@@ -291,10 +316,58 @@ fun frostedGlassColors(): FrostedGlassColors = FrostedGlassColors(
     contentColor = MaterialTheme.colorScheme.onSurface,
 )
 
+@Immutable
+data class AccountColors(
+    val activeBorder: Color,
+)
+
+@Composable
+fun accountColors(): AccountColors = AccountColors(activeBorder = Color(0xFF93E7E1))
+
+@Immutable
+data class GlassFieldColors(
+    val container: Color,
+    val shade: Color,
+    val light: Color,
+)
+
+@Composable
+fun glassFieldColors(): GlassFieldColors = GlassFieldColors(
+    container = Color.White.copy(alpha = 0.16f),
+    shade = Color(0xFF2E2E6E).copy(alpha = 0.45f),
+    light = Color.White.copy(alpha = 0.6f),
+)
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun sheetScrimColor(): Color =
+    if (LocalContainerStyle.current == ContainerStyle.LiquidGlass) Color.Transparent else BottomSheetDefaults.ScrimColor
+
+val glassBackgroundBlur = 32.dp
+val glassScrimBlur = 4.dp
+
+@Composable
+fun glassSheetColor(): Color = MaterialTheme.colorScheme.surface.copy(
+    alpha = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) 0.5f else 0.94f,
+)
+
 enum class IconButtonTone { Primary, Secondary }
 
 @Composable
-fun appIconButtonColors(tone: IconButtonTone = IconButtonTone.Primary): IconButtonColors = when (tone) {
+fun iconTint(default: Color): Color =
+    if (LocalContainerStyle.current == ContainerStyle.LiquidGlass) LocalContentColor.current else default
+
+@Composable
+fun appIconButtonColors(tone: IconButtonTone = IconButtonTone.Primary): IconButtonColors = if (
+    LocalContainerStyle.current == ContainerStyle.LiquidGlass
+) {
+    IconButtonDefaults.filledIconButtonColors(
+        containerColor = Color.Transparent,
+        contentColor = LocalContentColor.current,
+        disabledContainerColor = Color.Transparent,
+        disabledContentColor = LocalContentColor.current.copy(alpha = 0.38f),
+    )
+} else when (tone) {
     IconButtonTone.Primary -> IconButtonDefaults.filledIconButtonColors(
         containerColor = MaterialTheme.colorScheme.primary,
         contentColor = MaterialTheme.colorScheme.onPrimary,

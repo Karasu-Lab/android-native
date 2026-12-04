@@ -1,6 +1,6 @@
 package com.karasu256.karasulab.components.ui.button
 
-import androidx.compose.material3.FilledIconButton
+import com.karasu256.karasulab.components.ui.button.AppFilledIconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.karasu256.karasulab.theme.IconButtonTone
@@ -14,7 +14,7 @@ fun RoundIconButton(
     tone: IconButtonTone = IconButtonTone.Primary,
     content: @Composable () -> Unit,
 ) {
-    FilledIconButton(
+    AppFilledIconButton(
         onClick = onClick,
         modifier = modifier,
         enabled = enabled,

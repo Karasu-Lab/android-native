@@ -7,10 +7,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Icon
-import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -30,7 +28,6 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.sp
 import com.karasu256.karasulab.R
-import com.karasu256.karasulab.theme.appIconButtonColors
 
 @Composable
 fun TextEntryField(
@@ -46,18 +43,16 @@ fun TextEntryField(
     onImeAction: () -> Unit = {},
     contentType: ContentType? = null,
 ) {
-    OutlinedTextField(
+    AppTextField(
         value = value,
         onValueChange = onValueChange,
         modifier = modifier
             .fillMaxWidth()
             .then(if (contentType != null) Modifier.semantics { this.contentType = contentType } else Modifier),
         enabled = enabled,
-        label = { Text(label) },
-        placeholder = placeholder?.let { { Text(it) } },
-        singleLine = true,
-        isError = error != null,
-        supportingText = error?.let { { Text(it) } },
+        label = label,
+        placeholder = placeholder,
+        error = error,
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = imeAction),
         keyboardActions = KeyboardActions(onAny = { onImeAction() }),
     )
@@ -100,22 +95,20 @@ fun PasswordField(
     onImeAction: () -> Unit = {},
 ) {
     var visible by rememberSaveable { mutableStateOf(false) }
-    OutlinedTextField(
+    AppTextField(
         value = value,
         onValueChange = onValueChange,
         modifier = modifier
             .fillMaxWidth()
             .semantics { contentType = if (newPassword) ContentType.NewPassword else ContentType.Password },
         enabled = enabled,
-        label = { Text(label) },
-        singleLine = true,
-        isError = error != null,
-        supportingText = error?.let { { Text(it) } },
+        label = label,
+        error = error,
         visualTransformation = if (visible) VisualTransformation.None else PasswordVisualTransformation(),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = imeAction),
         keyboardActions = KeyboardActions(onAny = { onImeAction() }),
         trailingIcon = {
-            FilledIconButton(onClick = { visible = !visible }, enabled = enabled, colors = appIconButtonColors()) {
+            IconButton(onClick = { visible = !visible }, enabled = enabled) {
                 Icon(
                     imageVector = if (visible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
                     contentDescription = stringResource(if (visible) R.string.action_hide_password else R.string.action_show_password),
@@ -135,17 +128,15 @@ fun CodeField(
     error: String? = null,
     onImeAction: () -> Unit = {},
 ) {
-    OutlinedTextField(
+    AppTextField(
         value = value,
         onValueChange = { onValueChange(it.uppercase().filter(Char::isLetterOrDigit).take(6)) },
         modifier = modifier
             .fillMaxWidth()
             .semantics { contentType = ContentType.SmsOtpCode },
         enabled = enabled,
-        label = { Text(label) },
-        singleLine = true,
-        isError = error != null,
-        supportingText = error?.let { { Text(it) } },
+        label = label,
+        error = error,
         textStyle = TextStyle(fontFamily = FontFamily.Monospace, fontSize = MaterialTheme.typography.titleLarge.fontSize, letterSpacing = 6.sp),
         keyboardOptions = KeyboardOptions(
             keyboardType = KeyboardType.Ascii,

@@ -99,9 +99,13 @@
     <string name="licenses_title">ライセンス</string>
     <string name="licenses_app_license">このアプリのライセンス</string>
     <string name="licenses_open_source">オープンソースライセンス</string>
+    <string name="licenses_previous_page">前のページ</string>
+    <string name="licenses_next_page">次のページ</string>
     <string name="licenses_unknown">ライセンス不明</string>
     <string name="settings_account_menu">アカウントメニュー</string>
     <string name="settings_sign_out">サインアウト</string>
+    <string name="sign_out_current_account">現在のアカウントからサインアウト</string>
+    <string name="sign_out_all_accounts">全てのアカウントからサインアウト</string>
     <string name="settings_signing_out">サインアウト中</string>
     <string name="account_add">別のアカウントを追加</string>
     <string name="account_remove">このデバイスからこのアカウントを削除</string>

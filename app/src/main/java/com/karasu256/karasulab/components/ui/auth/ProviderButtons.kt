@@ -1,13 +1,13 @@
 package com.karasu256.karasulab.components.ui.auth
 
-import androidx.compose.foundation.isSystemInDarkTheme
+import com.karasu256.karasulab.theme.isAppInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Button
+import com.karasu256.karasulab.components.ui.button.AppButton
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
@@ -59,10 +59,10 @@ private fun ProviderButton(
     enabled: Boolean,
     busy: Boolean,
 ) {
-    val dark = isSystemInDarkTheme()
+    val dark = isAppInDarkTheme()
     val background = provider.backgroundColor.composeColor(dark)
     val foreground = provider.foregroundColor.composeColor(dark)
-    Button(
+    AppButton(
         onClick = onClick,
         enabled = enabled && !busy,
         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),

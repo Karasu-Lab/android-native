@@ -58,12 +58,6 @@ class PasskeyRepository @Inject constructor(
         ).ensureSuccess()
     }
 
-    /**
-     * Verifies one passkey through the sign-in endpoints. The session the verification creates is
-     * signed out right away, so the accounts on this device stay as they were.
-     *
-     * Returns false when the user cancelled before signing.
-     */
     suspend fun test(id: String, credentials: CredentialProvider): Boolean {
         val credentialId = checkNotNull(authClient.listPasskeys(sessionCookie.header()).first { it.id == id }.credentialID)
         val options = authClient.generatePasskeyAuthenticateOptions()

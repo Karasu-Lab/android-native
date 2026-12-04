@@ -1,29 +1,34 @@
 package com.karasu256.karasulab.components.pages.settings
 
+import com.karasu256.karasulab.components.ui.settings.SettingsItem
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
+import com.karasu256.karasulab.components.ui.dialog.AppBottomSheet
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.FilledIconButton
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Group
+import com.karasu256.karasulab.components.ui.dialog.AppDialog
+import com.karasu256.karasulab.components.ui.dialog.AppDialogButton
+import com.karasu256.karasulab.components.ui.dialog.AppDialogSurface
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.ExperimentalMaterial3Api
+import com.karasu256.karasulab.components.ui.layout.ThemeDivider
+import androidx.compose.material3.Icon
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import com.karasu256.karasulab.theme.ContainerStyle
+import com.karasu256.karasulab.theme.LocalContainerStyle
+import com.karasu256.karasulab.theme.accountColors
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -40,60 +45,78 @@ import androidx.compose.ui.unit.dp
 import com.karasu256.karasulab.R
 import com.karasu256.karasulab.data.Account
 import com.karasu256.karasulab.components.ui.avatar.UserAvatar
-import com.karasu256.karasulab.theme.appIconButtonColors
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AccountSheet(
     accounts: List<Account>,
-    removingId: String?,
     onSwitch: (String) -> Unit,
-    onRemove: (String) -> Unit,
     onAddAccount: () -> Unit,
     onSignOut: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    ModalBottomSheet(onDismissRequest = onDismiss) {
-        Column(modifier = Modifier.navigationBarsPadding()) {
+    AppBottomSheet(onDismissRequest = onDismiss) {
             accounts.forEach { account ->
-                ListItem(
-                    headlineContent = { Text(text = account.displayName, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                    modifier = Modifier.clickable(enabled = !account.isActive) { onSwitch(account.id) },
-                    supportingContent = { Text(text = account.email, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                    leadingContent = { UserAvatar(id = account.id, label = account.displayName, imageUrl = account.image) },
-                    trailingContent = {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            if (account.isActive) {
-                                Icon(
-                                    imageVector = Icons.Filled.Check,
-                                    contentDescription = stringResource(R.string.account_current),
-                                    tint = MaterialTheme.colorScheme.primary,
-                                )
-                            }
-                            FilledIconButton(onClick = { onRemove(account.id) }, enabled = removingId == null, colors = appIconButtonColors()) {
-                                if (removingId == account.id) {
-                                    CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
-                                } else {
-                                    Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.account_remove))
-                                }
-                            }
+                SettingsItem(
+                    title = account.displayName,
+                    modifier = Modifier
+                        .semantics { selected = account.isActive }
+                        .clickable(enabled = !account.isActive) { onSwitch(account.id) },
+                    description = account.email,
+                    leading = {
+                        val border = if (account.isActive) {
+                            Modifier.border(2.dp, accountColors().activeBorder, CircleShape)
+                        } else {
+                            Modifier
+                        }
+                        Box(border) {
+                            UserAvatar(id = account.id, label = account.displayName, imageUrl = account.image)
                         }
                     },
-                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                 )
             }
-            HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
-            ListItem(
-                headlineContent = { Text(stringResource(R.string.account_add)) },
+            ThemeDivider(modifier = Modifier.padding(vertical = 8.dp))
+            SettingsItem(
+                title = stringResource(R.string.account_add),
                 modifier = Modifier.clickable(onClick = onAddAccount),
-                leadingContent = { Icon(Icons.Filled.Add, contentDescription = null) },
-                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                leading = { Icon(Icons.Filled.Add, contentDescription = null) },
+
             )
-            ListItem(
-                headlineContent = { Text(stringResource(R.string.settings_sign_out)) },
+            SettingsItem(
+                title = stringResource(R.string.settings_sign_out),
                 modifier = Modifier.clickable(onClick = onSignOut),
-                leadingContent = { Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null) },
-                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                leading = { Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null) },
+
+            )
+    }
+}
+
+@Composable
+fun SignOutDialog(
+    onSignOutCurrent: () -> Unit,
+    onSignOutAll: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AppDialogSurface(onDismiss) {
+        Column(modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp)) {
+            Text(
+                text = stringResource(R.string.settings_sign_out),
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                style = MaterialTheme.typography.headlineSmall,
+            )
+            SettingsItem(
+                title = stringResource(R.string.sign_out_current_account),
+                modifier = Modifier.clickable(onClick = onSignOutCurrent),
+                leading = { Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null) },
+            )
+            SettingsItem(
+                title = stringResource(R.string.sign_out_all_accounts),
+                modifier = Modifier.clickable(onClick = onSignOutAll),
+                leading = { Icon(Icons.Filled.Group, contentDescription = null) },
+            )
+            SettingsItem(
+                title = stringResource(R.string.action_cancel),
+                modifier = Modifier.clickable(onClick = onDismiss),
+                leading = { Icon(Icons.Filled.Close, contentDescription = null) },
             )
         }
     }
@@ -102,9 +125,9 @@ fun AccountSheet(
 @Composable
 fun AddAccountDialog(onContinue: (switchToNew: Boolean) -> Unit, onDismiss: () -> Unit) {
     var switchToNew by rememberSaveable { mutableStateOf(false) }
-    AlertDialog(
+    AppDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.account_add)) },
+        title = stringResource(R.string.account_add),
         text = {
             Row(
                 modifier = Modifier.fillMaxWidth().clickable { switchToNew = !switchToNew },
@@ -116,10 +139,10 @@ fun AddAccountDialog(onContinue: (switchToNew: Boolean) -> Unit, onDismiss: () -
             }
         },
         confirmButton = {
-            TextButton(onClick = { onContinue(switchToNew) }) { Text(stringResource(R.string.account_continue_to_sign_in)) }
+            AppDialogButton(onClick = { onContinue(switchToNew) }) { Text(stringResource(R.string.account_continue_to_sign_in)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+            AppDialogButton(onClick = onDismiss, secondary = true) { Text(stringResource(R.string.action_cancel)) }
         },
     )
 }

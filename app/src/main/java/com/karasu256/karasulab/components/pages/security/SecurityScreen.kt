@@ -16,7 +16,7 @@ import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.Password
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.FilledIconButton
+import com.karasu256.karasulab.components.ui.button.AppFilledIconButton
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -92,7 +92,6 @@ fun SecurityScreen(
                         leading = { IconTile(Icons.Filled.Password, Tone.Primary) },
                         onClick = viewModel::openPasswordDialog,
                         enabled = false,
-                        chevron = true,
                     )
                 } else {
                     SettingsItem(
@@ -100,7 +99,6 @@ fun SecurityScreen(
                         description = if (settings.hasPassword) "••••••••" else stringResource(R.string.security_password_not_set),
                         leading = { IconTile(Icons.Filled.Password, Tone.Primary) },
                         onClick = viewModel::openPasswordDialog,
-                        chevron = true,
                     )
                 }
             }
@@ -108,7 +106,7 @@ fun SecurityScreen(
         SectionHeader(
             text = stringResource(R.string.passkey_title),
             action = {
-                FilledIconButton(onClick = { viewModel.addPasskey(credentials) }, enabled = !state.registering && settings != null, colors = appIconButtonColors()) {
+                AppFilledIconButton(onClick = { viewModel.addPasskey(credentials) }, enabled = !state.registering && settings != null, colors = appIconButtonColors()) {
                     if (state.registering) {
                         CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
                     } else {
@@ -139,7 +137,7 @@ fun SecurityScreen(
                                 leading = { IconTile(Icons.Filled.Fingerprint, Tone.Neutral) },
                                 trailing = {
                                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                        FilledIconButton(
+                                        AppFilledIconButton(
                                             onClick = { viewModel.testPasskey(passkey, credentials) },
                                             enabled = state.testingPasskeyId == null && state.deletingPasskeyId != passkey.id,
                                             colors = appIconButtonColors(),
@@ -150,7 +148,7 @@ fun SecurityScreen(
                                                 Icon(Icons.Filled.Key, contentDescription = stringResource(R.string.passkey_test))
                                             }
                                         }
-                                        FilledIconButton(
+                                        AppFilledIconButton(
                                             onClick = { viewModel.askDeletePasskey(passkey) },
                                             enabled = state.deletingPasskeyId != passkey.id,
                                             colors = appIconButtonColors(),
