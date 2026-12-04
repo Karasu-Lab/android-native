@@ -35,7 +35,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.drawWithContent
-import com.karasu256.karasulab.theme.glassBackgroundBlur
 import com.karasu256.karasulab.theme.glassScrimBlur
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.geometry.Offset
@@ -103,20 +102,16 @@ fun SettingsScaffold(
     val screen = rememberGraphicsLayer()
     var screenOrigin by remember { mutableStateOf(Offset.Zero) }
     var snapshot by remember { mutableStateOf<BackdropSnapshot?>(null) }
-    LaunchedEffect(glass, sheetOpen) {
-        snapshot = if (glass && sheetOpen) {
+    val overlayOpen = sheetOpen || menu.signOutDialogOpen
+    LaunchedEffect(glass, overlayOpen) {
+        snapshot = if (glass && overlayOpen) {
             withFrameNanos { }
             BackdropSnapshot(screen.toImageBitmap(), screenOrigin)
         } else {
             null
         }
     }
-    val screenBlur = when {
-        !glass -> Modifier
-        menu.signOutDialogOpen -> Modifier.blur(glassBackgroundBlur)
-        sheetOpen -> Modifier.blur(glassScrimBlur)
-        else -> Modifier
-    }
+    val screenBlur = if (glass && overlayOpen) Modifier.blur(glassScrimBlur) else Modifier
     Scaffold(
         containerColor = if (glass) Color.Transparent else MaterialTheme.colorScheme.background,
         modifier = modifier
@@ -208,6 +203,7 @@ fun SettingsScaffold(
     }
     if (menu.signOutDialogOpen) {
         SignOutDialog(
+            backdrop = snapshot,
             onSignOutCurrent = menuViewModel::signOut,
             onSignOutAll = menuViewModel::signOutAll,
             onDismiss = menuViewModel::dismissSignOut,

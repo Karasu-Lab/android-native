@@ -99,6 +99,8 @@
     <string name="licenses_title">ライセンス</string>
     <string name="licenses_app_license">このアプリのライセンス</string>
     <string name="licenses_open_source">オープンソースライセンス</string>
+    <string name="licenses_previous_page">前のページ</string>
+    <string name="licenses_next_page">次のページ</string>
     <string name="licenses_unknown">ライセンス不明</string>
     <string name="settings_account_menu">アカウントメニュー</string>
     <string name="settings_sign_out">サインアウト</string>

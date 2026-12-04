@@ -20,7 +20,13 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.material3.MaterialTheme
 import com.karasu256.karasulab.components.ui.layout.BackdropSnapshot
 import com.karasu256.karasulab.components.ui.layout.FrostedBackdrop
-import com.karasu256.karasulab.components.ui.button.AppButton
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Group
+import androidx.compose.material3.BasicAlertDialog
+import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.window.DialogWindowProvider
+import androidx.compose.material3.Surface
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -32,7 +38,6 @@ import androidx.compose.ui.semantics.semantics
 import com.karasu256.karasulab.theme.ContainerStyle
 import com.karasu256.karasulab.theme.LocalContainerStyle
 import com.karasu256.karasulab.theme.accountColors
-import com.karasu256.karasulab.theme.glassSheetColor
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -113,27 +118,50 @@ fun AccountSheet(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SignOutDialog(onSignOutCurrent: () -> Unit, onSignOutAll: () -> Unit, onDismiss: () -> Unit) {
+fun SignOutDialog(
+    backdrop: BackdropSnapshot?,
+    onSignOutCurrent: () -> Unit,
+    onSignOutAll: () -> Unit,
+    onDismiss: () -> Unit,
+) {
     val glass = LocalContainerStyle.current == ContainerStyle.LiquidGlass
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor = if (glass) glassSheetColor() else AlertDialogDefaults.containerColor,
-        title = { Text(stringResource(R.string.settings_sign_out)) },
-        confirmButton = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                AppButton(onClick = onSignOutCurrent, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.sign_out_current_account))
-                }
-                AppButton(onClick = onSignOutAll, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.sign_out_all_accounts))
-                }
-                AppButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth(), outlined = true) {
-                    Text(stringResource(R.string.action_cancel))
-                }
-            }
-        },
-    )
+    val body: @Composable () -> Unit = {
+        Column(modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp)) {
+            Text(
+                text = stringResource(R.string.settings_sign_out),
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                style = MaterialTheme.typography.headlineSmall,
+            )
+            SettingsItem(
+                title = stringResource(R.string.sign_out_current_account),
+                modifier = Modifier.clickable(onClick = onSignOutCurrent),
+                leading = { Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null) },
+            )
+            SettingsItem(
+                title = stringResource(R.string.sign_out_all_accounts),
+                modifier = Modifier.clickable(onClick = onSignOutAll),
+                leading = { Icon(Icons.Filled.Group, contentDescription = null) },
+            )
+            SettingsItem(
+                title = stringResource(R.string.action_cancel),
+                modifier = Modifier.clickable(onClick = onDismiss),
+                leading = { Icon(Icons.Filled.Close, contentDescription = null) },
+            )
+        }
+    }
+    BasicAlertDialog(onDismissRequest = onDismiss) {
+        val window = (LocalView.current.parent as? DialogWindowProvider)?.window
+        SideEffect { window?.setDimAmount(0f) }
+        Surface(
+            shape = AlertDialogDefaults.shape,
+            color = if (glass) Color.Transparent else AlertDialogDefaults.containerColor,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+        ) {
+            if (glass) FrostedBackdrop(backdrop, content = body) else body()
+        }
+    }
 }
 
 @Composable

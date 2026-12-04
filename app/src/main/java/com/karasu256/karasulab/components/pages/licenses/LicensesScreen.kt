@@ -4,12 +4,18 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.toMutableStateList
-import androidx.compose.runtime.withFrameNanos
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.repeatOnLifecycle
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -28,22 +34,22 @@ import com.ramcosta.composedestinations.generated.destinations.LicenseDetailScre
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import com.karasu256.karasulab.components.ui.markdown.MarkdownBody
 
+private const val PAGE_SIZE = 10
+
 @Destination<RootGraph>
 @Composable
 fun LicensesScreen(navigator: DestinationsNavigator) {
     val entries = remember { GeneratedLicenseCatalog.libraries.iterator() }
-    val libraries = remember(entries) { entries.asSequence().take(10).toMutableList().toMutableStateList() }
-    val lifecycle = LocalLifecycleOwner.current.lifecycle
-    LaunchedEffect(lifecycle, entries) {
-        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-            while (entries.hasNext()) {
-                withFrameNanos { }
-                libraries.addAll(entries.asSequence().take(10).toList())
-            }
-        }
+    val loaded = remember { mutableListOf<LibraryLicense>() }
+    var page by rememberSaveable { mutableIntStateOf(0) }
+    val start = 1 + page * PAGE_SIZE
+    val end = start + PAGE_SIZE
+    val dependencies = remember(page) {
+        while (loaded.size <= end && entries.hasNext()) loaded.add(entries.next())
+        loaded.subList(minOf(start, loaded.size), minOf(end, loaded.size)).toList()
     }
-    val appLicense = libraries.firstOrNull()
-    val dependencies = libraries.drop(1)
+    val hasNextPage = loaded.size > end
+    val appLicense = loaded.firstOrNull()
     SettingsScaffold(title = stringResource(R.string.licenses_title), navigator = navigator) {
         if (appLicense != null) {
             SectionHeader(stringResource(R.string.licenses_app_license))
@@ -61,7 +67,26 @@ fun LicensesScreen(navigator: DestinationsNavigator) {
                 }
             }
         }
-        SectionHeader(stringResource(R.string.licenses_open_source))
+        SectionHeader(
+            text = stringResource(R.string.licenses_open_source),
+            action = {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = { page-- }, enabled = page > 0) {
+                        Icon(
+                            Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                            contentDescription = stringResource(R.string.licenses_previous_page),
+                        )
+                    }
+                    Text(text = (page + 1).toString(), style = MaterialTheme.typography.titleSmall)
+                    IconButton(onClick = { page++ }, enabled = hasNextPage) {
+                        Icon(
+                            Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                            contentDescription = stringResource(R.string.licenses_next_page),
+                        )
+                    }
+                }
+            },
+        )
         SettingsGroup {
             dependencies.forEach { library ->
                 item {
