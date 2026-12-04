@@ -33,13 +33,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.drawWithContent
-import com.karasu256.karasulab.theme.glassScrimBlur
-import androidx.compose.runtime.withFrameNanos
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.positionOnScreen
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.res.stringResource
@@ -99,30 +93,9 @@ fun SettingsScaffold(
     }
 
     val glass = LocalContainerStyle.current == ContainerStyle.LiquidGlass
-    val screen = rememberGraphicsLayer()
-    var screenOrigin by remember { mutableStateOf(Offset.Zero) }
-    var snapshot by remember { mutableStateOf<BackdropSnapshot?>(null) }
-    LaunchedEffect(glass, sheetOpen) {
-        snapshot = if (glass && sheetOpen) {
-            withFrameNanos { }
-            BackdropSnapshot(screen.toImageBitmap(), screenOrigin)
-        } else {
-            null
-        }
-    }
-    val screenBlur = if (glass && sheetOpen)Modifier.blur(glassScrimBlur) else Modifier
     Scaffold(
         containerColor = if (glass) Color.Transparent else MaterialTheme.colorScheme.background,
-        modifier = modifier
-            .then(screenBlur)
-            .onGloballyPositioned { screenOrigin = it.positionOnScreen() }
-            .drawWithContent {
-                screen.record {
-                    if (glass) drawRect(glassGradient)
-                    this@drawWithContent.drawContent()
-                }
-                drawLayer(screen)
-            },
+        modifier = modifier,
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { padding ->
         val headerTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 64.dp
@@ -187,7 +160,6 @@ fun SettingsScaffold(
     if (sheetOpen) {
         AccountSheet(
             accounts = accounts,
-            backdrop = snapshot,
             onSwitch = menuViewModel::switchTo,
             onAddAccount = {
                 sheetOpen = false

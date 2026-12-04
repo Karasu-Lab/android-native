@@ -16,23 +16,15 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogWindowProvider
-import com.karasu256.karasulab.components.ui.layout.BackdropSnapshot
 import com.karasu256.karasulab.components.ui.layout.FrostedBackdrop
-import com.karasu256.karasulab.components.ui.settings.LocalScreenCapture
+import com.karasu256.karasulab.components.ui.settings.rememberOverlayBackdrop
 import com.karasu256.karasulab.theme.ContainerStyle
 import com.karasu256.karasulab.theme.LocalContainerStyle
 
@@ -40,18 +32,7 @@ import com.karasu256.karasulab.theme.LocalContainerStyle
 @Composable
 fun AppDialogSurface(onDismissRequest: () -> Unit, content: @Composable () -> Unit) {
     val glass = LocalContainerStyle.current == ContainerStyle.LiquidGlass
-    val capture = LocalScreenCapture.current
-    var snapshot by remember { mutableStateOf<BackdropSnapshot?>(null) }
-    DisposableEffect(capture) {
-        capture?.let { it.openDialogs++ }
-        onDispose { capture?.let { it.openDialogs-- } }
-    }
-    LaunchedEffect(glass, capture) {
-        if (glass && capture != null) {
-            withFrameNanos { }
-            snapshot = BackdropSnapshot(capture.layer.toImageBitmap(), capture.origin)
-        }
-    }
+    val snapshot = rememberOverlayBackdrop()
     BasicAlertDialog(onDismissRequest = onDismissRequest) {
         val window = (LocalView.current.parent as? DialogWindowProvider)?.window
         SideEffect { window?.setDimAmount(0f) }

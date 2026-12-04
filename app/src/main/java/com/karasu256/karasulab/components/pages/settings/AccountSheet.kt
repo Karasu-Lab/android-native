@@ -16,7 +16,7 @@ import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.material3.MaterialTheme
-import com.karasu256.karasulab.components.ui.layout.BackdropSnapshot
+import com.karasu256.karasulab.components.ui.settings.rememberOverlayBackdrop
 import com.karasu256.karasulab.components.ui.layout.FrostedBackdrop
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Group
@@ -56,13 +56,13 @@ import com.karasu256.karasulab.components.ui.avatar.UserAvatar
 @Composable
 fun AccountSheet(
     accounts: List<Account>,
-    backdrop: BackdropSnapshot?,
     onSwitch: (String) -> Unit,
     onAddAccount: () -> Unit,
     onSignOut: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     val glass = LocalContainerStyle.current == ContainerStyle.LiquidGlass
+    val backdrop = rememberOverlayBackdrop()
     val body: @Composable () -> Unit = {
         Column(modifier = Modifier.fillMaxWidth().navigationBarsPadding()) {
             if (glass) BottomSheetDefaults.DragHandle(Modifier.align(Alignment.CenterHorizontally))

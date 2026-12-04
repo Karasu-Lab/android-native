@@ -13,6 +13,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import com.karasu256.karasulab.theme.iconTint
 import com.karasu256.karasulab.theme.sheetScrimColor
+import com.karasu256.karasulab.components.ui.settings.OverlayBlurEffect
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -99,6 +100,7 @@ fun ProfileScreen(
             }
             if (state.iconSheetOpen) {
                 ModalBottomSheet(onDismissRequest = viewModel::closeIconSheet, scrimColor = sheetScrimColor()) {
+                    OverlayBlurEffect()
                     Column(modifier = Modifier.navigationBarsPadding()) {
                         SettingsItem(
                             title = stringResource(R.string.profile_upload_icon),

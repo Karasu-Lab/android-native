@@ -9,7 +9,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.layer.GraphicsLayer
@@ -54,7 +53,7 @@ fun AppBackdrop(content: @Composable () -> Unit) {
         val screen = rememberGraphicsLayer()
         val capture = remember(screen) { ScreenCapture(screen) }
         val glass = source != null
-        val blur = if (glass && capture.openDialogs > 0) Modifier.blur(glassScrimBlur) else Modifier
+        val blur = animatedBlur(glass && capture.openOverlays > 0, glassScrimBlur)
         Box(
             Modifier
                 .fillMaxSize()
@@ -79,7 +78,7 @@ fun AppBackdrop(content: @Composable () -> Unit) {
 
 internal class ScreenCapture(val layer: GraphicsLayer) {
     var origin = Offset.Zero
-    var openDialogs by mutableIntStateOf(0)
+    var openOverlays by mutableIntStateOf(0)
 }
 
 internal val LocalScreenCapture = staticCompositionLocalOf<ScreenCapture?> { null }
