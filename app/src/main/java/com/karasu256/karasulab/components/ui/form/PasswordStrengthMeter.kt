@@ -38,9 +38,8 @@ fun PasswordStrengthMeter(password: String, modifier: Modifier = Modifier) {
             3 -> colors.secondary
             else -> colors.primary
         },
-        label = "strengthColor",
     )
-    val progress by animateFloatAsState(targetValue = if (password.isEmpty()) 0f else level / 4f, label = "strengthProgress")
+    val progress by animateFloatAsState(targetValue = if (password.isEmpty()) 0f else level / 4f)
     val label = when (level) {
         1 -> R.string.strength_weak
         2 -> R.string.strength_fair

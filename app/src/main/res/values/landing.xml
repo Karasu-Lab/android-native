@@ -1,0 +1,10 @@
+<resources>
+    <string name="landing_notifications">通知設定</string>
+    <string name="landing_setup_complete">セットアップが完了しました！</string>
+    <string name="landing_notification_detail">アプリからの通知を設定します。</string>
+    <string name="landing_setup_complete_detail">アプリが使用可能になりました。\nそのまま続行することが可能です。</string>
+    <string name="landing_allow">許可する</string>
+    <string name="landing_deny">拒否する</string>
+    <string name="landing_continue">続行する</string>
+    <string name="landing_next">次へ</string>
+</resources>

@@ -12,11 +12,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Fingerprint
 import androidx.compose.material.icons.filled.Mail
-import androidx.compose.material3.Button
+import com.karasu256.karasulab.components.ui.button.AppButton
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -194,7 +193,7 @@ private fun EmailStep(
             onImeAction = onSubmit,
         )
         Spacer(Modifier.height(16.dp))
-        Button(
+        AppButton(
             onClick = onSubmit,
             enabled = !state.busy && state.email.isNotBlank(),
             modifier = Modifier.fillMaxWidth()
@@ -225,7 +224,7 @@ private fun EmailStep(
 private fun PasskeyStep(state: SignInUiState, onPasskey: () -> Unit, onOtherMethods: () -> Unit) {
     Column(modifier = Modifier.fillMaxWidth()) {
         StepHeader(title = stringResource(R.string.passkey_step_title), supporting = state.email)
-        Button(onClick = onPasskey, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) {
+        AppButton(onClick = onPasskey, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) {
             Icon(
                 Icons.Filled.Fingerprint,
                 contentDescription = null,
@@ -258,7 +257,8 @@ private fun PasskeyStep(state: SignInUiState, onPasskey: () -> Unit, onOtherMeth
 private fun MethodsStep(state: SignInUiState, onCode: () -> Unit) {
     Column(modifier = Modifier.fillMaxWidth()) {
         StepHeader(title = stringResource(R.string.methods_title), supporting = state.email)
-        OutlinedButton(
+        AppButton(
+            outlined = true,
             onClick = onCode,
             enabled = !state.busy,
             modifier = Modifier.fillMaxWidth()
@@ -299,7 +299,7 @@ private fun CodeStep(
             onImeAction = onSubmit,
         )
         Spacer(Modifier.height(16.dp))
-        Button(
+        AppButton(
             onClick = onSubmit,
             enabled = !state.busy && state.code.length == 6,
             modifier = Modifier.fillMaxWidth()

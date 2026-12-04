@@ -1,19 +1,20 @@
 package com.karasu256.karasulab.theme
-import android.app.Activity
+
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.IconButtonColors
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.lightColorScheme
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
-import androidx.compose.material3.IconButtonColors
-import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.Typography
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 
 private val lightScheme = lightColorScheme(
@@ -256,10 +257,15 @@ val unspecified_scheme = ColorFamily(
     Color.Unspecified, Color.Unspecified, Color.Unspecified, Color.Unspecified
 )
 
+enum class ContainerStyle { MaterialDesign, Redesigned, LiquidGlass }
+
+val LocalContainerStyle = staticCompositionLocalOf { ContainerStyle.MaterialDesign }
+
 @Composable
 fun AppTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     dynamicColor: Boolean = true,
+    containerStyle: ContainerStyle = ContainerStyle.MaterialDesign,
     content: @Composable() () -> Unit
 ) {
   val colorScheme = when {
@@ -275,7 +281,7 @@ fun AppTheme(
   MaterialTheme(
     colorScheme = colorScheme,
     typography = AppTypography,
-    content = content
+    content = { CompositionLocalProvider(LocalContainerStyle provides containerStyle, content = content) }
   )
 }
 
@@ -294,7 +300,20 @@ fun frostedGlassColors(): FrostedGlassColors = FrostedGlassColors(
 enum class IconButtonTone { Primary, Secondary }
 
 @Composable
-fun appIconButtonColors(tone: IconButtonTone = IconButtonTone.Primary): IconButtonColors = when (tone) {
+fun iconTint(default: Color): Color =
+    if (LocalContainerStyle.current == ContainerStyle.LiquidGlass) LocalContentColor.current else default
+
+@Composable
+fun appIconButtonColors(tone: IconButtonTone = IconButtonTone.Primary): IconButtonColors = if (
+    LocalContainerStyle.current == ContainerStyle.LiquidGlass
+) {
+    IconButtonDefaults.filledIconButtonColors(
+        containerColor = Color.Transparent,
+        contentColor = LocalContentColor.current,
+        disabledContainerColor = Color.Transparent,
+        disabledContentColor = LocalContentColor.current.copy(alpha = 0.38f),
+    )
+} else when (tone) {
     IconButtonTone.Primary -> IconButtonDefaults.filledIconButtonColors(
         containerColor = MaterialTheme.colorScheme.primary,
         contentColor = MaterialTheme.colorScheme.onPrimary,

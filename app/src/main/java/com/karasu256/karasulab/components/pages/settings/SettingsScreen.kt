@@ -1,32 +1,26 @@
 package com.karasu256.karasulab.components.pages.settings
 
 import android.widget.Toast
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Code
-import androidx.compose.material.icons.filled.Devices
 import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.Devices
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Link
+import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Update
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import com.karasu256.karasulab.components.ui.layout.ThemeDivider
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -48,6 +42,7 @@ import com.ramcosta.composedestinations.generated.destinations.LicensesScreenDes
 import com.ramcosta.composedestinations.generated.destinations.LinkedAccountsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.ProfileScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.SecurityScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.ThemeSettingsScreenDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 
 @Destination<RootGraph>
@@ -71,40 +66,38 @@ fun SettingsScreen(
     SettingsScaffold(
         title = stringResource(R.string.settings_title),
         navigator = navigator,
-        showBack = false,
         loading = loading,
         menuViewModel = menuViewModel,
     ) {
         account?.let { current ->
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { navigator.navigate(ProfileScreenDestination) }
-                    .padding(horizontal = 24.dp, vertical = 24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                UserAvatar(id = current.id, label = current.displayName, imageUrl = current.image, size = 88.dp)
-                Text(
-                    text = current.displayName,
-                    modifier = Modifier.padding(top = 16.dp),
-                    style = MaterialTheme.typography.headlineSmall,
-                    textAlign = TextAlign.Center,
-                )
-                Text(
-                    text = current.email,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                )
+            SettingsGroup {
+                item {
+                    SettingsItem(
+                        title = current.displayName,
+                        description = current.email,
+                        leading = { UserAvatar(id = current.id, label = current.displayName, imageUrl = current.image) },
+                        chevron = true,
+                        onClick = { navigator.navigate(ProfileScreenDestination) },
+                    )
+                }
             }
-            HorizontalDivider()
+            ThemeDivider()
         }
         SectionHeader(stringResource(R.string.settings_section_general))
         SettingsGroup {
             item {
                 SettingsItem(
+                    title = stringResource(R.string.settings_theme),
+                    leading = { IconTile(Icons.Filled.Palette) },
+                    chevron = true,
+                    onClick = { navigator.navigate(ThemeSettingsScreenDestination) },
+                )
+            }
+            item {
+                SettingsItem(
                     title = stringResource(R.string.settings_connections),
                     leading = { IconTile(Icons.Filled.Link) },
+                    chevron = true,
                     onClick = { navigator.navigate(LinkedAccountsScreenDestination) },
                 )
             }
@@ -112,6 +105,7 @@ fun SettingsScreen(
                 SettingsItem(
                     title = stringResource(R.string.settings_authorized_apps),
                     leading = { IconTile(Icons.Filled.Apps) },
+                    chevron = true,
                     onClick = { navigator.navigate(AuthorizedAppsScreenDestination) },
                 )
             }
@@ -122,6 +116,7 @@ fun SettingsScreen(
                 SettingsItem(
                     title = stringResource(R.string.settings_security),
                     leading = { IconTile(Icons.Filled.Security) },
+                    chevron = true,
                     onClick = { navigator.navigate(SecurityScreenDestination) },
                 )
             }
@@ -129,6 +124,7 @@ fun SettingsScreen(
                 SettingsItem(
                     title = stringResource(R.string.settings_active_sessions),
                     leading = { IconTile(Icons.Filled.Devices) },
+                    chevron = true,
                     onClick = { navigator.navigate(ActiveSessionsScreenDestination) },
                 )
             }
@@ -139,6 +135,7 @@ fun SettingsScreen(
                 SettingsItem(
                     title = stringResource(R.string.settings_licenses),
                     leading = { IconTile(Icons.Filled.Description) },
+                    chevron = true,
                     onClick = { navigator.navigate(LicensesScreenDestination) },
                 )
             }
@@ -175,15 +172,16 @@ fun SettingsScreen(
                 )
             }
         }
-        HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+        ThemeDivider(modifier = Modifier.padding(vertical = 8.dp))
         if (developerOptionsEnabled) {
             SettingsItem(
                 title = stringResource(R.string.settings_developer_options),
                 description = stringResource(R.string.settings_developer_options_description),
                 leading = { IconTile(Icons.Filled.Code) },
+                chevron = true,
                 onClick = { navigator.navigate(DebugScreenDestination) },
             )
-            HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+            ThemeDivider(modifier = Modifier.padding(vertical = 8.dp))
         }
         SettingsItem(
             title = stringResource(R.string.settings_sign_out),

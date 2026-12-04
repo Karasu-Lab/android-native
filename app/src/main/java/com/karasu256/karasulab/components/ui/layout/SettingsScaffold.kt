@@ -16,7 +16,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Icon
-import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -25,27 +25,35 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
+import androidx.navigation.NavBackStackEntry
 import com.karasu256.karasulab.R
 import com.karasu256.karasulab.components.pages.settings.AccountMenuBusy
-import com.karasu256.karasulab.components.pages.settings.AddAccountDialog
 import com.karasu256.karasulab.components.pages.settings.AccountMenuViewModel
 import com.karasu256.karasulab.components.pages.settings.AccountSheet
+import com.karasu256.karasulab.components.pages.settings.AddAccountDialog
 import com.karasu256.karasulab.components.ui.avatar.UserAvatar
 import com.karasu256.karasulab.components.ui.state.BusyBar
 import com.karasu256.karasulab.components.ui.state.LoadingView
-import com.karasu256.karasulab.theme.appIconButtonColors
+import com.karasu256.karasulab.theme.ContainerStyle
+import com.karasu256.karasulab.theme.LocalContainerStyle
+import com.karasu256.karasulab.components.ui.settings.glassGradient
+import androidx.compose.ui.graphics.Color
 import com.ramcosta.composedestinations.generated.NavGraphs
 import com.ramcosta.composedestinations.generated.destinations.SettingsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.SignInScreenDestination
@@ -56,12 +64,13 @@ fun SettingsScaffold(
     title: String,
     navigator: DestinationsNavigator,
     modifier: Modifier = Modifier,
-    showBack: Boolean = true,
     loading: Boolean = false,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     menuViewModel: AccountMenuViewModel = hiltViewModel(),
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val entry = LocalViewModelStoreOwner.current as? NavBackStackEntry
+    val showBack = entry?.destination?.route != SettingsScreenDestination.route
     val menu by menuViewModel.uiState.collectAsStateWithLifecycle()
     val accounts by menuViewModel.accounts.collectAsStateWithLifecycle()
     val active by menuViewModel.activeAccount.collectAsStateWithLifecycle()
@@ -82,18 +91,28 @@ fun SettingsScaffold(
         }
     }
 
+    val glass = LocalContainerStyle.current == ContainerStyle.LiquidGlass
     Scaffold(
+        containerColor = if (glass) Color.Transparent else MaterialTheme.colorScheme.background,
         modifier = modifier,
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { padding ->
         val headerTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 64.dp
+        val backdrop = rememberGraphicsLayer()
         Box(modifier = Modifier.fillMaxSize()) {
-            Box(modifier = Modifier.padding(bottom = padding.calculateBottomPadding()).fillMaxSize()) {
+            Box(modifier = Modifier.fillMaxSize().drawWithContent {
+                backdrop.record {
+                    if (glass) drawRect(glassGradient)
+                    this@drawWithContent.drawContent()
+                }
+                drawLayer(backdrop)
+            }.padding(bottom = padding.calculateBottomPadding())) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
                     Column(
                         modifier = Modifier
                             .widthIn(max = 640.dp)
                             .fillMaxWidth()
+                            .padding(horizontal = if (glass) 16.dp else 0.dp)
                             .verticalScroll(rememberScrollState())
                             .padding(top = headerTop + 8.dp, bottom = 8.dp),
                     ) {
@@ -112,17 +131,18 @@ fun SettingsScaffold(
             }
             Header(
                 title = title,
+                backdrop = backdrop,
                 modifier = Modifier.align(Alignment.TopCenter),
                 navigationIcon = {
                     if (showBack) {
-                        FilledIconButton(onClick = { navigator.popBackStack() }, colors = appIconButtonColors()) {
+                        IconButton(onClick = { navigator.popBackStack() }) {
                             Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
                         }
                     }
                 },
                 actions = {
-                    active?.let { account ->
-                        FilledIconButton(onClick = { sheetOpen = true }, colors = appIconButtonColors()) {
+                    if (!showBack) active?.let { account ->
+                        IconButton(onClick = { sheetOpen = true }) {
                             UserAvatar(
                                 id = account.id,
                                 label = account.displayName,

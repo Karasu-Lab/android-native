@@ -23,6 +23,7 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        if (buildingFdroidOnly) maven { url = uri("https://jitpack.io"); content { includeGroup("com.github.QWEA0") } }
         if (!buildingFdroidOnly) {
             maven { url = uri("https://jitpack.io") }
         }

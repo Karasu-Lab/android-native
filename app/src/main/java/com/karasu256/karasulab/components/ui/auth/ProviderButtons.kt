@@ -7,7 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Button
+import com.karasu256.karasulab.components.ui.button.AppButton
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
@@ -62,7 +62,7 @@ private fun ProviderButton(
     val dark = isSystemInDarkTheme()
     val background = provider.backgroundColor.composeColor(dark)
     val foreground = provider.foregroundColor.composeColor(dark)
-    Button(
+    AppButton(
         onClick = onClick,
         enabled = enabled && !busy,
         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),

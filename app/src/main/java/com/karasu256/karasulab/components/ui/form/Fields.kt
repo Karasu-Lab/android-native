@@ -7,7 +7,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Icon
-import androidx.compose.material3.FilledIconButton
+import com.karasu256.karasulab.components.ui.button.AppFilledIconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -115,7 +115,7 @@ fun PasswordField(
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = imeAction),
         keyboardActions = KeyboardActions(onAny = { onImeAction() }),
         trailingIcon = {
-            FilledIconButton(onClick = { visible = !visible }, enabled = enabled, colors = appIconButtonColors()) {
+            AppFilledIconButton(onClick = { visible = !visible }, enabled = enabled, colors = appIconButtonColors()) {
                 Icon(
                     imageVector = if (visible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
                     contentDescription = stringResource(if (visible) R.string.action_hide_password else R.string.action_show_password),

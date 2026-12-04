@@ -15,10 +15,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Stable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -28,6 +30,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.karasu256.karasulab.theme.ContainerStyle
+import com.karasu256.karasulab.theme.LocalContainerStyle
+import com.karasu256.karasulab.theme.iconTint
 
 @Stable
 class SettingsGroupScope {
@@ -41,13 +46,19 @@ class SettingsGroupScope {
 @Composable
 fun SettingsGroup(modifier: Modifier = Modifier, content: SettingsGroupScope.() -> Unit) {
     val entries = SettingsGroupScope().apply(content).entries
-    Column(modifier = modifier.fillMaxWidth()) {
-        entries.forEach { entry -> entry() }
+    val glass = LocalContainerStyle.current == ContainerStyle.LiquidGlass
+    val radius = 32.dp
+    Box(modifier.fillMaxWidth().then(if (glass) Modifier.clip(RoundedCornerShape(radius)) else Modifier)) {
+        if (glass) GlassBackdrop(Modifier.matchParentSize(), radius)
+        Column {
+            entries.forEach { entry -> entry() }
+        }
     }
 }
 
 @Composable
 fun SectionHeader(text: String, modifier: Modifier = Modifier, action: (@Composable () -> Unit)? = null) {
+    val foreground = MaterialTheme.colorScheme.onSurfaceVariant
     Row(
         modifier = modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 24.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -56,9 +67,11 @@ fun SectionHeader(text: String, modifier: Modifier = Modifier, action: (@Composa
             text = text,
             modifier = Modifier.weight(1f),
             style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = foreground,
         )
-        action?.invoke()
+        if (LocalContainerStyle.current == ContainerStyle.LiquidGlass) {
+            CompositionLocalProvider(LocalContentColor provides foreground) { action?.invoke() }
+        } else action?.invoke()
     }
 }
 
@@ -71,11 +84,11 @@ fun IconTile(icon: ImageVector, tone: Tone = Tone.Neutral) {
         imageVector = icon,
         contentDescription = null,
         modifier = Modifier.size(24.dp),
-        tint = when (tone) {
+        tint = iconTint(when (tone) {
             Tone.Neutral -> colors.onSurfaceVariant
             Tone.Primary -> colors.primary
             Tone.Error -> colors.error
-        },
+        }),
     )
 }
 
@@ -93,10 +106,11 @@ fun SettingsItem(
     chevron: Boolean = false,
 ) {
     val clickable = if (onClick != null && enabled) Modifier.clickable(onClick = onClick) else Modifier
-    val titleColor = if (destructive) MaterialTheme.colorScheme.error else Color.Unspecified
+    val titleColor = if (destructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
+    val descriptionColor = if (LocalContainerStyle.current == ContainerStyle.LiquidGlass) titleColor else MaterialTheme.colorScheme.onSurfaceVariant
     ListItem(
         headlineContent = { Text(text = title, maxLines = 1, overflow = TextOverflow.Ellipsis, color = titleColor) },
-        modifier = modifier.then(clickable),
+        modifier = modifier.then(if (LocalContainerStyle.current == ContainerStyle.Redesigned) Modifier.height(72.dp) else Modifier).then(clickable),
         supportingContent = descriptionContent ?: description?.let { { Text(text = it, maxLines = 2, overflow = TextOverflow.Ellipsis) } },
         leadingContent = leading,
         trailingContent = trailing ?: if (chevron) {
@@ -104,13 +118,18 @@ fun SettingsItem(
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    tint = iconTint(MaterialTheme.colorScheme.onSurfaceVariant),
                 )
             }
         } else {
             null
         },
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        colors = ListItemDefaults.colors(
+            containerColor = Color.Transparent,
+            supportingColor = descriptionColor,
+            leadingIconColor = descriptionColor,
+            trailingIconColor = descriptionColor,
+        ),
     )
 }
 

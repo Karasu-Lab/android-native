@@ -1,5 +1,6 @@
 package com.karasu256.karasulab.components.pages.settings
 
+import com.karasu256.karasulab.components.ui.settings.SettingsItem
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -17,12 +18,11 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
+import com.karasu256.karasulab.components.ui.layout.ThemeDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.FilledIconButton
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
+import com.karasu256.karasulab.components.ui.button.AppFilledIconButton
 import androidx.compose.material3.MaterialTheme
+import com.karasu256.karasulab.theme.iconTint
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -56,21 +56,21 @@ fun AccountSheet(
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(modifier = Modifier.navigationBarsPadding()) {
             accounts.forEach { account ->
-                ListItem(
-                    headlineContent = { Text(text = account.displayName, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                SettingsItem(
+                    title = account.displayName,
                     modifier = Modifier.clickable(enabled = !account.isActive) { onSwitch(account.id) },
-                    supportingContent = { Text(text = account.email, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                    leadingContent = { UserAvatar(id = account.id, label = account.displayName, imageUrl = account.image) },
-                    trailingContent = {
+                    description = account.email,
+                    leading = { UserAvatar(id = account.id, label = account.displayName, imageUrl = account.image) },
+                    trailing = {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             if (account.isActive) {
                                 Icon(
                                     imageVector = Icons.Filled.Check,
                                     contentDescription = stringResource(R.string.account_current),
-                                    tint = MaterialTheme.colorScheme.primary,
+                                    tint = iconTint(MaterialTheme.colorScheme.primary),
                                 )
                             }
-                            FilledIconButton(onClick = { onRemove(account.id) }, enabled = removingId == null, colors = appIconButtonColors()) {
+                            AppFilledIconButton(onClick = { onRemove(account.id) }, enabled = removingId == null, colors = appIconButtonColors()) {
                                 if (removingId == account.id) {
                                     CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
                                 } else {
@@ -79,21 +79,21 @@ fun AccountSheet(
                             }
                         }
                     },
-                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+
                 )
             }
-            HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
-            ListItem(
-                headlineContent = { Text(stringResource(R.string.account_add)) },
+            ThemeDivider(modifier = Modifier.padding(vertical = 8.dp))
+            SettingsItem(
+                title = stringResource(R.string.account_add),
                 modifier = Modifier.clickable(onClick = onAddAccount),
-                leadingContent = { Icon(Icons.Filled.Add, contentDescription = null) },
-                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                leading = { Icon(Icons.Filled.Add, contentDescription = null) },
+
             )
-            ListItem(
-                headlineContent = { Text(stringResource(R.string.settings_sign_out)) },
+            SettingsItem(
+                title = stringResource(R.string.settings_sign_out),
                 modifier = Modifier.clickable(onClick = onSignOut),
-                leadingContent = { Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null) },
-                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                leading = { Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null) },
+
             )
         }
     }
