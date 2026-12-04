@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.25.1](https://github.com/Karasu-Lab/android-native/compare/v1.25.0...v1.25.1) (2026-12-04)
+
+
+### Bug Fixes
+
+* fixed warning on ActiveSessionRepository ([e2ffd85](https://github.com/Karasu-Lab/android-native/commit/e2ffd8512caac432284b7263f66a071c1616fbd7))
+* restore the imports of ActiveSessionRepository ([cf34612](https://github.com/Karasu-Lab/android-native/commit/cf346126119fde16259d09107773d0d4e8ed0815))
+
 ## [1.25.0](https://github.com/Karasu-Lab/android-native/compare/v1.24.1...v1.25.0) (2026-12-03)
 
 
