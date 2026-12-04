@@ -102,6 +102,8 @@
     <string name="licenses_unknown">ライセンス不明</string>
     <string name="settings_account_menu">アカウントメニュー</string>
     <string name="settings_sign_out">サインアウト</string>
+    <string name="sign_out_current_account">現在のアカウントからサインアウト</string>
+    <string name="sign_out_all_accounts">全てのアカウントからサインアウト</string>
     <string name="settings_signing_out">サインアウト中</string>
     <string name="account_add">別のアカウントを追加</string>
     <string name="account_remove">このデバイスからこのアカウントを削除</string>

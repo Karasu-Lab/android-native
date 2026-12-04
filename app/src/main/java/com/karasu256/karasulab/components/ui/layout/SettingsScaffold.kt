@@ -33,7 +33,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.drawWithContent
+import com.karasu256.karasulab.theme.glassBackgroundBlur
+import com.karasu256.karasulab.theme.glassScrimBlur
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionOnScreen
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.res.stringResource
@@ -47,6 +54,7 @@ import com.karasu256.karasulab.components.pages.settings.AccountMenuBusy
 import com.karasu256.karasulab.components.pages.settings.AccountMenuViewModel
 import com.karasu256.karasulab.components.pages.settings.AccountSheet
 import com.karasu256.karasulab.components.pages.settings.AddAccountDialog
+import com.karasu256.karasulab.components.pages.settings.SignOutDialog
 import com.karasu256.karasulab.components.ui.avatar.UserAvatar
 import com.karasu256.karasulab.components.ui.state.BusyBar
 import com.karasu256.karasulab.components.ui.state.LoadingView
@@ -92,9 +100,35 @@ fun SettingsScaffold(
     }
 
     val glass = LocalContainerStyle.current == ContainerStyle.LiquidGlass
+    val screen = rememberGraphicsLayer()
+    var screenOrigin by remember { mutableStateOf(Offset.Zero) }
+    var snapshot by remember { mutableStateOf<BackdropSnapshot?>(null) }
+    LaunchedEffect(glass, sheetOpen) {
+        snapshot = if (glass && sheetOpen) {
+            withFrameNanos { }
+            BackdropSnapshot(screen.toImageBitmap(), screenOrigin)
+        } else {
+            null
+        }
+    }
+    val screenBlur = when {
+        !glass -> Modifier
+        menu.signOutDialogOpen -> Modifier.blur(glassBackgroundBlur)
+        sheetOpen -> Modifier.blur(glassScrimBlur)
+        else -> Modifier
+    }
     Scaffold(
         containerColor = if (glass) Color.Transparent else MaterialTheme.colorScheme.background,
-        modifier = modifier,
+        modifier = modifier
+            .then(screenBlur)
+            .onGloballyPositioned { screenOrigin = it.positionOnScreen() }
+            .drawWithContent {
+                screen.record {
+                    if (glass) drawRect(glassGradient)
+                    this@drawWithContent.drawContent()
+                }
+                drawLayer(screen)
+            },
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { padding ->
         val headerTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 64.dp
@@ -159,18 +193,24 @@ fun SettingsScaffold(
     if (sheetOpen) {
         AccountSheet(
             accounts = accounts,
-            removingId = menu.removingId,
+            backdrop = snapshot,
             onSwitch = menuViewModel::switchTo,
-            onRemove = menuViewModel::remove,
             onAddAccount = {
                 sheetOpen = false
                 addDialogOpen = true
             },
             onSignOut = {
                 sheetOpen = false
-                menuViewModel.signOut()
+                menuViewModel.requestSignOut()
             },
             onDismiss = { sheetOpen = false },
+        )
+    }
+    if (menu.signOutDialogOpen) {
+        SignOutDialog(
+            onSignOutCurrent = menuViewModel::signOut,
+            onSignOutAll = menuViewModel::signOutAll,
+            onDismiss = menuViewModel::dismissSignOut,
         )
     }
     if (addDialogOpen) {

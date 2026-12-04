@@ -28,6 +28,7 @@ data class AccountMenuUiState(
     val busy: AccountMenuBusy = AccountMenuBusy.None,
     val removingId: String? = null,
     val message: UiText? = null,
+    val signOutDialogOpen: Boolean = false,
 )
 
 @HiltViewModel
@@ -70,11 +71,20 @@ class AccountMenuViewModel @Inject constructor(
         }
     }
 
-    fun signOut() {
+    fun requestSignOut() = _uiState.update { it.copy(signOutDialogOpen = true) }
+
+    fun dismissSignOut() = _uiState.update { it.copy(signOutDialogOpen = false) }
+
+    fun signOut() = signOutWith { accountRepository.signOutActive() }
+
+    fun signOutAll() = signOutWith { accountRepository.signOutAll() }
+
+    private fun signOutWith(action: suspend () -> Unit) {
+        dismissSignOut()
         if (_uiState.value.busy != AccountMenuBusy.None) return
         _uiState.update { it.copy(busy = AccountMenuBusy.SigningOut) }
         viewModelScope.launch {
-            attempt { accountRepository.signOutActive() }
+            attempt { action() }
             _uiState.update { it.copy(busy = AccountMenuBusy.None) }
             if (accountRepository.activeAccountId() != null) _switched.send(Unit)
         }

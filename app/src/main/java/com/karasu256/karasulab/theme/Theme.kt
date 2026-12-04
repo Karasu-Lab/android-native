@@ -16,6 +16,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 
 private val lightScheme = lightColorScheme(
     primary = primaryLight,
@@ -295,6 +296,22 @@ data class FrostedGlassColors(
 fun frostedGlassColors(): FrostedGlassColors = FrostedGlassColors(
     containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.6f),
     contentColor = MaterialTheme.colorScheme.onSurface,
+)
+
+@Immutable
+data class AccountColors(
+    val activeBorder: Color,
+)
+
+@Composable
+fun accountColors(): AccountColors = AccountColors(activeBorder = Color(0xFF93E7E1))
+
+val glassBackgroundBlur = 32.dp
+val glassScrimBlur = 4.dp
+
+@Composable
+fun glassSheetColor(): Color = MaterialTheme.colorScheme.surface.copy(
+    alpha = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) 0.5f else 0.94f,
 )
 
 enum class IconButtonTone { Primary, Secondary }

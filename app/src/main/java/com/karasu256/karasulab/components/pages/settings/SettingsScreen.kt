@@ -186,7 +186,7 @@ fun SettingsScreen(
         SettingsItem(
             title = stringResource(R.string.settings_sign_out),
             leading = { IconTile(Icons.AutoMirrored.Filled.Logout, Tone.Error) },
-            onClick = menuViewModel::signOut,
+            onClick = menuViewModel::requestSignOut,
             destructive = true,
         )
     }
