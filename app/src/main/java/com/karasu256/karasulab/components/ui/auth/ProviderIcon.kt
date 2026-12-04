@@ -1,7 +1,7 @@
 package com.karasu256.karasulab.components.ui.auth
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.isSystemInDarkTheme
+import com.karasu256.karasulab.theme.isAppInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -28,7 +28,7 @@ fun ProviderColors.composeColor(dark: Boolean): Color {
 
 @Composable
 fun ProviderGlyph(provider: OAuthProvider, size: Dp, modifier: Modifier = Modifier) {
-    val foreground = provider.foregroundColor.composeColor(isSystemInDarkTheme())
+    val foreground = provider.foregroundColor.composeColor(isAppInDarkTheme())
     AsyncImage(
         model = provider.iconUrl,
         contentDescription = null,
@@ -39,7 +39,7 @@ fun ProviderGlyph(provider: OAuthProvider, size: Dp, modifier: Modifier = Modifi
 
 @Composable
 fun ProviderIcon(provider: OAuthProvider, modifier: Modifier = Modifier, size: Dp = 40.dp) {
-    val background = provider.backgroundColor.composeColor(isSystemInDarkTheme())
+    val background = provider.backgroundColor.composeColor(isAppInDarkTheme())
     Box(
         modifier = modifier
             .size(size)

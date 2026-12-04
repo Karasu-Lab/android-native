@@ -106,13 +106,13 @@ SOFTWARE.
         val body = StringBuilder()
         body.append("package com.karasu256.karasulab.data\n\n")
         body.append("object GeneratedLicenseCatalog {\n")
-        body.append("    val libraries: List<LibraryLicense> = listOf(\n")
-        body.append("        LibraryLicense(\"Karasu Lab Android\", \"com.karasu256.karasulab\", \"${appVersion.get()}\", \"MIT License\", \"https://opensource.org/license/mit\", \"${escapeText(appLicenseText)}\"),\n")
+        body.append("    val libraries: Sequence<LibraryLicense> = sequence {\n")
+        body.append("        yield(LibraryLicense(\"Karasu Lab Android\", \"com.karasu256.karasulab\", \"${appVersion.get()}\", \"MIT License\", \"https://opensource.org/license/mit\", \"${escapeText(appLicenseText)}\"))\n")
         entries.values.sortedBy { it[0].lowercase() }.forEach { entry ->
             val fields = entry.dropLast(1).joinToString(", ") { value -> "\"${escape(value)}\"" }
-            body.append("        LibraryLicense($fields, \"${escapeText(entry.last())}\"),\n")
+            body.append("        yield(LibraryLicense($fields, \"${escapeText(entry.last())}\"))\n")
         }
-        body.append("    )\n")
+        body.append("    }\n")
         body.append("}\n")
         file.writeText(body.toString())
     }
@@ -425,6 +425,7 @@ room {
 }
 
 dependencies {
+    implementation(libs.liquidglass)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.browser)

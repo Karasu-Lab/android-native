@@ -12,6 +12,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.karasu256.karasulab.theme.AppTheme
+import com.karasu256.karasulab.components.ui.settings.AppBackdrop
+import com.karasu256.karasulab.theme.ThemePreferences
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.karasu256.karasulab.data.auth.NativeOAuthCallbackUri
 import com.karasu256.karasulab.data.auth.OAuthCallbackHub
 import com.karasu256.karasulab.routes.AppRoutes
@@ -25,15 +28,18 @@ class MainActivity : ComponentActivity() {
     @Inject
     lateinit var oauthCallbackHub: OAuthCallbackHub
 
+    @Inject
+    lateinit var themePreferences: ThemePreferences
+
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         dispatchOAuthCallback(intent)
         setContent {
-            AppTheme {
+            AppTheme(containerStyle = themePreferences.style.collectAsStateWithLifecycle().value) {
                 Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                    AppRoutes(viewModel)
+                    AppBackdrop { AppRoutes(viewModel) }
                 }
             }
         }

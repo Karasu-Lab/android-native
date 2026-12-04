@@ -65,6 +65,11 @@ class AccountRepository @Inject constructor(
         remove(id)
     }
 
+    suspend fun signOutAll() {
+        store.allAccounts().forEach { revoke(it) }
+        store.clear()
+    }
+
     private suspend fun revoke(account: AccountEntity) {
         try {
             val cookie = SessionCookie(

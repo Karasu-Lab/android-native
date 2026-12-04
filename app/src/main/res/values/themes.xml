@@ -2,6 +2,7 @@
     <style name="Theme.KarasuLab" parent="android:Theme.Material.Light.NoActionBar" />
 
     <style name="Theme.KarasuLab.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
         <item name="postSplashScreenTheme">@style/Theme.KarasuLab</item>
     </style>
 </resources>

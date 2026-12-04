@@ -10,7 +10,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material3.Icon
-import androidx.compose.material3.FilledIconButton
+import com.karasu256.karasulab.components.ui.button.AppFilledIconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -78,7 +78,7 @@ fun MinecraftVerifyDialog(
                             fontFamily = FontFamily.Monospace,
                             maxLines = 1,
                         )
-                        FilledIconButton(onClick = onCopyAddress, colors = appIconButtonColors()) {
+                        AppFilledIconButton(onClick = onCopyAddress, colors = appIconButtonColors()) {
                             Icon(Icons.Filled.ContentCopy, contentDescription = stringResource(R.string.minecraft_verify_copy_address))
                         }
                     }

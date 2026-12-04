@@ -1,7 +1,21 @@
 package com.karasu256.karasulab.components.pages.licenses
 
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Description
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -11,6 +25,7 @@ import com.karasu256.karasulab.data.GeneratedLicenseCatalog
 import com.karasu256.karasulab.data.LibraryLicense
 import com.karasu256.karasulab.components.ui.layout.SettingsScaffold
 import com.karasu256.karasulab.components.ui.settings.SectionHeader
+import com.karasu256.karasulab.components.ui.settings.IconTile
 import com.karasu256.karasulab.components.ui.settings.SettingsGroup
 import com.karasu256.karasulab.components.ui.settings.SettingsItem
 import com.ramcosta.composedestinations.annotation.Destination
@@ -19,12 +34,22 @@ import com.ramcosta.composedestinations.generated.destinations.LicenseDetailScre
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import com.karasu256.karasulab.components.ui.markdown.MarkdownBody
 
+private const val PAGE_SIZE = 10
+
 @Destination<RootGraph>
 @Composable
 fun LicensesScreen(navigator: DestinationsNavigator) {
-    val libraries = remember { GeneratedLicenseCatalog.libraries }
-    val appLicense = libraries.firstOrNull()
-    val dependencies = libraries.drop(1)
+    val entries = remember { GeneratedLicenseCatalog.libraries.iterator() }
+    val loaded = remember { mutableListOf<LibraryLicense>() }
+    var page by rememberSaveable { mutableIntStateOf(0) }
+    val start = 1 + page * PAGE_SIZE
+    val end = start + PAGE_SIZE
+    val dependencies = remember(page) {
+        while (loaded.size <= end && entries.hasNext()) loaded.add(entries.next())
+        loaded.subList(minOf(start, loaded.size), minOf(end, loaded.size)).toList()
+    }
+    val hasNextPage = loaded.size > end
+    val appLicense = loaded.firstOrNull()
     SettingsScaffold(title = stringResource(R.string.licenses_title), navigator = navigator) {
         if (appLicense != null) {
             SectionHeader(stringResource(R.string.licenses_app_license))
@@ -33,6 +58,8 @@ fun LicensesScreen(navigator: DestinationsNavigator) {
                     SettingsItem(
                         title = appLicense.name,
                         description = appLicense.licenseName,
+                        leading = { IconTile(Icons.Filled.Description) },
+                        chevron = true,
                         onClick = {
                             navigator.navigate(LicenseDetailScreenDestination(libraryKey = appLicense.key()))
                         },
@@ -40,7 +67,26 @@ fun LicensesScreen(navigator: DestinationsNavigator) {
                 }
             }
         }
-        SectionHeader(stringResource(R.string.licenses_open_source))
+        SectionHeader(
+            text = stringResource(R.string.licenses_open_source),
+            action = {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = { page-- }, enabled = page > 0) {
+                        Icon(
+                            Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                            contentDescription = stringResource(R.string.licenses_previous_page),
+                        )
+                    }
+                    Text(text = (page + 1).toString(), style = MaterialTheme.typography.titleSmall)
+                    IconButton(onClick = { page++ }, enabled = hasNextPage) {
+                        Icon(
+                            Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                            contentDescription = stringResource(R.string.licenses_next_page),
+                        )
+                    }
+                }
+            },
+        )
         SettingsGroup {
             dependencies.forEach { library ->
                 item {
@@ -50,6 +96,8 @@ fun LicensesScreen(navigator: DestinationsNavigator) {
                             .filter { it.isNotBlank() }
                             .joinToString(" / ")
                             .ifBlank { stringResource(R.string.licenses_unknown) },
+                        leading = { IconTile(Icons.Filled.Description) },
+                        chevron = true,
                         onClick = {
                             navigator.navigate(LicenseDetailScreenDestination(libraryKey = library.key()))
                         },
