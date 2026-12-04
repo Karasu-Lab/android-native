@@ -1,10 +1,12 @@
 package com.karasu256.karasulab.data
 
 import com.karasu256.karasulab.data.auth.ActiveSessionCookie
-import com.karasu256.karasulab.api.client.AuthClient
-import com.karasu256.karasulab.api.client.RevokeSessionRequest
-import com.karasu256.karasulab.errors.apiCall
-import com.karasu256.karasulab.errors.ensureSuccess
+import com.karasu256.karasulab.data.remote.AuthApi
+import com.karasu256.karasulab.data.remote.RevokeSessionRequest
+import com.karasu256.karasulab.data.remote.apiCall
+import com.karasu256.karasulab.data.remote.ensureSuccess
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.net.URLDecoder
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -35,7 +37,9 @@ class ActiveSessionRepository @Inject constructor(
     }
 
     private suspend fun isCurrent(token: String): Boolean {
-        val currentToken = URLDecoder.decode(sessionCookie.value(), "UTF-8").substringBefore('.')
+        val currentToken = withContext(Dispatchers.IO) {
+            URLDecoder.decode(sessionCookie.value(), "UTF-8")
+        }.substringBefore('.')
         return token == currentToken
     }
 }
