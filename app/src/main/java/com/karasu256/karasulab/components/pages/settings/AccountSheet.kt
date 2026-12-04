@@ -34,6 +34,7 @@ import androidx.compose.ui.semantics.semantics
 import com.karasu256.karasulab.theme.ContainerStyle
 import com.karasu256.karasulab.theme.LocalContainerStyle
 import com.karasu256.karasulab.theme.accountColors
+import com.karasu256.karasulab.theme.sheetScrimColor
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -103,6 +104,7 @@ fun AccountSheet(
         ModalBottomSheet(
             onDismissRequest = onDismiss,
             containerColor = Color.Transparent,
+            scrimColor = sheetScrimColor(),
             contentColor = MaterialTheme.colorScheme.onSurface,
             dragHandle = null,
             contentWindowInsets = { WindowInsets(0, 0, 0, 0) },
