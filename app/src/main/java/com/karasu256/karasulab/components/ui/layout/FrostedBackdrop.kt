@@ -8,7 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import com.karasu256.karasulab.components.ui.settings.animatedBlur
+import com.karasu256.karasulab.components.ui.settings.progressBlur
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
@@ -21,16 +21,20 @@ import com.karasu256.karasulab.theme.glassSheetColor
 data class BackdropSnapshot(val image: ImageBitmap, val origin: Offset)
 
 @Composable
-fun FrostedBackdrop(snapshot: BackdropSnapshot?, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+fun FrostedBackdrop(
+    snapshot: BackdropSnapshot?,
+    progress: () -> Float,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
     var position by remember { mutableStateOf(Offset.Zero) }
-    val blur = animatedBlur(snapshot != null, glassBackgroundBlur)
     Box(modifier.onGloballyPositioned { position = it.positionOnScreen() }) {
         if (snapshot != null) {
             Box(
                 Modifier
                     .matchParentSize()
                     .clipToBounds()
-                    .then(blur)
+                    .progressBlur(glassBackgroundBlur, progress)
                     .drawBehind { drawImage(snapshot.image, topLeft = snapshot.origin - position) },
             )
         }

@@ -6,43 +6,26 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.DialogWindowProvider
-import com.karasu256.karasulab.components.ui.layout.FrostedBackdrop
-import com.karasu256.karasulab.components.ui.settings.rememberOverlayBackdrop
+import com.karasu256.karasulab.components.ui.settings.DialogOverlayEffect
 import com.karasu256.karasulab.theme.ContainerStyle
 import com.karasu256.karasulab.theme.LocalContainerStyle
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppDialogSurface(onDismissRequest: () -> Unit, content: @Composable () -> Unit) {
-    val glass = LocalContainerStyle.current == ContainerStyle.LiquidGlass
-    val snapshot = rememberOverlayBackdrop()
     BasicAlertDialog(onDismissRequest = onDismissRequest) {
-        val window = (LocalView.current.parent as? DialogWindowProvider)?.window
-        SideEffect { window?.setDimAmount(0f) }
-        Surface(
-            shape = AlertDialogDefaults.shape,
-            color = if (glass) Color.Transparent else AlertDialogDefaults.containerColor,
-            contentColor = MaterialTheme.colorScheme.onSurface,
-        ) {
-            if (glass) FrostedBackdrop(snapshot, content = content) else content()
-        }
+        DialogOverlayEffect(content)
     }
 }
 

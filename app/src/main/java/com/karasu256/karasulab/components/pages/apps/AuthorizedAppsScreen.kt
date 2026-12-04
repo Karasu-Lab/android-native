@@ -17,7 +17,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import com.karasu256.karasulab.components.ui.button.AppFilledIconButton
 import com.karasu256.karasulab.theme.sheetScrimColor
-import com.karasu256.karasulab.components.ui.settings.OverlayBlurEffect
+import com.karasu256.karasulab.components.ui.settings.SheetOverlayEffect
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SnackbarHostState
@@ -101,17 +101,18 @@ fun AuthorizedAppsScreen(
 
         state.infoApp?.let { app ->
             ModalBottomSheet(onDismissRequest = viewModel::closeInfo, scrimColor = sheetScrimColor()) {
-                OverlayBlurEffect()
-                val detail = state.infoDetail
-                if (detail == null) {
-                    Box(
-                        modifier = Modifier.fillMaxWidth().height(240.dp).navigationBarsPadding(),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        CircularProgressIndicator()
+                SheetOverlayEffect {
+                    val detail = state.infoDetail
+                    if (detail == null) {
+                        Box(
+                            modifier = Modifier.fillMaxWidth().height(240.dp).navigationBarsPadding(),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            CircularProgressIndicator()
+                        }
+                    } else {
+                        AppInfo(detail = detail, name = app.clientName ?: app.clientId)
                     }
-                } else {
-                    AppInfo(detail = detail, name = app.clientName ?: app.clientId)
                 }
             }
         }
