@@ -1,7 +1,6 @@
 package com.karasu256.karasulab
 
 import org.junit.Test
-
 import org.junit.Assert.*
 
 class ExampleUnitTest {

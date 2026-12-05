@@ -100,11 +100,11 @@ SOFTWARE.
             }
         }
         val output = outputDirectory.get().asFile
-        val directory = File(output, "com/karasu256/karasulab/data")
+        val directory = File(output, "com/karasu256/accounts/data")
         directory.mkdirs()
         val file = File(directory, "GeneratedLicenseCatalog.kt")
         val body = StringBuilder()
-        body.append("package com.karasu256.karasulab.data\n\n")
+        body.append("package com.karasu256.accounts.data\n\n")
         body.append("object GeneratedLicenseCatalog {\n")
         body.append("    val libraries: Sequence<LibraryLicense> = sequence {\n")
         body.append("        yield(LibraryLicense(\"Karasu Lab Android\", \"com.karasu256.karasulab\", \"${appVersion.get()}\", \"MIT License\", \"https://opensource.org/license/mit\", \"${escapeText(appLicenseText)}\"))\n")
@@ -414,6 +414,8 @@ android {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
+    testOptions {
+        unitTests.isReturnDefaultValues = true    }
     buildFeatures {
         compose = true
         buildConfig = true
@@ -467,6 +469,8 @@ dependencies {
     "nogmsImplementation"(libs.compose.markdown)
     debugImplementation(libs.androidx.compose.ui.tooling)
     testImplementation(libs.junit)
+    testImplementation(libs.okhttp.mockwebserver)
+    testImplementation(libs.robolectric)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
 }

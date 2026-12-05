@@ -1,15 +1,15 @@
 package com.karasu256.karasulab.init
 
 import com.karasu256.karasulab.R
-import com.karasu256.karasulab.data.AuthRepository
+import com.karasu256.auth.Session
 import kotlinx.coroutines.flow.first
 import javax.inject.Inject
 
 class AppInitializer @Inject constructor(
-    private val authRepository: AuthRepository,
+    private val session: Session,
 ) : IInitializable {
     override suspend fun init() {
-        authRepository.isSignedIn.first()
+        session.isSignedIn.first()
     }
 
     override fun getStepInfo(): StepInfo = StepInfo(
