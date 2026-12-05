@@ -24,66 +24,70 @@ plugins {
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
     alias(libs.plugins.room)
+    alias(libs.plugins.ktfmt)
 }
 
+ktfmt { kotlinLangStyle() }
+
 abstract class GenerateLicensesTask : DefaultTask() {
-    @get:Input
-    abstract val dependencyCoordinates: ListProperty<String>
+    @get:Input abstract val dependencyCoordinates: ListProperty<String>
 
-    @get:Input
-    abstract val gradleUserHome: Property<String>
+    @get:Input abstract val gradleUserHome: Property<String>
 
-    @get:Input
-    abstract val appVersion: Property<String>
+    @get:Input abstract val appVersion: Property<String>
 
-    @get:Input
-    abstract val fetchLicenseTexts: Property<Boolean>
+    @get:Input abstract val fetchLicenseTexts: Property<Boolean>
 
     @get:InputFiles
     @get:PathSensitive(PathSensitivity.NONE)
     abstract val pomFiles: ListProperty<File>
 
-    @get:OutputDirectory
-    abstract val outputDirectory: DirectoryProperty
+    @get:OutputDirectory abstract val outputDirectory: DirectoryProperty
 
     private val licenseTextCache = mutableMapOf<String, String?>()
 
-    private val appLicenseText = """
-MIT License
+    private val appLicenseText =
+        """
+        MIT License
 
-Copyright (c) 2026 Karasu Lab
+        Copyright (c) 2026 Karasu Lab
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+        Permission is hereby granted, free of charge, to any person obtaining a copy
+        of this software and associated documentation files (the "Software"), to deal
+        in the Software without restriction, including without limitation the rights
+        to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+        copies of the Software, and to permit persons to whom the Software is
+        furnished to do so, subject to the following conditions:
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+        The above copyright notice and this permission notice shall be included in all
+        copies or substantial portions of the Software.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-""".trimIndent()
+        THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+        IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+        FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+        AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+        LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+        OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+        SOFTWARE.
+        """
+            .trimIndent()
 
     @TaskAction
     fun generate() {
-        val pomIndex = pomFiles.get().mapNotNull { file ->
-            val versionDir = file.parentFile?.parentFile
-            val nameDir = versionDir?.parentFile
-            val groupDir = nameDir?.parentFile
-            if (versionDir == null || nameDir == null || groupDir == null) {
-                null
-            } else {
-                "${groupDir.name}:${nameDir.name}:${versionDir.name}" to file
-            }
-        }.toMap()
+        val pomIndex =
+            pomFiles
+                .get()
+                .mapNotNull { file ->
+                    val versionDir = file.parentFile?.parentFile
+                    val nameDir = versionDir?.parentFile
+                    val groupDir = nameDir?.parentFile
+                    if (versionDir == null || nameDir == null || groupDir == null) {
+                        null
+                    } else {
+                        "${groupDir.name}:${nameDir.name}:${versionDir.name}" to file
+                    }
+                }
+                .toMap()
         val entries = linkedMapOf<String, List<String>>()
         dependencyCoordinates.get().forEach { coordinate ->
             val parts = coordinate.split(":")
@@ -95,52 +99,69 @@ SOFTWARE.
                 if (!entries.containsKey(key)) {
                     val licenses = findLicenses(group, name, version, pomIndex)
                     val text = licenseTextFor(licenses.first, licenses.second)
-                    entries[key] = listOf(name, group, version, licenses.first, licenses.second, text)
+                    entries[key] =
+                        listOf(name, group, version, licenses.first, licenses.second, text)
                 }
             }
         }
         val output = outputDirectory.get().asFile
-        val directory = File(output, "com/karasu256/karasulab/data")
+        val directory = File(output, "com/karasu256/accounts/data")
         directory.mkdirs()
         val file = File(directory, "GeneratedLicenseCatalog.kt")
         val body = StringBuilder()
-        body.append("package com.karasu256.karasulab.data\n\n")
+        body.append("package com.karasu256.accounts.data\n\n")
         body.append("object GeneratedLicenseCatalog {\n")
         body.append("    val libraries: Sequence<LibraryLicense> = sequence {\n")
-        body.append("        yield(LibraryLicense(\"Karasu Lab Android\", \"com.karasu256.karasulab\", \"${appVersion.get()}\", \"MIT License\", \"https://opensource.org/license/mit\", \"${escapeText(appLicenseText)}\"))\n")
-        entries.values.sortedBy { it[0].lowercase() }.forEach { entry ->
-            val fields = entry.dropLast(1).joinToString(", ") { value -> "\"${escape(value)}\"" }
-            body.append("        yield(LibraryLicense($fields, \"${escapeText(entry.last())}\"))\n")
-        }
+        body.append(
+            "        yield(LibraryLicense(\"Karasu Lab Android\", \"com.karasu256.karasulab\", \"${appVersion.get()}\", \"MIT License\", \"https://opensource.org/license/mit\", \"${escapeText(appLicenseText)}\"))\n",
+        )
+        entries.values
+            .sortedBy { it[0].lowercase() }
+            .forEach { entry ->
+                val fields =
+                    entry.dropLast(1).joinToString(", ") { value -> "\"${escape(value)}\"" }
+                body.append(
+                    "        yield(LibraryLicense($fields, \"${escapeText(entry.last())}\"))\n",
+                )
+            }
         body.append("    }\n")
         body.append("}\n")
         file.writeText(body.toString())
     }
 
-    private fun escape(value: String): String = value
-        .replace("\\", "\\\\")
-        .replace("\"", "\\\"")
-        .replace("$", "\\$")
-        .replace("\n", " ")
-        .replace("\r", " ")
+    private fun escape(value: String): String =
+        value
+            .replace("\\", "\\\\")
+            .replace("\"", "\\\"")
+            .replace("$", "\\$")
+            .replace("\n", " ")
+            .replace("\r", " ")
 
-    private fun escapeText(value: String): String = value
-        .replace("\\", "\\\\")
-        .replace("\"", "\\\"")
-        .replace("$", "\\$")
-        .replace("\r\n", "\n")
-        .replace("\r", "\n")
-        .replace("\n", "\\n")
-        .replace("\t", "\\t")
+    private fun escapeText(value: String): String =
+        value
+            .replace("\\", "\\\\")
+            .replace("\"", "\\\"")
+            .replace("$", "\\$")
+            .replace("\r\n", "\n")
+            .replace("\r", "\n")
+            .replace("\n", "\\n")
+            .replace("\t", "\\t")
 
     private fun spdxId(licenseName: String, licenseUrl: String): String? {
         val name = licenseName.lowercase()
         val url = licenseUrl.lowercase()
         return when {
-            "spdx.org/licenses/" in url -> licenseUrl.substringAfter("spdx.org/licenses/").trimEnd('/', '.').substringBefore('.')
+            "spdx.org/licenses/" in url ->
+                licenseUrl
+                    .substringAfter("spdx.org/licenses/")
+                    .trimEnd('/', '.')
+                    .substringBefore('.')
             "apache" in name && "2.0" in name -> "Apache-2.0"
             "apache" in url && "license-2.0" in url -> "Apache-2.0"
-            name == "mit" || "mit license" in name || url.endsWith("/mit") || "mit-license" in url -> "MIT"
+            name == "mit" ||
+                "mit license" in name ||
+                url.endsWith("/mit") ||
+                "mit-license" in url -> "MIT"
             "bsd-3-clause" in name || "bsd 3-clause" in name -> "BSD-3-Clause"
             "bsd-2-clause" in name || "bsd 2-clause" in name -> "BSD-2-Clause"
             "eclipse public license" in name && "2.0" in name -> "EPL-2.0"
@@ -157,9 +178,10 @@ SOFTWARE.
     private fun licenseTextFor(licenseName: String, licenseUrl: String): String {
         val id = spdxId(licenseName, licenseUrl)
         if (id != null && fetchLicenseTexts.get()) {
-            val fetched = licenseTextCache.getOrPut(id) {
-                runCatching { URL("https://spdx.org/licenses/$id.txt").readText() }.getOrNull()
-            }
+            val fetched =
+                licenseTextCache.getOrPut(id) {
+                    runCatching { URL("https://spdx.org/licenses/$id.txt").readText() }.getOrNull()
+                }
             if (!fetched.isNullOrBlank()) return fetched
         }
         return buildString {
@@ -176,24 +198,35 @@ SOFTWARE.
         depth: Int = 0,
     ): Pair<String, String> {
         val pom = findPom(group, name, version, pomIndex) ?: return "" to ""
-        val document = runCatching {
-            DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(pom)
-        }.getOrNull() ?: return "" to ""
+        val document =
+            runCatching {
+                DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(pom)
+            }
+                .getOrNull() ?: return "" to ""
         val licenses = document.getElementsByTagName("license")
         if (licenses.length > 0) {
             val element = licenses.item(0) as Element
-            val licenseName = element.getElementsByTagName("name").item(0)?.textContent?.trim().orEmpty()
-            val licenseUrl = element.getElementsByTagName("url").item(0)?.textContent?.trim().orEmpty()
+            val licenseName =
+                element.getElementsByTagName("name").item(0)?.textContent?.trim().orEmpty()
+            val licenseUrl =
+                element.getElementsByTagName("url").item(0)?.textContent?.trim().orEmpty()
             if (licenseName.isNotEmpty()) return licenseName to licenseUrl
         }
         if (depth < 3) {
             val parents = document.getElementsByTagName("parent")
             if (parents.length > 0) {
                 val parent = parents.item(0) as Element
-                val parentGroup = parent.getElementsByTagName("groupId").item(0)?.textContent?.trim().orEmpty()
-                val parentName = parent.getElementsByTagName("artifactId").item(0)?.textContent?.trim().orEmpty()
-                val parentVersion = parent.getElementsByTagName("version").item(0)?.textContent?.trim().orEmpty()
-                if (parentGroup.isNotEmpty() && parentName.isNotEmpty() && parentVersion.isNotEmpty()) {
+                val parentGroup =
+                    parent.getElementsByTagName("groupId").item(0)?.textContent?.trim().orEmpty()
+                val parentName =
+                    parent.getElementsByTagName("artifactId").item(0)?.textContent?.trim().orEmpty()
+                val parentVersion =
+                    parent.getElementsByTagName("version").item(0)?.textContent?.trim().orEmpty()
+                if (
+                    parentGroup.isNotEmpty() &&
+                        parentName.isNotEmpty() &&
+                        parentVersion.isNotEmpty()
+                ) {
                     return findLicenses(parentGroup, parentName, parentVersion, pomIndex, depth + 1)
                 }
             }
@@ -201,81 +234,122 @@ SOFTWARE.
         return "" to ""
     }
 
-    private fun findPom(group: String, name: String, version: String, pomIndex: Map<String, File>): File? {
-        pomIndex["$group:$name:$version"]?.let { return it }
-        val base = File(
-            gradleUserHome.get(),
-            "caches/modules-2/files-2.1/$group/$name/$version",
-        )
+    private fun findPom(
+        group: String,
+        name: String,
+        version: String,
+        pomIndex: Map<String, File>,
+    ): File? {
+        pomIndex["$group:$name:$version"]?.let {
+            return it
+        }
+        val base =
+            File(
+                gradleUserHome.get(),
+                "caches/modules-2/files-2.1/$group/$name/$version",
+            )
         if (!base.exists()) return null
         return base.walkTopDown().firstOrNull { it.isFile && it.name == "$name-$version.pom" }
     }
 }
 
 val requestedTaskNames = gradle.startParameter.taskNames
-val buildingNoGmsOnly = requestedTaskNames.any {
-    it.contains("nogms", ignoreCase = true) || it.contains("fdroid", ignoreCase = true)
-} && requestedTaskNames.none {
-    it.replace("nogms", "", ignoreCase = true).replace("fdroid", "", ignoreCase = true)
-        .contains("gms", ignoreCase = true)
-}
+val buildingNoGmsOnly =
+    requestedTaskNames.any {
+        it.contains("nogms", ignoreCase = true) || it.contains("fdroid", ignoreCase = true)
+    } &&
+        requestedTaskNames.none {
+            it.replace("nogms", "", ignoreCase = true)
+                .replace("fdroid", "", ignoreCase = true)
+                .contains("gms", ignoreCase = true)
+        }
+
 if (!buildingNoGmsOnly) {
     apply(plugin = "com.google.gms.google-services")
     apply(plugin = "com.google.firebase.crashlytics")
 }
 
 tasks.configureEach {
-    if (name.startsWith("process") &&
-        (name.contains("Nogms") || name.contains("Fdroid")) &&
-        name.endsWith("GoogleServices")
+    if (
+        name.startsWith("process") &&
+            (name.contains("Nogms") || name.contains("Fdroid")) &&
+            name.endsWith("GoogleServices")
     ) {
         enabled = false
     }
 }
 
-val localProperties = Properties().apply {
-    val file = rootProject.file("local.properties")
-    if (file.exists()) file.inputStream().use { load(it) }
-}
+val localProperties =
+    Properties().apply {
+        val file = rootProject.file("local.properties")
+        if (file.exists()) file.inputStream().use { load(it) }
+    }
 
 val releasePleaseManifest = rootProject.file(".release-please-manifest.json")
-val releasePleaseVersion = if (releasePleaseManifest.exists()) {
-    Regex("\"\\.\"\\s*:\\s*\"([^\"]+)\"").find(releasePleaseManifest.readText())?.groupValues?.get(1)
-} else {
-    null
-}
+val releasePleaseVersion =
+    if (releasePleaseManifest.exists()) {
+        Regex("\"\\.\"\\s*:\\s*\"([^\"]+)\"")
+            .find(releasePleaseManifest.readText())
+            ?.groupValues
+            ?.get(1)
+    } else {
+        null
+    }
 
 val isCiBuild = providers.environmentVariable("CI").orNull == "true"
 
-val releasePleaseVersionParts = (releasePleaseVersion ?: "1.0.0").split(".").map { it.toIntOrNull() ?: 0 }
-val commitCount = runCatching {
-    providers.exec {
-        commandLine("git", "rev-list", "--count", "HEAD")
-        workingDir = rootProject.projectDir
-    }.standardOutput.asText.get().trim().toInt()
-}.getOrNull() ?: 0
-val derivedVersionCode = if (releasePleaseVersionParts.size >= 3) {
-    val semverPart = releasePleaseVersionParts[0] * 10000 + releasePleaseVersionParts[1] * 100 + releasePleaseVersionParts[2]
-    2_000_000_000 + semverPart * 1000 + commitCount % 1000
-} else {
-    2_000_000_000 + commitCount % 1000
-}
-val appVersionCode = (project.findProperty("versionCode") as String?)?.toIntOrNull() ?: derivedVersionCode
+val releasePleaseVersionParts =
+    (releasePleaseVersion ?: "1.0.0").split(".").map { it.toIntOrNull() ?: 0 }
+val commitCount =
+    runCatching {
+        providers
+            .exec {
+                commandLine("git", "rev-list", "--count", "HEAD")
+                workingDir = rootProject.projectDir
+            }
+            .standardOutput
+            .asText
+            .get()
+            .trim()
+            .toInt()
+    }
+        .getOrNull() ?: 0
+val derivedVersionCode =
+    if (releasePleaseVersionParts.size >= 3) {
+        val semverPart =
+            releasePleaseVersionParts[0] * 10000 +
+                releasePleaseVersionParts[1] * 100 +
+                releasePleaseVersionParts[2]
+        2_000_000_000 + semverPart * 1000 + commitCount % 1000
+    } else {
+        2_000_000_000 + commitCount % 1000
+    }
+val appVersionCode =
+    (project.findProperty("versionCode") as String?)?.toIntOrNull() ?: derivedVersionCode
 val baseVersionName = releasePleaseVersion ?: "1.0.0"
-val shortCommit = runCatching {
-    providers.exec {
-        commandLine("git", "rev-parse", "--short", "HEAD")
-        workingDir = rootProject.projectDir
-    }.standardOutput.asText.get().trim()
-}.getOrNull()?.ifBlank { null } ?: "unknown"
+val shortCommit =
+    runCatching {
+        providers
+            .exec {
+                commandLine("git", "rev-parse", "--short", "HEAD")
+                workingDir = rootProject.projectDir
+            }
+            .standardOutput
+            .asText
+            .get()
+            .trim()
+    }
+        .getOrNull()
+        ?.ifBlank { null } ?: "unknown"
 val appVersionName = "$baseVersionName-$shortCommit+$appVersionCode"
 
 android {
     namespace = "com.karasu256.karasulab"
     compileSdk {
-        version = release(37) {
-            minorApiLevel = 1
-        }
+        version =
+            release(37) {
+                minorApiLevel = 1
+            }
     }
 
     defaultConfig {
@@ -294,7 +368,7 @@ android {
         buildConfigField(
             "String",
             "GOOGLE_SERVER_CLIENT_ID",
-            "\"291377837692-haa4bsiure8qm70ionnaamb356qf6uca.apps.googleusercontent.com\""
+            "\"291377837692-haa4bsiure8qm70ionnaamb356qf6uca.apps.googleusercontent.com\"",
         )
     }
 
@@ -336,20 +410,24 @@ android {
             val keystoreFile = rootProject.file(".keystore")
             if (keystoreFile.exists()) {
                 storeFile = keystoreFile
-                val props = Properties().apply {
-                    val file = rootProject.file("local.properties")
-                    if (file.exists()) file.inputStream().use { load(it) }
-                }
-                storePassword = props["signing.storePassword"]?.toString()
-                    ?: props["SIGNING_STORE_PASSWORD"]?.toString()
+                val props =
+                    Properties().apply {
+                        val file = rootProject.file("local.properties")
+                        if (file.exists()) file.inputStream().use { load(it) }
+                    }
+                storePassword =
+                    props["signing.storePassword"]?.toString()
+                        ?: props["SIGNING_STORE_PASSWORD"]?.toString()
 
-                keyAlias = props["SIGNING_ALIAS"]?.toString()
-                    ?: props["signing.Alias"]?.toString()
-                    ?: "release"
+                keyAlias =
+                    props["SIGNING_ALIAS"]?.toString()
+                        ?: props["signing.Alias"]?.toString()
+                        ?: "release"
 
-                keyPassword = props["signing.keyPassword"]?.toString()
-                    ?: props["SIGNING_KEY_PASSWORD"]?.toString()
-                    ?: storePassword
+                keyPassword =
+                    props["signing.keyPassword"]?.toString()
+                        ?: props["SIGNING_KEY_PASSWORD"]?.toString()
+                        ?: storePassword
             }
         }
     }
@@ -363,7 +441,7 @@ android {
             buildConfigField(
                 "String",
                 "GOOGLE_SERVER_CLIENT_ID",
-                "\"521494519407-kufmdvbthsglk6bgiqve72hlbnd4nak2.apps.googleusercontent.com\""
+                "\"521494519407-kufmdvbthsglk6bgiqve72hlbnd4nak2.apps.googleusercontent.com\"",
             )
             buildConfigField("String", "ACCOUNTS_HOST", "\"dev-accounts.karasu256.com\"")
             buildConfigField("String", "COOKIE_PREFIX", "\"preview\"")
@@ -393,7 +471,7 @@ android {
             buildConfigField(
                 "String",
                 "GOOGLE_SERVER_CLIENT_ID",
-                "\"291377837692-haa4bsiure8qm70ionnaamb356qf6uca.apps.googleusercontent.com\""
+                "\"291377837692-haa4bsiure8qm70ionnaamb356qf6uca.apps.googleusercontent.com\"",
             )
             buildConfigField("String", "ACCOUNTS_HOST", "\"accounts.karasu256.com\"")
             buildConfigField("String", "COOKIE_PREFIX", "\"production\"")
@@ -413,6 +491,9 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
+    }
+    testOptions {
+        unitTests.isReturnDefaultValues = true
     }
     buildFeatures {
         compose = true
@@ -467,6 +548,8 @@ dependencies {
     "nogmsImplementation"(libs.compose.markdown)
     debugImplementation(libs.androidx.compose.ui.tooling)
     testImplementation(libs.junit)
+    testImplementation(libs.okhttp.mockwebserver)
+    testImplementation(libs.robolectric)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
 }
@@ -486,11 +569,12 @@ androidComponents {
         }
         val capitalized = variant.name.replaceFirstChar { it.uppercase() }
         val runtimeClasspath = configurations.getByName("${variant.name}RuntimeClasspath")
-        val pomConfiguration = configurations.create("${variant.name}LicensesPom") {
-            isCanBeResolved = true
-            isCanBeConsumed = false
-            isVisible = false
-        }
+        val pomConfiguration =
+            configurations.create("${variant.name}LicensesPom") {
+                isCanBeResolved = true
+                isCanBeConsumed = false
+                isVisible = false
+            }
         pomConfiguration.dependencies.addAllLater(
             providers.provider {
                 runtimeClasspath.incoming.resolutionResult.allComponents
@@ -498,24 +582,42 @@ androidComponents {
                     .filterIsInstance<ModuleComponentIdentifier>()
                     .map { id -> dependencies.create("${id.group}:${id.module}:${id.version}@pom") }
                     .distinct()
-            }
+            },
         )
-        val licensesTask = tasks.register<GenerateLicensesTask>("generate${capitalized}Licenses") {
-            outputs.upToDateWhen { false }
-            dependencyCoordinates.set(
-                configurations.getByName("${variant.name}RuntimeClasspath")
-                    .incoming.artifacts.resolvedArtifacts
-                    .map { results -> results.map { result -> result.id.componentIdentifier.displayName }.distinct() }
-            )
-            gradleUserHome.set(gradle.gradleUserHomeDir.absolutePath)
-            appVersion.set(appVersionName)
-            fetchLicenseTexts.set(!isFdroid)
-            pomFiles.set(
-                pomConfiguration.incoming.artifactView { isLenient = true }.artifacts.resolvedArtifacts
-                    .map { results -> results.filterIsInstance<ResolvedArtifactResult>().map { result -> result.file } }
-            )
-            outputDirectory.set(layout.buildDirectory.dir("generated/licenses/${variant.name}"))
-        }
-        variant.sources.java?.addGeneratedSourceDirectory(licensesTask, GenerateLicensesTask::outputDirectory)
+        val licensesTask =
+            tasks.register<GenerateLicensesTask>("generate${capitalized}Licenses") {
+                outputs.upToDateWhen { false }
+                dependencyCoordinates.set(
+                    configurations
+                        .getByName("${variant.name}RuntimeClasspath")
+                        .incoming
+                        .artifacts
+                        .resolvedArtifacts
+                        .map { results ->
+                            results
+                                .map { result -> result.id.componentIdentifier.displayName }
+                                .distinct()
+                        },
+                )
+                gradleUserHome.set(gradle.gradleUserHomeDir.absolutePath)
+                appVersion.set(appVersionName)
+                fetchLicenseTexts.set(!isFdroid)
+                pomFiles.set(
+                    pomConfiguration.incoming
+                        .artifactView { isLenient = true }
+                        .artifacts
+                        .resolvedArtifacts
+                        .map { results ->
+                            results.filterIsInstance<ResolvedArtifactResult>().map { result ->
+                                result.file
+                            }
+                        },
+                )
+                outputDirectory.set(layout.buildDirectory.dir("generated/licenses/${variant.name}"))
+            }
+        variant.sources.java?.addGeneratedSourceDirectory(
+            licensesTask,
+            GenerateLicensesTask::outputDirectory,
+        )
     }
 }

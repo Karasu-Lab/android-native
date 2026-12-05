@@ -1,38 +1,44 @@
 package com.karasu256.karasulab
 
-import com.karasu256.karasulab.logging.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.karasu256.karasulab.data.AccountRepository
-import com.karasu256.karasulab.data.AuthRepository
-import com.karasu256.karasulab.errors.attempt
-import com.karasu256.karasulab.data.SignInResult
-import com.karasu256.karasulab.data.auth.NativeOAuthCallbackUri
+import com.karasu256.auth.OAuthClient
+import com.karasu256.auth.Session
+import com.karasu256.auth.model.NativeOAuthCallbackUri
+import com.karasu256.auth.model.SignInResult
+import com.karasu256.utils.logging.Log
+import com.karasu256.utils.logging.attempt
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 @HiltViewModel
-class MainViewModel @Inject constructor(
-    private val authRepository: AuthRepository,
-    accountRepository: AccountRepository,
+class MainViewModel
+@Inject
+constructor(
+    private val oauthClient: OAuthClient,
+    session: Session,
 ) : ViewModel() {
-    val isSignedIn: StateFlow<Boolean?> = authRepository.isSignedIn
-        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+    val isSignedIn: StateFlow<Boolean?> =
+        session.isSignedIn.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     init {
-        viewModelScope.launch { attempt { accountRepository.ensureActiveAccount() } }
+        viewModelScope.launch { attempt { session.ensureActiveAccount() } }
     }
 
     fun onOAuthCallback(uri: String?) {
         if (uri == null || NativeOAuthCallbackUri.parse(uri) == null) return
         viewModelScope.launch {
-            attempt { authRepository.completeOAuthCallback(uri) }
+            attempt { oauthClient.completeCallback(uri) }
                 .onSuccess { result ->
-                    if (result != SignInResult.Success) Log.e("MainViewModel", "Native OAuth callback did not complete successfully: $result")
+                    if (result != SignInResult.Success)
+                        Log.e(
+                            "MainViewModel",
+                            "Native OAuth callback did not complete successfully: $result",
+                        )
                 }
                 .onFailure { error ->
                     Log.e("MainViewModel", "Could not complete native OAuth callback", error)

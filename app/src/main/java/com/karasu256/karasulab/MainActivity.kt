@@ -1,23 +1,17 @@
 package com.karasu256.karasulab
 
+import android.app.ActivityOptions
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.ui.Modifier
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
-import com.karasu256.karasulab.theme.AppTheme
-import com.karasu256.karasulab.components.ui.settings.AppBackdrop
-import com.karasu256.karasulab.theme.ThemePreferences
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.karasu256.karasulab.data.auth.NativeOAuthCallbackUri
-import com.karasu256.karasulab.data.auth.OAuthCallbackHub
-import com.karasu256.karasulab.routes.AppRoutes
+import com.karasu256.auth.OAuthClient
+import com.karasu256.karasulab.ui.ShellLayout
+import com.karasu256.theme.ThemePreferences
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
@@ -25,23 +19,33 @@ import javax.inject.Inject
 class MainActivity : ComponentActivity() {
     private val viewModel: MainViewModel by viewModels()
 
-    @Inject
-    lateinit var oauthCallbackHub: OAuthCallbackHub
+    @Inject lateinit var oauthClient: OAuthClient
 
-    @Inject
-    lateinit var themePreferences: ThemePreferences
+    @Inject lateinit var themePreferences: ThemePreferences
+
+    @Inject lateinit var startup: StartupState
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        installSplashScreen()
+        val systemSplash = installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         dispatchOAuthCallback(intent)
+        if (savedInstanceState == null) startup.beginSplash()
+        systemSplash.setKeepOnScreenCondition {
+            startup.overlay.value && !startup.splashDrawn.value
+        }
         setContent {
-            AppTheme(containerStyle = themePreferences.style.collectAsStateWithLifecycle().value) {
-                Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                    AppBackdrop { AppRoutes(viewModel) }
-                }
+            ShellLayout(
+                containerStyle = themePreferences.style.collectAsStateWithLifecycle().value,
+            ) {
+                MainScreen(viewModel, startup)
             }
+        }
+        if (savedInstanceState == null) {
+            startActivity(
+                Intent(this, SplashActivity::class.java),
+                ActivityOptions.makeCustomAnimation(this, 0, 0).toBundle(),
+            )
         }
     }
 
@@ -54,10 +58,10 @@ class MainActivity : ComponentActivity() {
     private fun dispatchOAuthCallback(intent: Intent?) {
         val uri = intent?.data ?: return
         intent.data = null
-        if (NativeOAuthCallbackUri.parse(uri.toString()) != null) {
+        if (oauthClient.isNativeCallback(uri.toString())) {
             viewModel.onOAuthCallback(uri.toString())
         } else {
-            oauthCallbackHub.deliver(uri)
+            oauthClient.deliverRedirect(uri)
         }
     }
 }
