@@ -88,7 +88,7 @@ jobs:
 
       - name: Verify the generated license catalog is included
         run: |
-          CATALOG=app/build/generated/licenses/fdroidRelease/com/karasu256/karasulab/data/GeneratedLicenseCatalog.kt
+          CATALOG=app/build/generated/licenses/fdroidRelease/com/karasu256/accounts/data/GeneratedLicenseCatalog.kt
           test -s "$CATALOG"
           grep -q "Karasu Lab Android" "$CATALOG"
           grep -q "MIT License" "$CATALOG"
