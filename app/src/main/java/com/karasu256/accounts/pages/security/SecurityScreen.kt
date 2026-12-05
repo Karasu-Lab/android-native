@@ -16,7 +16,6 @@ import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.Password
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import com.karasu256.accounts.ui.components.button.AppFilledIconButton
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,14 +27,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.karasu256.karasulab.R
-import com.karasu256.auth.credential.CredentialAuthenticator
+import com.karasu256.accounts.pages.settings.AccountScaffold
+import com.karasu256.accounts.ui.components.button.AppFilledIconButton
 import com.karasu256.accounts.ui.components.dialog.ConfirmDialog
 import com.karasu256.accounts.ui.components.dialog.FormDialog
 import com.karasu256.accounts.ui.components.form.PasswordField
 import com.karasu256.accounts.ui.components.form.PasswordStrengthMeter
 import com.karasu256.accounts.ui.components.form.TextEntryField
-import com.karasu256.accounts.pages.settings.AccountScaffold
 import com.karasu256.accounts.ui.components.settings.IconTile
 import com.karasu256.accounts.ui.components.settings.SectionHeader
 import com.karasu256.accounts.ui.components.settings.SettingsGroup
@@ -45,6 +43,8 @@ import com.karasu256.accounts.ui.components.settings.SkeletonBar
 import com.karasu256.accounts.ui.components.settings.Tone
 import com.karasu256.accounts.ui.components.state.EmptyText
 import com.karasu256.accounts.ui.components.state.ErrorRetry
+import com.karasu256.auth.credential.CredentialAuthenticator
+import com.karasu256.karasulab.R
 import com.karasu256.theme.appIconButtonColors
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
@@ -84,11 +84,12 @@ fun SecurityScreen(
                 if (settings == null) {
                     SettingsItem(
                         title = stringResource(R.string.security_password),
-                        descriptionContent = if (state.loading) {
-                            { SkeletonBar(width = 80.dp, height = 12.dp) }
-                        } else {
-                            null
-                        },
+                        descriptionContent =
+                            if (state.loading) {
+                                { SkeletonBar(width = 80.dp, height = 12.dp) }
+                            } else {
+                                null
+                            },
                         leading = { IconTile(Icons.Filled.Password, Tone.Primary) },
                         onClick = viewModel::openPasswordDialog,
                         enabled = false,
@@ -96,7 +97,9 @@ fun SecurityScreen(
                 } else {
                     SettingsItem(
                         title = stringResource(R.string.security_password),
-                        description = if (settings.hasPassword) "••••••••" else stringResource(R.string.security_password_not_set),
+                        description =
+                            if (settings.hasPassword) "••••••••"
+                            else stringResource(R.string.security_password_not_set),
                         leading = { IconTile(Icons.Filled.Password, Tone.Primary) },
                         onClick = viewModel::openPasswordDialog,
                     )
@@ -106,11 +109,21 @@ fun SecurityScreen(
         SectionHeader(
             text = stringResource(R.string.passkey_title),
             action = {
-                AppFilledIconButton(onClick = { viewModel.addPasskey(credentials) }, enabled = !state.registering && settings != null, colors = appIconButtonColors()) {
+                AppFilledIconButton(
+                    onClick = { viewModel.addPasskey(credentials) },
+                    enabled = !state.registering && settings != null,
+                    colors = appIconButtonColors(),
+                ) {
                     if (state.registering) {
-                        CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(20.dp),
+                            strokeWidth = 2.dp,
+                        )
                     } else {
-                        Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.passkey_register))
+                        Icon(
+                            Icons.Filled.Add,
+                            contentDescription = stringResource(R.string.passkey_register),
+                        )
                     }
                 }
             },
@@ -119,8 +132,16 @@ fun SecurityScreen(
             settings == null -> {
                 if (state.loading) {
                     SettingsGroup {
-                        item { SettingsItemSkeleton(leading = { IconTile(Icons.Filled.Fingerprint, Tone.Neutral) }) }
-                        item { SettingsItemSkeleton(leading = { IconTile(Icons.Filled.Fingerprint, Tone.Neutral) }) }
+                        item {
+                            SettingsItemSkeleton(
+                                leading = { IconTile(Icons.Filled.Fingerprint, Tone.Neutral) },
+                            )
+                        }
+                        item {
+                            SettingsItemSkeleton(
+                                leading = { IconTile(Icons.Filled.Fingerprint, Tone.Neutral) },
+                            )
+                        }
                     }
                 }
             }
@@ -138,14 +159,25 @@ fun SecurityScreen(
                                 trailing = {
                                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                                         AppFilledIconButton(
-                                            onClick = { viewModel.testPasskey(passkey, credentials) },
-                                            enabled = state.testingPasskeyId == null && state.deletingPasskeyId != passkey.id,
+                                            onClick = {
+                                                viewModel.testPasskey(passkey, credentials)
+                                            },
+                                            enabled =
+                                                state.testingPasskeyId == null &&
+                                                    state.deletingPasskeyId != passkey.id,
                                             colors = appIconButtonColors(),
                                         ) {
                                             if (state.testingPasskeyId == passkey.id) {
-                                                CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                                                CircularProgressIndicator(
+                                                    modifier = Modifier.size(20.dp),
+                                                    strokeWidth = 2.dp,
+                                                )
                                             } else {
-                                                Icon(Icons.Filled.Key, contentDescription = stringResource(R.string.passkey_test))
+                                                Icon(
+                                                    Icons.Filled.Key,
+                                                    contentDescription =
+                                                        stringResource(R.string.passkey_test),
+                                                )
                                             }
                                         }
                                         AppFilledIconButton(
@@ -154,9 +186,16 @@ fun SecurityScreen(
                                             colors = appIconButtonColors(),
                                         ) {
                                             if (state.deletingPasskeyId == passkey.id) {
-                                                CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                                                CircularProgressIndicator(
+                                                    modifier = Modifier.size(20.dp),
+                                                    strokeWidth = 2.dp,
+                                                )
                                             } else {
-                                                Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.passkey_remove))
+                                                Icon(
+                                                    Icons.Filled.Delete,
+                                                    contentDescription =
+                                                        stringResource(R.string.passkey_remove),
+                                                )
                                             }
                                         }
                                     }
@@ -182,14 +221,20 @@ fun SecurityScreen(
 
         state.passwordDialog?.let { dialog ->
             val hasPassword = settings?.hasPassword == true
-            val title = stringResource(if (hasPassword) R.string.security_change_password else R.string.security_set_password)
+            val title =
+                stringResource(
+                    if (hasPassword) R.string.security_change_password
+                    else R.string.security_set_password,
+                )
             FormDialog(
                 title = title,
                 confirmLabel = title,
                 onConfirm = viewModel::submitPassword,
                 onDismiss = viewModel::closePasswordDialog,
                 busy = dialog.saving,
-                confirmEnabled = dialog.newPassword.isNotEmpty() && (!hasPassword || dialog.currentPassword.isNotEmpty()),
+                confirmEnabled =
+                    dialog.newPassword.isNotEmpty() &&
+                        (!hasPassword || dialog.currentPassword.isNotEmpty()),
                 error = dialog.error?.resolve(),
             ) {
                 if (hasPassword) {
@@ -209,7 +254,10 @@ fun SecurityScreen(
                     newPassword = true,
                     onImeAction = viewModel::submitPassword,
                 )
-                PasswordStrengthMeter(password = dialog.newPassword, modifier = Modifier.padding(top = 8.dp))
+                PasswordStrengthMeter(
+                    password = dialog.newPassword,
+                    modifier = Modifier.padding(top = 8.dp),
+                )
             }
         }
 
@@ -236,7 +284,11 @@ fun SecurityScreen(
         state.passkeyToDelete?.let { passkey ->
             ConfirmDialog(
                 title = stringResource(R.string.passkey_remove_title),
-                description = stringResource(R.string.passkey_remove_description, passkey.name ?: stringResource(R.string.passkey_unnamed)),
+                description =
+                    stringResource(
+                        R.string.passkey_remove_description,
+                        passkey.name ?: stringResource(R.string.passkey_unnamed),
+                    ),
                 confirmLabel = stringResource(R.string.passkey_remove),
                 onConfirm = viewModel::deletePasskey,
                 onDismiss = viewModel::cancelDeletePasskey,

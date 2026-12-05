@@ -29,10 +29,7 @@ fun ProviderGlyph(provider: ProviderButtonStyle, size: Dp, modifier: Modifier = 
 fun ProviderIcon(provider: ProviderButtonStyle, modifier: Modifier = Modifier, size: Dp = 40.dp) {
     val background = provider.background.resolve(isAppInDarkTheme())
     Box(
-        modifier = modifier
-            .size(size)
-            .clip(RoundedCornerShape(10.dp))
-            .background(background),
+        modifier = modifier.size(size).clip(RoundedCornerShape(10.dp)).background(background),
         contentAlignment = Alignment.Center,
     ) {
         ProviderGlyph(provider = provider, size = size * 0.6f)

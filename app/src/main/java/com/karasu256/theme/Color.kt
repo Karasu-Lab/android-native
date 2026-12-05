@@ -217,10 +217,3 @@ val surfaceContainerLowDarkHighContrast = Color(0xFF241E22)
 val surfaceContainerDarkHighContrast = Color(0xFF362E33)
 val surfaceContainerHighDarkHighContrast = Color(0xFF41393E)
 val surfaceContainerHighestDarkHighContrast = Color(0xFF4D4449)
-
-
-
-
-
-
-

@@ -5,7 +5,8 @@ data class ProviderClient(
     val clientId: String?,
     val iconUrl: String,
 ) {
-    val label: String get() = providerId.replaceFirstChar { it.uppercase() }
+    val label: String
+        get() = providerId.replaceFirstChar { it.uppercase() }
 }
 
 data class CachedProviderProfile(

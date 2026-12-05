@@ -10,7 +10,8 @@ data class Account(
     val image: String?,
     val isActive: Boolean,
 ) {
-    val displayName: String get() = name?.takeIf { it.isNotBlank() } ?: email
+    val displayName: String
+        get() = name?.takeIf { it.isNotBlank() } ?: email
 }
 
 data class Passkey(

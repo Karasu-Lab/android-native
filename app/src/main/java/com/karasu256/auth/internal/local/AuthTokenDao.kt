@@ -13,9 +13,7 @@ internal interface AuthTokenDao {
     @Query("SELECT * FROM auth_token WHERE id = ${AuthTokenEntity.SINGLETON_ID}")
     suspend fun get(): AuthTokenEntity?
 
-    @Upsert
-    suspend fun upsert(token: AuthTokenEntity)
+    @Upsert suspend fun upsert(token: AuthTokenEntity)
 
-    @Query("DELETE FROM auth_token")
-    suspend fun clear()
+    @Query("DELETE FROM auth_token") suspend fun clear()
 }

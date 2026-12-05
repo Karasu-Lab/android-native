@@ -20,21 +20,24 @@ import com.karasu256.utils.PasswordStrengthUtils
 fun PasswordStrengthMeter(password: String, modifier: Modifier = Modifier) {
     val level = PasswordStrengthUtils.level(password)
     val colors = MaterialTheme.colorScheme
-    val color by animateColorAsState(
-        targetValue = when (level) {
-            1 -> colors.error
-            2 -> colors.tertiary
-            3 -> colors.secondary
-            else -> colors.primary
-        },
-    )
+    val color by
+        animateColorAsState(
+            targetValue =
+                when (level) {
+                    1 -> colors.error
+                    2 -> colors.tertiary
+                    3 -> colors.secondary
+                    else -> colors.primary
+                },
+        )
     val progress by animateFloatAsState(targetValue = if (password.isEmpty()) 0f else level / 4f)
-    val label = when (level) {
-        1 -> R.string.strength_weak
-        2 -> R.string.strength_fair
-        3 -> R.string.strength_good
-        else -> R.string.strength_strong
-    }
+    val label =
+        when (level) {
+            1 -> R.string.strength_weak
+            2 -> R.string.strength_fair
+            3 -> R.string.strength_good
+            else -> R.string.strength_strong
+        }
     Column(modifier = modifier.fillMaxWidth()) {
         LinearProgressIndicator(
             progress = { progress },

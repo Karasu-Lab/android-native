@@ -23,8 +23,11 @@ open class ProviderLoginFlow(
 ) {
     protected var completedResult: SignInResult? = null
 
-    open suspend fun start(providerId: String, addingAccount: Boolean, credentials: CredentialProvider): LoginStart =
-        LoginStart.Browser(oauthClient.startSignIn(providerId, addingAccount))
+    open suspend fun start(
+        providerId: String,
+        addingAccount: Boolean,
+        credentials: CredentialProvider,
+    ): LoginStart = LoginStart.Browser(oauthClient.startSignIn(providerId, addingAccount))
 
     open suspend fun finish(token: String, state: String, addingAccount: Boolean): SignInResult =
         oauthClient.completeSocialSignIn(token, state, addingAccount)
@@ -43,26 +46,35 @@ open class ProviderLoginFlow(
             email: String? = null,
         ): ProviderLoginFlow =
             when (providerId) {
-                "google" if BuildConfig.GMS_AVAILABLE &&
-                    !firebaseRepository.remoteConfigValue(
-                        RemoteConfig.IS_OAUTH_CLIENT_WEB_GOOGLE_ENABLED,
-                        RemoteConfig().is_oauth_client_web_google_enabled,
-                    ) ->
-                    GoogleLoginFlow(authClient, oauthClient)
+                "google" if
+                    BuildConfig.GMS_AVAILABLE &&
+                        !firebaseRepository.remoteConfigValue(
+                            RemoteConfig.IS_OAUTH_CLIENT_WEB_GOOGLE_ENABLED,
+                            RemoteConfig().is_oauth_client_web_google_enabled,
+                        )
+                 -> GoogleLoginFlow(authClient, oauthClient)
                 "passkey" -> PasskeyLoginFlow(authClient, oauthClient, email)
                 else -> ProviderLoginFlow(oauthClient)
             }
     }
 }
 
-class GoogleLoginFlow(private val authClient: AuthClient, oauthClient: OAuthClient) : ProviderLoginFlow(oauthClient) {
-    override suspend fun start(providerId: String, addingAccount: Boolean, credentials: CredentialProvider): LoginStart {
+class GoogleLoginFlow(private val authClient: AuthClient, oauthClient: OAuthClient) :
+    ProviderLoginFlow(oauthClient) {
+    override suspend fun start(
+        providerId: String,
+        addingAccount: Boolean,
+        credentials: CredentialProvider,
+    ): LoginStart {
         val idToken = credentials.requestGoogleIdToken() ?: return LoginStart.Cancelled
         return LoginStart.Credential(idToken)
     }
 
-    override suspend fun finish(token: String, state: String, addingAccount: Boolean): SignInResult =
-        authClient.signInWithGoogle(token, addingAccount)
+    override suspend fun finish(
+        token: String,
+        state: String,
+        addingAccount: Boolean,
+    ): SignInResult = authClient.signInWithGoogle(token, addingAccount)
 }
 
 class PasskeyLoginFlow(
@@ -70,12 +82,22 @@ class PasskeyLoginFlow(
     oauthClient: OAuthClient,
     private val email: String?,
 ) : ProviderLoginFlow(oauthClient) {
-    override suspend fun start(providerId: String, addingAccount: Boolean, credentials: CredentialProvider): LoginStart {
+    override suspend fun start(
+        providerId: String,
+        addingAccount: Boolean,
+        credentials: CredentialProvider,
+    ): LoginStart {
         val challenge = authClient.requestPasskeyChallenge()
-        val assertion = credentials.requestPasskeyAssertion(challenge.optionsJson) ?: return LoginStart.Cancelled
+        val assertion =
+            credentials.requestPasskeyAssertion(challenge.optionsJson)
+                ?: return LoginStart.Cancelled
         return complete(authClient.signInWithPasskey(challenge, assertion, email, addingAccount))
     }
 
-    override suspend fun finish(token: String, state: String, addingAccount: Boolean): SignInResult =
+    override suspend fun finish(
+        token: String,
+        state: String,
+        addingAccount: Boolean,
+    ): SignInResult =
         checkNotNull(completedResult) { "The passkey sign-in completes in the start flow" }
 }

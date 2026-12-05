@@ -15,12 +15,12 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
-import javax.inject.Singleton
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -28,22 +28,24 @@ internal object AuthModule {
     @Provides
     @Singleton
     @AuthHttpClient
-    fun provideAuthHttpClient(): OkHttpClient = OkHttpClient.Builder()
-        .addInterceptor(OriginInterceptor("https://${BuildConfig.AUTH_HOST}"))
-        .addInterceptor(HttpErrorLoggingInterceptor())
-        .build()
+    fun provideAuthHttpClient(): OkHttpClient =
+        OkHttpClient.Builder()
+            .addInterceptor(OriginInterceptor("https://${BuildConfig.AUTH_HOST}"))
+            .addInterceptor(HttpErrorLoggingInterceptor())
+            .build()
 
     @Provides
     @Singleton
     fun provideAuthService(
         @AuthHttpClient client: OkHttpClient,
         json: Json,
-    ): AuthService = Retrofit.Builder()
-        .baseUrl("https://${BuildConfig.AUTH_HOST}/")
-        .client(client)
-        .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
-        .build()
-        .create(AuthService::class.java)
+    ): AuthService =
+        Retrofit.Builder()
+            .baseUrl("https://${BuildConfig.AUTH_HOST}/")
+            .client(client)
+            .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
+            .build()
+            .create(AuthService::class.java)
 
     @Provides
     @Singleton
@@ -54,10 +56,7 @@ internal object AuthModule {
 @Module
 @InstallIn(SingletonComponent::class)
 internal abstract class AuthBindingModule {
-    @Binds
-    @Singleton
-    abstract fun bindSessionStore(store: RoomSessionStore): SessionStore
+    @Binds @Singleton abstract fun bindSessionStore(store: RoomSessionStore): SessionStore
 
-    @Binds
-    abstract fun bindJwtExpiry(expiry: Base64JwtExpiry): JwtExpiry
+    @Binds abstract fun bindJwtExpiry(expiry: Base64JwtExpiry): JwtExpiry
 }

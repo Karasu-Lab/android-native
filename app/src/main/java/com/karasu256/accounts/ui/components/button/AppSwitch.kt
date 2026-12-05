@@ -35,40 +35,51 @@ fun AppSwitch(
 ) {
     val thumbOffset by animateDpAsState(if (checked) 24.dp else 4.dp, tween(140))
     val colors = LocalThemeColors.current.components.switch
-    val trackColor by animateColorAsState(
-        if (checked) MaterialTheme.colorScheme.primary.copy(alpha = if (enabled) 0.8f else 0.38f)
-        else colors.uncheckedTrack,
-        tween(140),
-    )
+    val trackColor by
+        animateColorAsState(
+            if (checked)
+                MaterialTheme.colorScheme.primary.copy(alpha = if (enabled) 0.8f else 0.38f)
+            else colors.uncheckedTrack,
+            tween(140),
+        )
     if (LocalContainerStyle.current != ContainerStyle.LiquidGlass) {
         Switch(checked, onCheckedChange, modifier, enabled = enabled)
         return
     }
     val interactions = remember { MutableInteractionSource() }
-    val toggle = if (onCheckedChange != null) {
-        Modifier.toggleable(
-            value = checked,
-            interactionSource = interactions,
-            indication = null,
-            enabled = enabled,
-            role = Role.Switch,
-            onValueChange = onCheckedChange,
-        )
-    } else {
-        Modifier
-    }
+    val toggle =
+        if (onCheckedChange != null) {
+            Modifier.toggleable(
+                value = checked,
+                interactionSource = interactions,
+                indication = null,
+                enabled = enabled,
+                role = Role.Switch,
+                onValueChange = onCheckedChange,
+            )
+        } else {
+            Modifier
+        }
     Box(
-        modifier.then(if (onCheckedChange != null) Modifier.size(width = 72.dp, height = 48.dp) else Modifier),
+        modifier.then(
+            if (onCheckedChange != null) Modifier.size(width = 72.dp, height = 48.dp) else Modifier,
+        ),
         contentAlignment = Alignment.Center,
     ) {
         Box(
-            Modifier
-                .size(width = 52.dp, height = 32.dp)
+            Modifier.size(width = 52.dp, height = 32.dp)
                 .background(trackColor, CircleShape)
-                .innerShadow(CircleShape, Shadow(6.dp, colors.shade, offset = DpOffset(2.dp, 2.dp))),
+                .innerShadow(
+                    CircleShape,
+                    Shadow(6.dp, colors.shade, offset = DpOffset(2.dp, 2.dp)),
+                ),
             contentAlignment = Alignment.CenterStart,
         ) {
-            GlassButtonSurface(Modifier.offset(x = thumbOffset).size(24.dp), enabled, interactions) {}
+            GlassButtonSurface(
+                Modifier.offset(x = thumbOffset).size(24.dp),
+                enabled,
+                interactions,
+            ) {}
         }
         Box(Modifier.matchParentSize().then(toggle))
     }

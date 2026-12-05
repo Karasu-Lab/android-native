@@ -8,7 +8,8 @@ data class ProviderButtonColor(
     val dark: String,
 ) {
     fun resolve(isDark: Boolean): Color =
-        ColorUtils.parseOrNull(if (isDark) dark else default)?.let { Color(it) } ?: Color.Unspecified
+        ColorUtils.parseOrNull(if (isDark) dark else default)?.let { Color(it) }
+            ?: Color.Unspecified
 }
 
 data class ProviderButtonStyle(

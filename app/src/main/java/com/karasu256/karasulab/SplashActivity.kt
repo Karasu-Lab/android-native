@@ -17,11 +17,9 @@ import javax.inject.Inject
 
 @AndroidEntryPoint
 class SplashActivity : ComponentActivity() {
-    @Inject
-    lateinit var startup: StartupState
+    @Inject lateinit var startup: StartupState
 
-    @Inject
-    lateinit var themePreferences: ThemePreferences
+    @Inject lateinit var themePreferences: ThemePreferences
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

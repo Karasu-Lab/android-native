@@ -17,7 +17,5 @@ abstract class FirebaseModule {
     @Singleton
     abstract fun bindFirebaseRepository(repository: GmsFirebaseRepository): FirebaseRepository
 
-    @Binds
-    @Singleton
-    abstract fun bindLogSink(sink: CrashlyticsLogSink): LogSink
+    @Binds @Singleton abstract fun bindLogSink(sink: CrashlyticsLogSink): LogSink
 }

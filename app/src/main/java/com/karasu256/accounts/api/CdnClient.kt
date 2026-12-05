@@ -1,5 +1,7 @@
 package com.karasu256.accounts.api
 
+import com.karasu256.accounts.data.dto.UploadTicketRequest
+import com.karasu256.accounts.data.dto.UploadTicketResponse
 import okhttp3.RequestBody
 import okhttp3.ResponseBody
 import retrofit2.Response
@@ -7,8 +9,6 @@ import retrofit2.http.Body
 import retrofit2.http.POST
 import retrofit2.http.PUT
 import retrofit2.http.Query
-import com.karasu256.accounts.data.dto.UploadTicketRequest
-import com.karasu256.accounts.data.dto.UploadTicketResponse
 
 interface CdnClient {
     @POST("upload/ticket")

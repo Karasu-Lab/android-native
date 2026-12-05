@@ -13,11 +13,9 @@ import javax.inject.Inject
 
 @HiltAndroidApp
 class MainApplication : Application(), SingletonImageLoader.Factory {
-    @Inject
-    lateinit var firebaseRepository: FirebaseRepository
+    @Inject lateinit var firebaseRepository: FirebaseRepository
 
-    @Inject
-    lateinit var logSink: LogSink
+    @Inject lateinit var logSink: LogSink
 
     override fun onCreate() {
         super.onCreate()
@@ -26,7 +24,5 @@ class MainApplication : Application(), SingletonImageLoader.Factory {
     }
 
     override fun newImageLoader(context: Context): ImageLoader =
-        ImageLoader.Builder(context)
-            .components { add(SvgDecoder.Factory()) }
-            .build()
+        ImageLoader.Builder(context).components { add(SvgDecoder.Factory()) }.build()
 }

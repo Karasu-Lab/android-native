@@ -27,7 +27,11 @@ fun LoadingView(modifier: Modifier = Modifier, message: String? = null) {
     ) {
         CircularProgressIndicator()
         if (message != null) {
-            Text(text = message, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                text = message,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }
@@ -44,7 +48,10 @@ fun FormError(text: String, modifier: Modifier = Modifier) {
 
 @Composable
 fun EmptyText(text: String, modifier: Modifier = Modifier) {
-    Box(modifier = modifier.fillMaxWidth().padding(vertical = 32.dp), contentAlignment = Alignment.Center) {
+    Box(
+        modifier = modifier.fillMaxWidth().padding(vertical = 32.dp),
+        contentAlignment = Alignment.Center,
+    ) {
         Text(
             text = text,
             style = MaterialTheme.typography.bodyMedium,

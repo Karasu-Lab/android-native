@@ -1,9 +1,17 @@
 package com.karasu256.accounts.repository
 
-import com.karasu256.utils.logging.Log
-import com.karasu256.karasulab.BuildConfig
-import com.karasu256.accounts.api.ApiClient
 import com.karasu256.accounts.api.AccountClient
+import com.karasu256.accounts.api.ApiClient
+import com.karasu256.accounts.data.ConnectionInfo
+import com.karasu256.accounts.data.HostConnection
+import com.karasu256.accounts.data.HostStatus
+import com.karasu256.karasulab.BuildConfig
+import com.karasu256.utils.logging.Log
+import java.net.SocketTimeoutException
+import javax.inject.Inject
+import javax.inject.Singleton
+import kotlin.coroutines.cancellation.CancellationException
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.channelFlow
@@ -12,27 +20,22 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeout
 import okhttp3.HttpUrl.Companion.toHttpUrl
-import java.net.SocketTimeoutException
-import javax.inject.Inject
-import javax.inject.Singleton
-import kotlin.coroutines.cancellation.CancellationException
-import kotlin.time.Duration.Companion.seconds
-import com.karasu256.accounts.data.HostStatus
-import com.karasu256.accounts.data.HostConnection
-import com.karasu256.accounts.data.ConnectionInfo
 
 @Singleton
-class ConnectionRepository @Inject constructor(
+class ConnectionRepository
+@Inject
+constructor(
     private val apiClient: ApiClient,
     private val accountClient: AccountClient,
 ) {
     fun observe(): Flow<ConnectionInfo> = channelFlow {
         val lock = Mutex()
-        var info = ConnectionInfo(
-            api = HostConnection(BuildConfig.API_HOST, HostStatus.Connecting),
-            auth = HostConnection(BuildConfig.AUTH_HOST, HostStatus.Connecting),
-            branch = null,
-        )
+        var info =
+            ConnectionInfo(
+                api = HostConnection(BuildConfig.API_HOST, HostStatus.Connecting),
+                auth = HostConnection(BuildConfig.AUTH_HOST, HostStatus.Connecting),
+                branch = null,
+            )
         send(info)
 
         suspend fun update(change: (ConnectionInfo) -> ConnectionInfo) = lock.withLock {
@@ -44,9 +47,12 @@ class ConnectionRepository @Inject constructor(
             val (status, meta) = probe(BuildConfig.API_HOST) { apiClient.meta() }
             update {
                 it.copy(
-                    api = HostConnection(
-                        meta?.apiUrl?.toHttpUrl()?.host ?: BuildConfig.API_HOST, status
-                    ), branch = meta?.gitBranch
+                    api =
+                        HostConnection(
+                            meta?.apiUrl?.toHttpUrl()?.host ?: BuildConfig.API_HOST,
+                            status,
+                        ),
+                    branch = meta?.gitBranch,
                 )
             }
         }

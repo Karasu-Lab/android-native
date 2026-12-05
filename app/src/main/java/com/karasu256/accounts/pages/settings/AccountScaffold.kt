@@ -61,7 +61,9 @@ fun AccountScaffold(
     LaunchedEffect(menuViewModel) {
         menuViewModel.switched.collect {
             sheetOpen = false
-            navigator.navigate(SettingsScreenDestination) { popUpTo(NavGraphs.root) { inclusive = true } }
+            navigator.navigate(SettingsScreenDestination) {
+                popUpTo(NavGraphs.root) { inclusive = true }
+            }
         }
     }
     LaunchedEffect(message) {
@@ -78,28 +80,32 @@ fun AccountScaffold(
         loading = loading,
         snackbarHostState = snackbarHostState,
         actions = {
-            if (!showBack) active?.let { account ->
-                IconButton(onClick = { sheetOpen = true }) {
-                    UserAvatar(
-                        id = account.id,
-                        label = account.displayName,
-                        imageUrl = account.image,
-                        size = 32.dp,
-                    )
+            if (!showBack)
+                active?.let { account ->
+                    IconButton(onClick = { sheetOpen = true }) {
+                        UserAvatar(
+                            id = account.id,
+                            label = account.displayName,
+                            imageUrl = account.image,
+                            size = 32.dp,
+                        )
+                    }
                 }
-            }
         },
         overlay = {
             when (menu.busy) {
-                AccountMenuBusy.SigningOut -> BusyOverlay(stringResource(R.string.settings_signing_out))
+                AccountMenuBusy.SigningOut ->
+                    BusyOverlay(stringResource(R.string.settings_signing_out))
                 AccountMenuBusy.Switching -> BusyOverlay(stringResource(R.string.account_switching))
                 AccountMenuBusy.None -> Unit
             }
         },
     ) {
-        active?.takeIf { !it.emailVerified }?.let {
-            EmailVerificationBanner(onSend = menuViewModel::resendVerification)
-        }
+        active
+            ?.takeIf { !it.emailVerified }
+            ?.let {
+                EmailVerificationBanner(onSend = menuViewModel::resendVerification)
+            }
         content()
     }
 
@@ -129,7 +135,9 @@ fun AccountScaffold(
         AddAccountDialog(
             onContinue = { switchToNew ->
                 addDialogOpen = false
-                navigator.navigate(SignInScreenDestination(addAccount = true, switchToNewAccount = switchToNew))
+                navigator.navigate(
+                    SignInScreenDestination(addAccount = true, switchToNewAccount = switchToNew),
+                )
             },
             onDismiss = { addDialogOpen = false },
         )
@@ -144,14 +152,20 @@ private fun BusyOverlay(message: String) {
         }
         return
     }
-    Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface.copy(alpha = 0.7f)) {
+    Surface(
+        modifier = Modifier.fillMaxSize(),
+        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.7f),
+    ) {
         LoadingView(message = message)
     }
 }
 
 @Composable
 private fun EmailVerificationBanner(onSend: () -> Unit) {
-    Surface(modifier = Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.tertiaryContainer) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        color = MaterialTheme.colorScheme.tertiaryContainer,
+    ) {
         Row(
             modifier = Modifier.padding(start = 16.dp, end = 8.dp),
             verticalAlignment = Alignment.CenterVertically,

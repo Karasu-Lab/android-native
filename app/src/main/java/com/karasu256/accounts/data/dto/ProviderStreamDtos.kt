@@ -30,7 +30,12 @@ data class ProviderClientsEvent(
 sealed interface ProviderStreamEvent {
     data class Clients(val clients: List<ProviderClientResponse>) : ProviderStreamEvent
 
-    data class Profile(val providerId: String, val profile: ProviderProfileResponse?) : ProviderStreamEvent
+    data class Profile(val providerId: String, val profile: ProviderProfileResponse?) :
+        ProviderStreamEvent
 
-    data class LinkState(val providerId: String, val providerUserId: String, val linkable: Boolean) : ProviderStreamEvent
+    data class LinkState(
+        val providerId: String,
+        val providerUserId: String,
+        val linkable: Boolean,
+    ) : ProviderStreamEvent
 }

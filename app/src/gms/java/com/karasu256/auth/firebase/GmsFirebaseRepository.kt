@@ -13,7 +13,9 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class GmsFirebaseRepository @Inject constructor(
+class GmsFirebaseRepository
+@Inject
+constructor(
     @param:ApplicationContext private val context: Context,
 ) : FirebaseRepository {
     override fun initialize() {
@@ -28,8 +30,11 @@ class GmsFirebaseRepository @Inject constructor(
         Firebase.crashlytics.isCrashlyticsCollectionEnabled = enabled
     }
 
-    override fun projectInfo(): FirebaseProjectInfo? =
-        runCatching { FirebaseApp.getInstance().options }.getOrNull()?.let { options ->
+    override fun projectInfo(): FirebaseProjectInfo? = runCatching {
+        FirebaseApp.getInstance().options
+    }
+        .getOrNull()
+        ?.let { options ->
             FirebaseProjectInfo(
                 projectId = options.projectId,
                 projectNumber = options.gcmSenderId,
@@ -47,6 +52,7 @@ class GmsFirebaseRepository @Inject constructor(
             is Double -> value.asDouble()
             is String -> value.asString()
             else -> defaultValue
-        } as T
+        }
+            as T
     }
 }

@@ -19,14 +19,11 @@ import javax.inject.Inject
 class MainActivity : ComponentActivity() {
     private val viewModel: MainViewModel by viewModels()
 
-    @Inject
-    lateinit var oauthClient: OAuthClient
+    @Inject lateinit var oauthClient: OAuthClient
 
-    @Inject
-    lateinit var themePreferences: ThemePreferences
+    @Inject lateinit var themePreferences: ThemePreferences
 
-    @Inject
-    lateinit var startup: StartupState
+    @Inject lateinit var startup: StartupState
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val systemSplash = installSplashScreen()
@@ -34,9 +31,13 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         dispatchOAuthCallback(intent)
         if (savedInstanceState == null) startup.beginSplash()
-        systemSplash.setKeepOnScreenCondition { startup.overlay.value && !startup.splashDrawn.value }
+        systemSplash.setKeepOnScreenCondition {
+            startup.overlay.value && !startup.splashDrawn.value
+        }
         setContent {
-            ShellLayout(containerStyle = themePreferences.style.collectAsStateWithLifecycle().value) {
+            ShellLayout(
+                containerStyle = themePreferences.style.collectAsStateWithLifecycle().value,
+            ) {
                 MainScreen(viewModel, startup)
             }
         }

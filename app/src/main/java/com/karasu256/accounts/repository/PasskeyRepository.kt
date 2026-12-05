@@ -11,6 +11,8 @@ import com.karasu256.auth.credential.CredentialProvider
 import com.karasu256.utils.http.bodyString
 import com.karasu256.utils.http.ensureSuccess
 import com.karasu256.utils.setCookies
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -19,11 +21,11 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
 import retrofit2.HttpException
-import javax.inject.Inject
-import javax.inject.Singleton
 
 @Singleton
-class PasskeyRepository @Inject constructor(
+class PasskeyRepository
+@Inject
+constructor(
     private val accountClient: AccountClient,
     private val authClient: AuthClient,
     private val session: Session,
@@ -41,33 +43,49 @@ class PasskeyRepository @Inject constructor(
         return PendingPasskey(
             defaultName,
             json.decodeFromString<JsonElement>(registration),
-            "$cookie; $challenge"
+            "$cookie; $challenge",
         )
     }
 
     suspend fun complete(pending: PendingPasskey, name: String) {
-        accountClient.verifyPasskeyRegistration(
-            cookie = pending.cookieHeader,
-            body = PasskeyRegisterRequest(response = pending.response, name = name),
-        ).ensureSuccess()
+        accountClient
+            .verifyPasskeyRegistration(
+                cookie = pending.cookieHeader,
+                body = PasskeyRegisterRequest(response = pending.response, name = name),
+            )
+            .ensureSuccess()
     }
 
     suspend fun test(id: String, credentials: CredentialProvider): Boolean {
-        val credentialId = checkNotNull(accountClient.listPasskeys(session.cookieHeader()).first { it.id == id }.credentialID)
+        val credentialId =
+            checkNotNull(
+                accountClient
+                    .listPasskeys(session.cookieHeader())
+                    .first { it.id == id }
+                    .credentialID,
+            )
         val challenge = authClient.requestPasskeyChallenge()
         val allowCredentials = buildJsonArray {
-            add(buildJsonObject {
-                put("id", credentialId)
-                put("type", "public-key")
-            })
+            add(
+                buildJsonObject {
+                    put("id", credentialId)
+                    put("type", "public-key")
+                },
+            )
         }
-        val request = JsonObject(json.parseToJsonElement(challenge.optionsJson).jsonObject + ("allowCredentials" to allowCredentials))
+        val request =
+            JsonObject(
+                json.parseToJsonElement(challenge.optionsJson).jsonObject +
+                    ("allowCredentials" to allowCredentials),
+            )
         val assertion = credentials.requestPasskeyAssertion(request.toString()) ?: return false
         authClient.verifyPasskeyAssertion(challenge, assertion)
         return true
     }
 
     suspend fun delete(id: String) {
-        accountClient.deletePasskey(session.cookieHeader(), DeletePasskeyRequest(id)).ensureSuccess()
+        accountClient
+            .deletePasskey(session.cookieHeader(), DeletePasskeyRequest(id))
+            .ensureSuccess()
     }
 }

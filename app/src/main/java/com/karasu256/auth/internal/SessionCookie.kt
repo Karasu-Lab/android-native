@@ -12,8 +12,13 @@ internal data class SessionCookie(
     fun toHeader(): String = "$name=$value"
 
     companion object {
-        fun from(response: Response<*>): SessionCookie? = response.setCookies()
-            .firstOrNull { it.name.endsWith("${BuildConfig.COOKIE_PREFIX}.session_token") && it.value.isNotEmpty() }
-            ?.let { SessionCookie(it.name, it.value, it.expiresAt) }
+        fun from(response: Response<*>): SessionCookie? =
+            response
+                .setCookies()
+                .firstOrNull {
+                    it.name.endsWith("${BuildConfig.COOKIE_PREFIX}.session_token") &&
+                        it.value.isNotEmpty()
+                }
+                ?.let { SessionCookie(it.name, it.value, it.expiresAt) }
     }
 }

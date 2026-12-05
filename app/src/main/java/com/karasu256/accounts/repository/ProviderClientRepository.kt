@@ -1,13 +1,13 @@
 package com.karasu256.accounts.repository
 
-import com.karasu256.karasulab.BuildConfig
 import com.karasu256.accounts.data.ProviderClient
 import com.karasu256.accounts.data.dto.ProviderClientResponse
+import com.karasu256.karasulab.BuildConfig
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import javax.inject.Inject
-import javax.inject.Singleton
 
 @Singleton
 class ProviderClientRepository @Inject constructor() {

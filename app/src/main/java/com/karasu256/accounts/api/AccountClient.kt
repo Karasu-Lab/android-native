@@ -55,11 +55,9 @@ interface AccountClient {
         @Body body: DeletePasskeyRequest,
     ): Response<ResponseBody>
 
-    @GET("api/auth/ok")
-    suspend fun ok()
+    @GET("api/auth/ok") suspend fun ok()
 
-    @GET("api/version")
-    suspend fun serverVersion(): ServerVersion
+    @GET("api/version") suspend fun serverVersion(): ServerVersion
 
     @POST("api/auth/update-user")
     suspend fun updateUserName(

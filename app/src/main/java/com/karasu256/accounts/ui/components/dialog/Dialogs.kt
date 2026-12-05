@@ -8,20 +8,20 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.ui.graphics.Color
-import com.karasu256.theme.ContainerStyle
-import com.karasu256.theme.LocalContainerStyle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.karasu256.karasulab.R
 import com.karasu256.accounts.ui.components.form.TextEntryField
 import com.karasu256.accounts.ui.components.state.FormError
+import com.karasu256.karasulab.R
+import com.karasu256.theme.ContainerStyle
+import com.karasu256.theme.LocalContainerStyle
 
 @Composable
 fun ConfirmDialog(
@@ -41,16 +41,19 @@ fun ConfirmDialog(
             AppDialogButton(onClick = onConfirm) {
                 Text(
                     text = confirmLabel,
-                    color = when {
-                        glass -> Color.Unspecified
-                        destructive -> MaterialTheme.colorScheme.error
-                        else -> MaterialTheme.colorScheme.primary
-                    },
+                    color =
+                        when {
+                            glass -> Color.Unspecified
+                            destructive -> MaterialTheme.colorScheme.error
+                            else -> MaterialTheme.colorScheme.primary
+                        },
                 )
             }
         },
         dismissButton = {
-            AppDialogButton(onClick = onDismiss, secondary = true) { Text(stringResource(R.string.action_cancel)) }
+            AppDialogButton(onClick = onDismiss, secondary = true) {
+                Text(stringResource(R.string.action_cancel))
+            }
         },
     )
 }
@@ -81,14 +84,20 @@ fun FormDialog(
         confirmButton = {
             AppDialogButton(onClick = onConfirm, enabled = confirmEnabled && !busy) {
                 if (busy) {
-                    CircularProgressIndicator(modifier = Modifier.size(18.dp), color = LocalContentColor.current, strokeWidth = 2.dp)
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(18.dp),
+                        color = LocalContentColor.current,
+                        strokeWidth = 2.dp,
+                    )
                 } else {
                     Text(confirmLabel)
                 }
             }
         },
         dismissButton = {
-            AppDialogButton(onClick = onDismiss, enabled = !busy, secondary = true) { Text(stringResource(R.string.action_cancel)) }
+            AppDialogButton(onClick = onDismiss, enabled = !busy, secondary = true) {
+                Text(stringResource(R.string.action_cancel))
+            }
         },
     )
 }

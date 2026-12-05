@@ -11,12 +11,16 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class AuthorizedAppRepository @Inject constructor(
+class AuthorizedAppRepository
+@Inject
+constructor(
     private val accountClient: AccountClient,
     private val session: Session,
 ) {
-    suspend fun list(): List<AuthorizedApp> =
-        apiCall { accountClient.authorizedApps(session.cookieHeader()) }.map {
+    suspend fun list(): List<AuthorizedApp> = apiCall {
+        accountClient.authorizedApps(session.cookieHeader())
+    }
+        .map {
             AuthorizedApp(it.id, it.clientId, it.clientName, it.createdAt)
         }
 
@@ -33,6 +37,8 @@ class AuthorizedAppRepository @Inject constructor(
     }
 
     suspend fun revoke(id: String) {
-        accountClient.deleteConsent(session.cookieHeader(), DeleteConsentRequest(id)).ensureSuccess()
+        accountClient
+            .deleteConsent(session.cookieHeader(), DeleteConsentRequest(id))
+            .ensureSuccess()
     }
 }

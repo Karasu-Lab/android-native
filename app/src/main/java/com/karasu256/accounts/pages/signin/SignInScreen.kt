@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Fingerprint
 import androidx.compose.material.icons.filled.Mail
-import com.karasu256.accounts.ui.components.button.AppButton
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -30,8 +29,6 @@ import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.karasu256.karasulab.R
-import com.karasu256.auth.credential.CredentialAuthenticator
 import com.karasu256.accounts.data.OAuthProvider
 import com.karasu256.accounts.pages.providers.OAuthProvidersViewModel
 import com.karasu256.accounts.pages.providers.toButtonStyle
@@ -39,10 +36,13 @@ import com.karasu256.accounts.ui.components.UiText
 import com.karasu256.accounts.ui.components.auth.AuthFrame
 import com.karasu256.accounts.ui.components.auth.OrDivider
 import com.karasu256.accounts.ui.components.auth.ProviderButtons
+import com.karasu256.accounts.ui.components.button.AppButton
 import com.karasu256.accounts.ui.components.form.CodeField
 import com.karasu256.accounts.ui.components.form.EmailField
 import com.karasu256.accounts.ui.components.layout.StepHost
 import com.karasu256.accounts.ui.components.state.FormError
+import com.karasu256.auth.credential.CredentialAuthenticator
+import com.karasu256.karasulab.R
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.generated.NavGraphs
@@ -70,7 +70,7 @@ fun SignInScreen(
     LaunchedEffect(addAccount, switchToNewAccount) {
         viewModel.configure(
             addAccount,
-            switchToNewAccount
+            switchToNewAccount,
         )
     }
     LaunchedEffect(viewModel) {
@@ -87,7 +87,9 @@ fun SignInScreen(
         }
     }
     LaunchedEffect(viewModel) {
-        viewModel.openBrowser.collect { CustomTabsIntent.Builder().build().launchUrl(checkNotNull(activity), it.toUri()) }
+        viewModel.openBrowser.collect {
+            CustomTabsIntent.Builder().build().launchUrl(checkNotNull(activity), it.toUri())
+        }
     }
     BackHandler(enabled = state.step != SignInStep.Email) { viewModel.goBack() }
     BackHandler(enabled = state.busy) {}
@@ -95,44 +97,52 @@ fun SignInScreen(
 
     AuthFrame(
         busy = state.busy,
-        onBack = when {
-            state.step == SignInStep.SigningIn -> null
-            state.step != SignInStep.Email -> ({ viewModel.goBack() })
-            addAccount -> ({ navigator.popBackStack() })
-            else -> null
-        },
+        onBack =
+            when {
+                state.step == SignInStep.SigningIn -> null
+                state.step != SignInStep.Email -> ({ viewModel.goBack() })
+                addAccount -> ({ navigator.popBackStack() })
+                else -> null
+            },
     ) {
         StepHost(
             step = state.step,
             steps = SignInStep.entries,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
         ) { step ->
             when (step) {
-                SignInStep.Email -> EmailStep(
-                    state = state,
-                    providers = providersState.oauthProviders + listOfNotNull(providersState.passkeyProvider),
-                    providersLoading = providersState.loading,
-                    providersError = providersState.error,
-                    onEmailChange = viewModel::onEmailChange,
-                    onSubmit = viewModel::submitEmail,
-                    onGoogle = { viewModel.signInWithGoogle(credentials) },
-                    onPasskey = { viewModel.signInWithPasskey(credentials, fromStep = false) },
-                    onOAuth = { providerId -> viewModel.signInWithOAuth(providerId, credentials) },
-                )
+                SignInStep.Email ->
+                    EmailStep(
+                        state = state,
+                        providers =
+                            providersState.oauthProviders +
+                                listOfNotNull(providersState.passkeyProvider),
+                        providersLoading = providersState.loading,
+                        providersError = providersState.error,
+                        onEmailChange = viewModel::onEmailChange,
+                        onSubmit = viewModel::submitEmail,
+                        onGoogle = { viewModel.signInWithGoogle(credentials) },
+                        onPasskey = { viewModel.signInWithPasskey(credentials, fromStep = false) },
+                        onOAuth = { providerId ->
+                            viewModel.signInWithOAuth(providerId, credentials)
+                        },
+                    )
 
-                SignInStep.Passkey -> PasskeyStep(
-                    state = state,
-                    onPasskey = { viewModel.signInWithPasskey(credentials, fromStep = true) },
-                    onOtherMethods = viewModel::goToMethods,
-                )
+                SignInStep.Passkey ->
+                    PasskeyStep(
+                        state = state,
+                        onPasskey = { viewModel.signInWithPasskey(credentials, fromStep = true) },
+                        onOtherMethods = viewModel::goToMethods,
+                    )
 
                 SignInStep.Methods -> MethodsStep(state = state, onCode = viewModel::startCode)
-                SignInStep.Code -> CodeStep(
-                    state = state,
-                    onCodeChange = viewModel::onCodeChange,
-                    onSubmit = viewModel::submitCode,
-                    onResend = viewModel::startCode,
-                )
+                SignInStep.Code ->
+                    CodeStep(
+                        state = state,
+                        onCodeChange = viewModel::onCodeChange,
+                        onSubmit = viewModel::submitCode,
+                        onResend = viewModel::startCode,
+                    )
 
                 SignInStep.SigningIn -> SigningInStep()
             }
@@ -184,7 +194,13 @@ private fun EmailStep(
     onOAuth: (String) -> Unit,
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
-        StepHeader(title = stringResource(if (state.addingAccount) R.string.sign_in_add_account_title else R.string.sign_in_title))
+        StepHeader(
+            title =
+                stringResource(
+                    if (state.addingAccount) R.string.sign_in_add_account_title
+                    else R.string.sign_in_title,
+                ),
+        )
         EmailField(
             value = state.email,
             onValueChange = onEmailChange,
@@ -197,7 +213,7 @@ private fun EmailStep(
         AppButton(
             onClick = onSubmit,
             enabled = !state.busy && state.email.isNotBlank(),
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
         ) {
             Text(stringResource(R.string.action_next))
         }
@@ -217,7 +233,9 @@ private fun EmailStep(
                 busyProviderId = state.busyProviderId,
             )
         }
-        providersError?.let { FormError(text = it.resolve(), modifier = Modifier.padding(top = 12.dp)) }
+        providersError?.let {
+            FormError(text = it.resolve(), modifier = Modifier.padding(top = 12.dp))
+        }
     }
 }
 
@@ -229,25 +247,23 @@ private fun PasskeyStep(state: SignInUiState, onPasskey: () -> Unit, onOtherMeth
             Icon(
                 Icons.Filled.Fingerprint,
                 contentDescription = null,
-                modifier = Modifier.size(20.dp)
+                modifier = Modifier.size(20.dp),
             )
             Text(
                 text = stringResource(R.string.passkey_use),
-                modifier = Modifier.padding(start = 12.dp)
+                modifier = Modifier.padding(start = 12.dp),
             )
         }
         state.passkeyError?.let {
             FormError(
                 text = it.resolve(),
-                modifier = Modifier.padding(top = 12.dp)
+                modifier = Modifier.padding(top = 12.dp),
             )
         }
         TextButton(
             onClick = onOtherMethods,
             enabled = !state.busy,
-            modifier = Modifier
-                .align(Alignment.CenterHorizontally)
-                .padding(top = 16.dp)
+            modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 16.dp),
         ) {
             Text(stringResource(R.string.methods_other))
         }
@@ -262,18 +278,18 @@ private fun MethodsStep(state: SignInUiState, onCode: () -> Unit) {
             outlined = true,
             onClick = onCode,
             enabled = !state.busy,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
         ) {
             Icon(Icons.Filled.Mail, contentDescription = null, modifier = Modifier.size(20.dp))
             Text(
                 text = stringResource(R.string.code_link),
-                modifier = Modifier.padding(start = 12.dp)
+                modifier = Modifier.padding(start = 12.dp),
             )
         }
         state.methodsError?.let {
             FormError(
                 text = it.resolve(),
-                modifier = Modifier.padding(top = 12.dp)
+                modifier = Modifier.padding(top = 12.dp),
             )
         }
     }
@@ -289,7 +305,7 @@ private fun CodeStep(
     Column(modifier = Modifier.fillMaxWidth()) {
         StepHeader(
             title = stringResource(R.string.code_title),
-            supporting = stringResource(R.string.code_description, state.email)
+            supporting = stringResource(R.string.code_description, state.email),
         )
         CodeField(
             value = state.code,
@@ -303,16 +319,14 @@ private fun CodeStep(
         AppButton(
             onClick = onSubmit,
             enabled = !state.busy && state.code.length == 6,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
         ) {
             Text(stringResource(R.string.sign_in))
         }
         TextButton(
             onClick = onResend,
             enabled = !state.busy,
-            modifier = Modifier
-                .align(Alignment.CenterHorizontally)
-                .padding(top = 8.dp)
+            modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 8.dp),
         ) {
             Text(stringResource(R.string.code_resend))
         }

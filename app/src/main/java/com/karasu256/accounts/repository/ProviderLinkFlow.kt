@@ -33,12 +33,13 @@ open class ProviderLinkFlow(
             firebaseRepository: FirebaseRepository,
         ): ProviderLinkFlow =
             when (providerId) {
-                "google" if BuildConfig.GMS_AVAILABLE &&
-                    !firebaseRepository.remoteConfigValue(
-                        RemoteConfig.IS_OAUTH_CLIENT_WEB_GOOGLE_ENABLED,
-                        RemoteConfig().is_oauth_client_web_google_enabled,
-                    ) ->
-                    GoogleLinkFlow(oauthClient, linkedProviderRepository)
+                "google" if
+                    BuildConfig.GMS_AVAILABLE &&
+                        !firebaseRepository.remoteConfigValue(
+                            RemoteConfig.IS_OAUTH_CLIENT_WEB_GOOGLE_ENABLED,
+                            RemoteConfig().is_oauth_client_web_google_enabled,
+                        )
+                 -> GoogleLinkFlow(oauthClient, linkedProviderRepository)
                 "minecraft" -> MinecraftLinkFlow(oauthClient, linkedProviderRepository)
                 else -> ProviderLinkFlow(oauthClient, linkedProviderRepository)
             }
@@ -57,9 +58,12 @@ class GoogleLinkFlow(oauthClient: OAuthClient, linkedProviderRepository: LinkedP
     }
 }
 
-class MinecraftLinkFlow(oauthClient: OAuthClient, linkedProviderRepository: LinkedProviderRepository) :
-    ProviderLinkFlow(oauthClient, linkedProviderRepository) {
-    override suspend fun start(providerId: String, credentials: CredentialProvider): LinkStart = LinkStart.Dialog
+class MinecraftLinkFlow(
+    oauthClient: OAuthClient,
+    linkedProviderRepository: LinkedProviderRepository,
+) : ProviderLinkFlow(oauthClient, linkedProviderRepository) {
+    override suspend fun start(providerId: String, credentials: CredentialProvider): LinkStart =
+        LinkStart.Dialog
 
     override suspend fun save(providerId: String, credential: String) {
         linkedProviderRepository.verifyMinecraft(credential)

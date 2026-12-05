@@ -13,20 +13,21 @@ import coil3.request.ImageRequest
 import coil3.request.SuccessResult
 import coil3.request.allowHardware
 import coil3.toBitmap
-import com.karasu256.karasulab.R
 import com.karasu256.accounts.data.Account
-import com.karasu256.auth.Session
-import com.karasu256.accounts.repository.LinkedProviderRepository
 import com.karasu256.accounts.data.OAuthProvider
+import com.karasu256.accounts.data.ProviderIconOption
+import com.karasu256.accounts.repository.LinkedProviderRepository
 import com.karasu256.accounts.repository.OAuthProviderRepository
 import com.karasu256.accounts.repository.ProfileRepository
 import com.karasu256.accounts.repository.ProviderProfileCacheRepository
-import com.karasu256.utils.logging.attempt
-import com.karasu256.accounts.data.ProviderIconOption
-import java.io.ByteArrayOutputStream
 import com.karasu256.accounts.ui.components.UiText
+import com.karasu256.auth.Session
+import com.karasu256.karasulab.R
+import com.karasu256.utils.logging.attempt
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import java.io.ByteArrayOutputStream
+import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -36,7 +37,6 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import javax.inject.Inject
 
 data class ProfileUiState(
     val nameDialogOpen: Boolean = false,
@@ -49,7 +49,9 @@ data class ProfileUiState(
 )
 
 @HiltViewModel
-class ProfileViewModel @Inject constructor(
+class ProfileViewModel
+@Inject
+constructor(
     @ApplicationContext private val context: Context,
     session: Session,
     private val profileRepository: ProfileRepository,
@@ -57,8 +59,8 @@ class ProfileViewModel @Inject constructor(
     private val oauthProviderRepository: OAuthProviderRepository,
     private val profileCache: ProviderProfileCacheRepository,
 ) : ViewModel() {
-    val account: StateFlow<Account?> = session.activeAccount
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+    val account: StateFlow<Account?> =
+        session.activeAccount.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     private val _uiState = MutableStateFlow(ProfileUiState())
     val uiState: StateFlow<ProfileUiState> = _uiState.asStateFlow()
@@ -70,10 +72,11 @@ class ProfileViewModel @Inject constructor(
         linkedProviderRepository.startStream(viewModelScope)
         viewModelScope.launch { attempt { linkedProviderRepository.profiles() } }
         viewModelScope.launch {
-            attempt { oauthProviderRepository.list("link") }.onSuccess { fetched ->
-                providers = fetched.filter(OAuthProvider::link)
-                publishProviderIcons()
-            }
+            attempt { oauthProviderRepository.list("link") }
+                .onSuccess { fetched ->
+                    providers = fetched.filter(OAuthProvider::link)
+                    publishProviderIcons()
+                }
         }
         viewModelScope.launch {
             profileCache.profiles.collect { publishProviderIcons() }
@@ -92,7 +95,9 @@ class ProfileViewModel @Inject constructor(
 
     fun openNameDialog() = _uiState.update { it.copy(nameDialogOpen = true, nameError = null) }
 
-    fun closeNameDialog() = _uiState.update { if (it.savingName) it else it.copy(nameDialogOpen = false) }
+    fun closeNameDialog() = _uiState.update {
+        if (it.savingName) it else it.copy(nameDialogOpen = false)
+    }
 
     fun openIconSheet() = _uiState.update { it.copy(iconSheetOpen = true) }
 
@@ -105,21 +110,38 @@ class ProfileViewModel @Inject constructor(
         _uiState.update { it.copy(savingName = true, nameError = null) }
         viewModelScope.launch {
             attempt { profileRepository.updateName(name) }
-                .onSuccess { _uiState.update { it.copy(savingName = false, nameDialogOpen = false, message = UiText(R.string.profile_saved)) } }
-                .onFailure { _uiState.update { it.copy(savingName = false, nameError = UiText(R.string.error_unknown)) } }
+                .onSuccess {
+                    _uiState.update {
+                        it.copy(
+                            savingName = false,
+                            nameDialogOpen = false,
+                            message = UiText(R.string.profile_saved),
+                        )
+                    }
+                }
+                .onFailure {
+                    _uiState.update {
+                        it.copy(savingName = false, nameError = UiText(R.string.error_unknown))
+                    }
+                }
         }
     }
 
-    fun uploadIcon(uri: Uri) = changeIcon(failure = R.string.profile_upload_failed) {
-        val mimeType = context.contentResolver.getType(uri) ?: "image/jpeg"
-        val bytes = withContext(Dispatchers.IO) { context.contentResolver.openInputStream(uri)?.use { it.readBytes() } }
-            ?: error("Unreadable image")
-        profileRepository.uploadIcon(bytes, mimeType)
-    }
+    fun uploadIcon(uri: Uri) =
+        changeIcon(failure = R.string.profile_upload_failed) {
+            val mimeType = context.contentResolver.getType(uri) ?: "image/jpeg"
+            val bytes =
+                withContext(Dispatchers.IO) {
+                    context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                } ?: error("Unreadable image")
+            profileRepository.uploadIcon(bytes, mimeType)
+        }
 
     fun useProviderIcon(option: ProviderIconOption) {
         if (option.provider.id == "minecraft") {
-            changeIcon { profileRepository.uploadIcon(minecraftFaceBytes(option.iconUrl), "image/png") }
+            changeIcon {
+                profileRepository.uploadIcon(minecraftFaceBytes(option.iconUrl), "image/png")
+            }
         } else {
             changeIcon { profileRepository.copyIcon(option.iconUrl) }
         }
@@ -134,7 +156,12 @@ class ProfileViewModel @Inject constructor(
         val paint = Paint().apply { isFilterBitmap = false }
         canvas.drawBitmap(Bitmap.createBitmap(skin, 8, 8, 8, 8), null, Rect(0, 0, 128, 128), paint)
         if (skin.height >= 64) {
-            canvas.drawBitmap(Bitmap.createBitmap(skin, 40, 8, 8, 8), null, Rect(0, 0, 128, 128), paint)
+            canvas.drawBitmap(
+                Bitmap.createBitmap(skin, 40, 8, 8, 8),
+                null,
+                Rect(0, 0, 128, 128),
+                paint,
+            )
         }
         val stream = ByteArrayOutputStream()
         face.compress(Bitmap.CompressFormat.PNG, 100, stream)
@@ -147,10 +174,12 @@ class ProfileViewModel @Inject constructor(
         if (_uiState.value.iconBusy) return
         _uiState.update { it.copy(iconBusy = true, iconSheetOpen = false) }
         viewModelScope.launch {
-            val message = attempt(block).fold(
-                onSuccess = { UiText(R.string.profile_icon_changed) },
-                onFailure = { UiText(failure) },
-            )
+            val message =
+                attempt(block)
+                    .fold(
+                        onSuccess = { UiText(R.string.profile_icon_changed) },
+                        onFailure = { UiText(failure) },
+                    )
             _uiState.update { it.copy(iconBusy = false, message = message) }
         }
     }

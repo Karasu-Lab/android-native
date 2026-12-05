@@ -18,6 +18,7 @@ import kotlin.random.Random
 
 private class DriftingCircle {
     private fun point() = Offset(Random.nextFloat(), Random.nextFloat())
+
     private var start = point()
     private var end = point()
     private var progress by mutableFloatStateOf(0f)
@@ -59,17 +60,20 @@ internal fun LandingBackground(transitionTimeNanos: () -> Long) {
     Canvas(Modifier.fillMaxSize()) {
         drawRect(scheme.background)
         val radius = size.minDimension * 0.65f
-        if (radius > 0f) circles.forEachIndexed { index, circle ->
-            val center = Offset(circle.position.x * size.width, circle.position.y * size.height)
-            val color = colors[index]
-            val brush = Brush.radialGradient(
-                0f to color.copy(alpha = 0.44f),
-                0.45f to color.copy(alpha = 0.23f),
-                0.8f to color.copy(alpha = 0.04f),
-                1f to color.copy(alpha = 0f),
-                center = center, radius = radius,
-            )
-            drawCircle(brush, radius, center)
-        }
+        if (radius > 0f)
+            circles.forEachIndexed { index, circle ->
+                val center = Offset(circle.position.x * size.width, circle.position.y * size.height)
+                val color = colors[index]
+                val brush =
+                    Brush.radialGradient(
+                        0f to color.copy(alpha = 0.44f),
+                        0.45f to color.copy(alpha = 0.23f),
+                        0.8f to color.copy(alpha = 0.04f),
+                        1f to color.copy(alpha = 0f),
+                        center = center,
+                        radius = radius,
+                    )
+                drawCircle(brush, radius, center)
+            }
     }
 }

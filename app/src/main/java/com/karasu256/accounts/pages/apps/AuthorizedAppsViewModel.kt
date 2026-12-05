@@ -2,19 +2,19 @@ package com.karasu256.accounts.pages.apps
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.karasu256.karasulab.R
 import com.karasu256.accounts.data.AuthorizedApp
 import com.karasu256.accounts.data.AuthorizedAppDetail
 import com.karasu256.accounts.repository.AuthorizedAppRepository
 import com.karasu256.accounts.ui.components.UiText
+import com.karasu256.karasulab.R
 import com.karasu256.utils.logging.attempt
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 data class AuthorizedAppsUiState(
     val loading: Boolean = true,
@@ -28,7 +28,9 @@ data class AuthorizedAppsUiState(
 )
 
 @HiltViewModel
-class AuthorizedAppsViewModel @Inject constructor(
+class AuthorizedAppsViewModel
+@Inject
+constructor(
     private val repository: AuthorizedAppRepository,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(AuthorizedAppsUiState())
@@ -53,8 +55,16 @@ class AuthorizedAppsViewModel @Inject constructor(
         _uiState.update { it.copy(infoApp = app, infoDetail = null) }
         viewModelScope.launch {
             attempt { repository.detail(app.id) }
-                .onSuccess { detail -> _uiState.update { if (it.infoApp?.id == app.id) it.copy(infoDetail = detail) else it } }
-                .onFailure { _uiState.update { it.copy(infoApp = null, message = UiText(R.string.error_unknown)) } }
+                .onSuccess { detail ->
+                    _uiState.update {
+                        if (it.infoApp?.id == app.id) it.copy(infoDetail = detail) else it
+                    }
+                }
+                .onFailure {
+                    _uiState.update {
+                        it.copy(infoApp = null, message = UiText(R.string.error_unknown))
+                    }
+                }
         }
     }
 
@@ -73,7 +83,11 @@ class AuthorizedAppsViewModel @Inject constructor(
                     _uiState.update {
                         it.copy(
                             apps = it.apps.filterNot { existing -> existing.id == app.id },
-                            message = UiText(R.string.authorized_apps_revoked, listOf(app.clientName ?: app.clientId)),
+                            message =
+                                UiText(
+                                    R.string.authorized_apps_revoked,
+                                    listOf(app.clientName ?: app.clientId),
+                                ),
                         )
                     }
                 }

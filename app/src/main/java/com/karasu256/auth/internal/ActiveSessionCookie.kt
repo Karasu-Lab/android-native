@@ -6,7 +6,9 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-internal class ActiveSessionCookie @Inject constructor(
+internal class ActiveSessionCookie
+@Inject
+constructor(
     private val store: SessionStore,
 ) {
     suspend fun header(): String = cookie().toHeader()
@@ -18,7 +20,7 @@ internal class ActiveSessionCookie @Inject constructor(
         return SessionCookie(
             token.sessionCookieName,
             token.sessionCookieValue,
-            token.sessionExpiresAtMs
+            token.sessionExpiresAtMs,
         )
     }
 }

@@ -10,7 +10,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material3.Icon
-import com.karasu256.accounts.ui.components.button.AppFilledIconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -25,10 +24,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.karasu256.karasulab.BuildConfig
-import com.karasu256.karasulab.R
+import com.karasu256.accounts.ui.components.button.AppFilledIconButton
 import com.karasu256.accounts.ui.components.dialog.FormDialog
 import com.karasu256.accounts.ui.components.form.CodeField
+import com.karasu256.karasulab.BuildConfig
+import com.karasu256.karasulab.R
 import com.karasu256.theme.appIconButtonColors
 
 @Composable
@@ -78,8 +78,15 @@ fun MinecraftVerifyDialog(
                             fontFamily = FontFamily.Monospace,
                             maxLines = 1,
                         )
-                        AppFilledIconButton(onClick = onCopyAddress, colors = appIconButtonColors()) {
-                            Icon(Icons.Filled.ContentCopy, contentDescription = stringResource(R.string.minecraft_verify_copy_address))
+                        AppFilledIconButton(
+                            onClick = onCopyAddress,
+                            colors = appIconButtonColors(),
+                        ) {
+                            Icon(
+                                Icons.Filled.ContentCopy,
+                                contentDescription =
+                                    stringResource(R.string.minecraft_verify_copy_address),
+                            )
                         }
                     }
                 }

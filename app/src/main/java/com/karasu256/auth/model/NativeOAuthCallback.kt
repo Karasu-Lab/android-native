@@ -28,7 +28,8 @@ object NativeOAuthCallbackUri {
     fun callback(providerId: String, state: String): String {
         require(providerPattern.matches(providerId))
         require(statePattern.matches(state))
-        return URI("karasulab", "api", "/auth/callback/$providerId", "state=$state", null).toASCIIString()
+        return URI("karasulab", "api", "/auth/callback/$providerId", "state=$state", null)
+            .toASCIIString()
     }
 
     fun parse(raw: String): NativeOAuthCallback? {
@@ -36,10 +37,10 @@ object NativeOAuthCallbackUri {
             val uri = URI(raw)
             if (
                 uri.scheme != "karasulab" ||
-                uri.host != "api" ||
-                uri.rawUserInfo != null ||
-                uri.port != -1 ||
-                !uri.path.matches(Regex("^/auth/callback/[a-z0-9-]+$", RegexOption.IGNORE_CASE))
+                    uri.host != "api" ||
+                    uri.rawUserInfo != null ||
+                    uri.port != -1 ||
+                    !uri.path.matches(Regex("^/auth/callback/[a-z0-9-]+$", RegexOption.IGNORE_CASE))
             ) {
                 return null
             }
@@ -49,7 +50,11 @@ object NativeOAuthCallbackUri {
                 val parts = entry.split('=', limit = 2)
                 val key = URLDecoder.decode(parts[0], StandardCharsets.UTF_8)
                 val value = URLDecoder.decode(parts.getOrElse(1) { "" }, StandardCharsets.UTF_8)
-                if (key in setOf("state", "token", "linked", "error") && parameters.put(key, value) != null) return null
+                if (
+                    key in setOf("state", "token", "linked", "error") &&
+                        parameters.put(key, value) != null
+                )
+                    return null
             }
 
             val state = parameters["state"]?.takeIf(statePattern::matches) ?: return null

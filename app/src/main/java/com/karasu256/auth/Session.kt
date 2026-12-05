@@ -16,19 +16,21 @@ import com.karasu256.utils.http.apiCall
 import com.karasu256.utils.http.ensureSuccess
 import com.karasu256.utils.logging.Log
 import dagger.Lazy
+import java.net.URLDecoder
+import javax.inject.Inject
+import javax.inject.Singleton
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
-import java.net.URLDecoder
-import javax.inject.Inject
-import javax.inject.Singleton
-import kotlin.coroutines.cancellation.CancellationException
 
 @Singleton
-class Session @Inject internal constructor(
+class Session
+@Inject
+internal constructor(
     private val service: AuthService,
     private val store: SessionStore,
     private val exchanger: SessionTokenExchanger,
@@ -46,7 +48,8 @@ class Session @Inject internal constructor(
 
     suspend fun requireAccountId(): String = store.requireAccount().id
 
-    suspend fun updateProfile(id: String, name: String?, image: String?) = store.updateProfile(id, name, image)
+    suspend fun updateProfile(id: String, name: String?, image: String?) =
+        store.updateProfile(id, name, image)
 
     suspend fun cookieHeader(): String = sessionCookie.header()
 
@@ -60,21 +63,23 @@ class Session @Inject internal constructor(
     suspend fun ensureActiveAccount() {
         val token = store.currentToken() ?: return
         if (store.currentAccount() != null) return
-        val cookie = SessionCookie(
-            token.sessionCookieName,
-            token.sessionCookieValue,
-            token.sessionExpiresAtMs
-        )
+        val cookie =
+            SessionCookie(
+                token.sessionCookieName,
+                token.sessionCookieValue,
+                token.sessionExpiresAtMs,
+            )
         if (exchanger.exchange(cookie) == null) store.clearActive()
     }
 
     suspend fun switchTo(id: String): Boolean {
         val account = store.account(id) ?: return false
-        val cookie = SessionCookie(
-            account.sessionCookieName,
-            account.sessionCookieValue,
-            account.sessionExpiresAtMs
-        )
+        val cookie =
+            SessionCookie(
+                account.sessionCookieName,
+                account.sessionCookieValue,
+                account.sessionExpiresAtMs,
+            )
         if (exchanger.exchange(cookie) != null) return true
         store.removeAccount(id)
         return false
@@ -104,39 +109,44 @@ class Session @Inject internal constructor(
     }
 
     suspend fun activeSessions(): List<ActiveSession> {
-        return apiCall { service.listSessions(sessionCookie.header()) }.map {
-            ActiveSession(
-                id = it.id,
-                token = it.token,
-                createdAt = it.createdAt,
-                ipAddress = it.ipAddress,
-                userAgent = it.userAgent,
-                current = isCurrent(it.token),
-            )
-        }
+        return apiCall { service.listSessions(sessionCookie.header()) }
+            .map {
+                ActiveSession(
+                    id = it.id,
+                    token = it.token,
+                    createdAt = it.createdAt,
+                    ipAddress = it.ipAddress,
+                    userAgent = it.userAgent,
+                    current = isCurrent(it.token),
+                )
+            }
     }
 
     suspend fun revokeSession(session: ActiveSession): Boolean {
         if (isCurrent(session.token)) return false
-        service.revokeSession(sessionCookie.header(), RevokeSessionRequest(session.token))
+        service
+            .revokeSession(sessionCookie.header(), RevokeSessionRequest(session.token))
             .ensureSuccess()
         return true
     }
 
     private suspend fun isCurrent(token: String): Boolean {
-        val currentToken = withContext(Dispatchers.IO) {
-            URLDecoder.decode(sessionCookie.value(), "UTF-8")
-        }.substringBefore('.')
+        val currentToken =
+            withContext(Dispatchers.IO) {
+                    URLDecoder.decode(sessionCookie.value(), "UTF-8")
+                }
+                .substringBefore('.')
         return token == currentToken
     }
 
     private suspend fun revoke(account: AccountEntity) {
         try {
-            val cookie = SessionCookie(
-                account.sessionCookieName,
-                account.sessionCookieValue,
-                account.sessionExpiresAtMs
-            )
+            val cookie =
+                SessionCookie(
+                    account.sessionCookieName,
+                    account.sessionCookieValue,
+                    account.sessionExpiresAtMs,
+                )
             service.signOut(cookie.toHeader()).also {
                 it.body()?.close()
                 it.errorBody()?.close()
@@ -148,12 +158,13 @@ class Session @Inject internal constructor(
         }
     }
 
-    private fun AccountEntity.toAccount() = Account(
-        id = id,
-        name = name,
-        email = email,
-        emailVerified = emailVerified,
-        image = image,
-        isActive = isActive,
-    )
+    private fun AccountEntity.toAccount() =
+        Account(
+            id = id,
+            name = name,
+            email = email,
+            emailVerified = emailVerified,
+            image = image,
+            isActive = isActive,
+        )
 }

@@ -4,8 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 
 interface MarkdownRenderer {
-    @Composable
-    fun Render(markdown: String, modifier: Modifier)
+    @Composable fun Render(markdown: String, modifier: Modifier)
 }
 
 @Composable

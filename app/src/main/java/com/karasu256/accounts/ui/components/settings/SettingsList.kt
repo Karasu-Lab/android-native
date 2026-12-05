@@ -15,8 +15,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -48,7 +48,11 @@ fun SettingsGroup(modifier: Modifier = Modifier, content: SettingsGroupScope.() 
     val entries = SettingsGroupScope().apply(content).entries
     val glass = LocalContainerStyle.current == ContainerStyle.LiquidGlass
     val radius = 32.dp
-    Box(modifier.fillMaxWidth().then(if (glass) Modifier.clip(RoundedCornerShape(radius)) else Modifier)) {
+    Box(
+        modifier
+            .fillMaxWidth()
+            .then(if (glass) Modifier.clip(RoundedCornerShape(radius)) else Modifier),
+    ) {
         if (glass) GlassBackdrop(Modifier.matchParentSize(), radius)
         Column {
             entries.forEach { entry -> entry() }
@@ -57,10 +61,15 @@ fun SettingsGroup(modifier: Modifier = Modifier, content: SettingsGroupScope.() 
 }
 
 @Composable
-fun SectionHeader(text: String, modifier: Modifier = Modifier, action: (@Composable () -> Unit)? = null) {
+fun SectionHeader(
+    text: String,
+    modifier: Modifier = Modifier,
+    action: (@Composable () -> Unit)? = null,
+) {
     val foreground = MaterialTheme.colorScheme.onSurfaceVariant
     Row(
-        modifier = modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 24.dp, bottom = 8.dp),
+        modifier =
+            modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 24.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
@@ -75,7 +84,11 @@ fun SectionHeader(text: String, modifier: Modifier = Modifier, action: (@Composa
     }
 }
 
-enum class Tone { Neutral, Primary, Error }
+enum class Tone {
+    Neutral,
+    Primary,
+    Error,
+}
 
 @Composable
 fun IconTile(icon: ImageVector, tone: Tone = Tone.Neutral) {
@@ -84,11 +97,14 @@ fun IconTile(icon: ImageVector, tone: Tone = Tone.Neutral) {
         imageVector = icon,
         contentDescription = null,
         modifier = Modifier.size(24.dp),
-        tint = iconTint(when (tone) {
-            Tone.Neutral -> colors.onSurfaceVariant
-            Tone.Primary -> colors.primary
-            Tone.Error -> colors.error
-        }),
+        tint =
+            iconTint(
+                when (tone) {
+                    Tone.Neutral -> colors.onSurfaceVariant
+                    Tone.Primary -> colors.primary
+                    Tone.Error -> colors.error
+                },
+            ),
     )
 }
 
@@ -105,42 +121,63 @@ fun SettingsItem(
     destructive: Boolean = false,
     chevron: Boolean = false,
 ) {
-    val clickable = if (onClick != null && enabled) Modifier.clickable(onClick = onClick) else Modifier
-    val titleColor = if (destructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
-    val descriptionColor = if (LocalContainerStyle.current == ContainerStyle.LiquidGlass) titleColor else MaterialTheme.colorScheme.onSurfaceVariant
+    val clickable =
+        if (onClick != null && enabled) Modifier.clickable(onClick = onClick) else Modifier
+    val titleColor =
+        if (destructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
+    val descriptionColor =
+        if (LocalContainerStyle.current == ContainerStyle.LiquidGlass) titleColor
+        else MaterialTheme.colorScheme.onSurfaceVariant
     ListItem(
-        headlineContent = { Text(text = title, maxLines = 1, overflow = TextOverflow.Ellipsis, color = titleColor) },
-        modifier = modifier.then(if (LocalContainerStyle.current == ContainerStyle.Redesigned) Modifier.height(72.dp) else Modifier).then(clickable),
-        supportingContent = descriptionContent ?: description?.let { { Text(text = it, maxLines = 2, overflow = TextOverflow.Ellipsis) } },
-        leadingContent = leading,
-        trailingContent = trailing ?: if (chevron) {
-            {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                    contentDescription = null,
-                    tint = iconTint(MaterialTheme.colorScheme.onSurfaceVariant),
-                )
-            }
-        } else {
-            null
+        headlineContent = {
+            Text(text = title, maxLines = 1, overflow = TextOverflow.Ellipsis, color = titleColor)
         },
-        colors = ListItemDefaults.colors(
-            containerColor = Color.Transparent,
-            supportingColor = descriptionColor,
-            leadingIconColor = descriptionColor,
-            trailingIconColor = descriptionColor,
-        ),
+        modifier =
+            modifier
+                .then(
+                    if (LocalContainerStyle.current == ContainerStyle.Redesigned)
+                        Modifier.height(72.dp)
+                    else Modifier,
+                )
+                .then(clickable),
+        supportingContent =
+            descriptionContent
+                ?: description?.let {
+                    { Text(text = it, maxLines = 2, overflow = TextOverflow.Ellipsis) }
+                },
+        leadingContent = leading,
+        trailingContent =
+            trailing
+                ?: if (chevron) {
+                    {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                            contentDescription = null,
+                            tint = iconTint(MaterialTheme.colorScheme.onSurfaceVariant),
+                        )
+                    }
+                } else {
+                    null
+                },
+        colors =
+            ListItemDefaults.colors(
+                containerColor = Color.Transparent,
+                supportingColor = descriptionColor,
+                leadingIconColor = descriptionColor,
+                trailingIconColor = descriptionColor,
+            ),
     )
 }
 
 @Composable
 fun SkeletonBar(width: Dp, height: Dp, modifier: Modifier = Modifier) {
     Box(
-        modifier = modifier
-            .width(width)
-            .height(height)
-            .clip(RoundedCornerShape(4.dp))
-            .background(MaterialTheme.colorScheme.surfaceVariant),
+        modifier =
+            modifier
+                .width(width)
+                .height(height)
+                .clip(RoundedCornerShape(4.dp))
+                .background(MaterialTheme.colorScheme.surfaceVariant),
     )
 }
 

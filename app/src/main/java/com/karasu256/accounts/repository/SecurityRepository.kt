@@ -13,7 +13,9 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class SecurityRepository @Inject constructor(
+class SecurityRepository
+@Inject
+constructor(
     private val accountClient: AccountClient,
     private val session: Session,
 ) {
@@ -21,29 +23,36 @@ class SecurityRepository @Inject constructor(
         val response = apiCall { accountClient.securitySettings(session.cookieHeader()) }
         return SecuritySettings(
             hasPassword = response.hasPassword,
-            passkeys = response.passkeys.map {
-                Passkey(
-                    id = it.id,
-                    name = it.name,
-                    createdOn = it.createdAt?.take(10)
-                )
-            },
+            passkeys =
+                response.passkeys.map {
+                    Passkey(
+                        id = it.id,
+                        name = it.name,
+                        createdOn = it.createdAt?.take(10),
+                    )
+                },
         )
     }
 
     suspend fun changePassword(currentPassword: String, newPassword: String) {
-        accountClient.changePassword(
-            session.cookieHeader(),
-            ChangePasswordRequest(currentPassword, newPassword)
-        ).ensureSuccess()
+        accountClient
+            .changePassword(
+                session.cookieHeader(),
+                ChangePasswordRequest(currentPassword, newPassword),
+            )
+            .ensureSuccess()
     }
 
     suspend fun setPassword(newPassword: String) {
-        accountClient.setPassword(session.cookieHeader(), SetPasswordRequest(newPassword)).ensureSuccess()
+        accountClient
+            .setPassword(session.cookieHeader(), SetPasswordRequest(newPassword))
+            .ensureSuccess()
     }
 
     suspend fun deleteAccount(password: String?) {
-        accountClient.deleteUser(session.cookieHeader(), DeleteUserRequest(password)).ensureSuccess()
+        accountClient
+            .deleteUser(session.cookieHeader(), DeleteUserRequest(password))
+            .ensureSuccess()
         session.signOutActive()
     }
 }

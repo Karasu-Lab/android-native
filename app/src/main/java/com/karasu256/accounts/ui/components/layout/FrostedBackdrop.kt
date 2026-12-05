@@ -8,13 +8,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import com.karasu256.accounts.ui.components.settings.progressBlur
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionOnScreen
+import com.karasu256.accounts.ui.components.settings.progressBlur
 import com.karasu256.theme.glassBackgroundBlur
 import com.karasu256.theme.glassSheetColor
 
@@ -31,8 +31,7 @@ fun FrostedBackdrop(
     Box(modifier.onGloballyPositioned { position = it.positionOnScreen() }) {
         if (snapshot != null) {
             Box(
-                Modifier
-                    .matchParentSize()
+                Modifier.matchParentSize()
                     .clipToBounds()
                     .progressBlur(glassBackgroundBlur, progress)
                     .drawBehind { drawImage(snapshot.image, topLeft = snapshot.origin - position) },

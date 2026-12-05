@@ -2,10 +2,6 @@ package com.karasu256.accounts.ui.components.button
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.ui.draw.dropShadow
-import androidx.compose.ui.draw.innerShadow
-import androidx.compose.ui.graphics.shadow.Shadow
-import androidx.compose.ui.unit.DpOffset
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
@@ -23,7 +19,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.dropShadow
+import androidx.compose.ui.draw.innerShadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.shadow.Shadow
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import com.karasu256.accounts.ui.components.settings.GlassBackdrop
 import com.karasu256.theme.ContainerStyle
@@ -46,16 +46,31 @@ internal fun GlassButtonSurface(
     val blur = 8.dp
     Box(
         modifier
-            .dropShadow(CircleShape, Shadow(blur, light, offset = DpOffset(-offset, -offset), alpha = relief))
-            .dropShadow(CircleShape, Shadow(blur, dark, offset = DpOffset(offset, offset), alpha = relief)),
+            .dropShadow(
+                CircleShape,
+                Shadow(blur, light, offset = DpOffset(-offset, -offset), alpha = relief),
+            )
+            .dropShadow(
+                CircleShape,
+                Shadow(blur, dark, offset = DpOffset(offset, offset), alpha = relief),
+            ),
         propagateMinConstraints = true,
     ) {
-        GlassBackdrop(Modifier.matchParentSize().clip(CircleShape), radius = 32.dp, strongBlur = true)
+        GlassBackdrop(
+            Modifier.matchParentSize().clip(CircleShape),
+            radius = 32.dp,
+            strongBlur = true,
+        )
         Box(
-            Modifier
-                .matchParentSize()
-                .innerShadow(CircleShape, Shadow(blur, dark, offset = DpOffset(offset, offset), alpha = 1f - relief))
-                .innerShadow(CircleShape, Shadow(blur, light, offset = DpOffset(-offset, -offset), alpha = 1f - relief)),
+            Modifier.matchParentSize()
+                .innerShadow(
+                    CircleShape,
+                    Shadow(blur, dark, offset = DpOffset(offset, offset), alpha = 1f - relief),
+                )
+                .innerShadow(
+                    CircleShape,
+                    Shadow(blur, light, offset = DpOffset(-offset, -offset), alpha = 1f - relief),
+                ),
         )
         content(interactions)
     }
@@ -73,15 +88,32 @@ fun AppButton(
     if (LocalContainerStyle.current == ContainerStyle.LiquidGlass) {
         val foreground = LocalContentColor.current
         GlassButtonSurface(modifier, enabled) { interactions ->
-            Button(onClick, enabled = enabled, interactionSource = interactions, elevation = null,
-                colors = colors ?: ButtonDefaults.buttonColors(containerColor = Color.Transparent, contentColor = foreground,
-                    disabledContainerColor = Color.Transparent, disabledContentColor = foreground.copy(alpha = 0.38f)),
-                content = content)
+            Button(
+                onClick,
+                enabled = enabled,
+                interactionSource = interactions,
+                elevation = null,
+                colors =
+                    colors
+                        ?: ButtonDefaults.buttonColors(
+                            containerColor = Color.Transparent,
+                            contentColor = foreground,
+                            disabledContainerColor = Color.Transparent,
+                            disabledContentColor = foreground.copy(alpha = 0.38f),
+                        ),
+                content = content,
+            )
         }
     } else if (outlined) {
         OutlinedButton(onClick, modifier, enabled, content = content)
     } else {
-        Button(onClick, modifier, enabled, colors = colors ?: ButtonDefaults.buttonColors(), content = content)
+        Button(
+            onClick,
+            modifier,
+            enabled,
+            colors = colors ?: ButtonDefaults.buttonColors(),
+            content = content,
+        )
     }
 }
 
@@ -95,7 +127,13 @@ fun AppFilledIconButton(
 ) {
     if (LocalContainerStyle.current == ContainerStyle.LiquidGlass) {
         GlassButtonSurface(modifier, enabled) { interactions ->
-            FilledIconButton(onClick, enabled = enabled, colors = colors, interactionSource = interactions, content = content)
+            FilledIconButton(
+                onClick,
+                enabled = enabled,
+                colors = colors,
+                interactionSource = interactions,
+                content = content,
+            )
         }
     } else {
         FilledIconButton(onClick, modifier, enabled, colors = colors, content = content)

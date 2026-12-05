@@ -1,7 +1,6 @@
 package com.karasu256.accounts.ui.components.avatar
 
 import android.graphics.Bitmap
-import com.karasu256.utils.logging.Log
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
@@ -26,6 +25,7 @@ import coil3.request.ImageRequest
 import coil3.request.SuccessResult
 import coil3.request.allowHardware
 import coil3.toBitmap
+import com.karasu256.utils.logging.Log
 
 @Composable
 fun MinecraftAvatar(
@@ -40,7 +40,12 @@ fun MinecraftAvatar(
         val request = ImageRequest.Builder(context).data(textureUrl).allowHardware(false).build()
         when (val result = SingletonImageLoader.get(context).execute(request)) {
             is SuccessResult -> skin = result.image.toBitmap()
-            is ErrorResult -> Log.e("MinecraftAvatar", "Could not load the skin texture $textureUrl", result.throwable)
+            is ErrorResult ->
+                Log.e(
+                    "MinecraftAvatar",
+                    "Could not load the skin texture $textureUrl",
+                    result.throwable,
+                )
         }
     }
 
@@ -48,9 +53,21 @@ fun MinecraftAvatar(
         val bitmap = skin ?: return@Canvas
         val image = bitmap.asImageBitmap()
         val target = IntSize(this.size.width.toInt(), this.size.height.toInt())
-        drawImage(image, srcOffset = IntOffset(8, 8), srcSize = IntSize(8, 8), dstSize = target, filterQuality = FilterQuality.None)
+        drawImage(
+            image,
+            srcOffset = IntOffset(8, 8),
+            srcSize = IntSize(8, 8),
+            dstSize = target,
+            filterQuality = FilterQuality.None,
+        )
         if (bitmap.height >= 64) {
-            drawImage(image, srcOffset = IntOffset(40, 8), srcSize = IntSize(8, 8), dstSize = target, filterQuality = FilterQuality.None)
+            drawImage(
+                image,
+                srcOffset = IntOffset(40, 8),
+                srcSize = IntSize(8, 8),
+                dstSize = target,
+                filterQuality = FilterQuality.None,
+            )
         }
     }
 }

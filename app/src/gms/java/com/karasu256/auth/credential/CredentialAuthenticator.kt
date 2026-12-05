@@ -10,7 +10,10 @@ class CredentialAuthenticator(activity: Activity) : BaseCredentialAuthenticator(
     override suspend fun requestGoogleIdToken(): String? {
         val option = GetSignInWithGoogleOption.Builder(BuildConfig.GOOGLE_SERVER_CLIENT_ID).build()
         val credential = request(option)
-        check(credential is CustomCredential && credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
+        check(
+            credential is CustomCredential &&
+                credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL,
+        ) {
             "Unexpected credential type: ${credential.type}"
         }
         return GoogleIdTokenCredential.createFrom(credential.data).idToken

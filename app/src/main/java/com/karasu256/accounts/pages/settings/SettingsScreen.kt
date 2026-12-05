@@ -13,23 +13,23 @@ import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Update
-import com.karasu256.accounts.ui.components.layout.ThemeDivider
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.karasu256.karasulab.BuildConfig
-import com.karasu256.karasulab.R
 import com.karasu256.accounts.ui.components.avatar.UserAvatar
+import com.karasu256.accounts.ui.components.layout.ThemeDivider
 import com.karasu256.accounts.ui.components.settings.IconTile
 import com.karasu256.accounts.ui.components.settings.SectionHeader
 import com.karasu256.accounts.ui.components.settings.SettingsGroup
 import com.karasu256.accounts.ui.components.settings.SettingsItem
+import com.karasu256.karasulab.BuildConfig
+import com.karasu256.karasulab.R
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.generated.destinations.ActiveSessionsScreenDestination
@@ -56,7 +56,12 @@ fun SettingsScreen(
 
     LaunchedEffect(viewModel) {
         viewModel.toast.collect { text ->
-            Toast.makeText(context, context.getString(text.id, *text.args.toTypedArray()), Toast.LENGTH_SHORT).show()
+            Toast.makeText(
+                    context,
+                    context.getString(text.id, *text.args.toTypedArray()),
+                    Toast.LENGTH_SHORT,
+                )
+                .show()
         }
     }
 
@@ -72,7 +77,13 @@ fun SettingsScreen(
                     SettingsItem(
                         title = current.displayName,
                         description = current.email,
-                        leading = { UserAvatar(id = current.id, label = current.displayName, imageUrl = current.image) },
+                        leading = {
+                            UserAvatar(
+                                id = current.id,
+                                label = current.displayName,
+                                imageUrl = current.image,
+                            )
+                        },
                         chevron = true,
                         onClick = { navigator.navigate(ProfileScreenDestination) },
                     )
@@ -150,21 +161,24 @@ fun SettingsScreen(
             item {
                 SettingsItem(
                     title = stringResource(R.string.settings_release_channel),
-                    description = stringResource(
-                        when (BuildConfig.RELEASE_CHANNEL) {
-                            "open-beta" -> R.string.settings_release_channel_open_beta
-                            "closed-beta" -> R.string.settings_release_channel_closed_beta
-                            "internal-test" -> R.string.settings_release_channel_internal_test
-                            else -> R.string.settings_release_channel_production
-                        }
-                    ),
+                    description =
+                        stringResource(
+                            when (BuildConfig.RELEASE_CHANNEL) {
+                                "open-beta" -> R.string.settings_release_channel_open_beta
+                                "closed-beta" -> R.string.settings_release_channel_closed_beta
+                                "internal-test" -> R.string.settings_release_channel_internal_test
+                                else -> R.string.settings_release_channel_production
+                            },
+                        ),
                     leading = { IconTile(Icons.Filled.Update) },
                 )
             }
             item {
                 SettingsItem(
                     title = stringResource(R.string.settings_build_type),
-                    description = BuildConfig.FLAVOR + BuildConfig.BUILD_TYPE.replaceFirstChar { it.uppercase() },
+                    description =
+                        BuildConfig.FLAVOR +
+                            BuildConfig.BUILD_TYPE.replaceFirstChar { it.uppercase() },
                     leading = { IconTile(Icons.Filled.Build) },
                 )
             }

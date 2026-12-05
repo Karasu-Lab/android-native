@@ -5,15 +5,17 @@ import androidx.lifecycle.viewModelScope
 import com.karasu256.karasulab.init.IInitializable
 import com.karasu256.karasulab.init.StepInfo
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import javax.inject.Inject
 
 @HiltViewModel
-class LoadingViewModel @Inject constructor(
+class LoadingViewModel
+@Inject
+constructor(
     private val initializers: List<@JvmSuppressWildcards IInitializable>,
 ) : ViewModel() {
     private val _currentStep = MutableStateFlow<StepInfo?>(null)

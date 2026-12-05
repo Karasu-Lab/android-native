@@ -16,6 +16,5 @@ internal abstract class AppDatabase : RoomDatabase() {
 
     abstract fun accountDao(): AccountDao
 
-    @DeleteTable(tableName = "user_profile")
-    class DropUserProfile : AutoMigrationSpec
+    @DeleteTable(tableName = "user_profile") class DropUserProfile : AutoMigrationSpec
 }

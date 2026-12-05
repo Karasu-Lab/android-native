@@ -11,7 +11,9 @@ internal data class PendingNativeOAuthState(
 )
 
 @Singleton
-internal class NativeOAuthStateStore @Inject constructor(
+internal class NativeOAuthStateStore
+@Inject
+constructor(
     @ApplicationContext context: Context,
 ) {
     private val preferences = context.getSharedPreferences("native_oauth", Context.MODE_PRIVATE)
@@ -19,7 +21,8 @@ internal class NativeOAuthStateStore @Inject constructor(
     fun save(state: String, providerId: String, rejectKnown: Boolean, isLinking: Boolean = false) {
         synchronized(lock) {
             check(
-                preferences.edit()
+                preferences
+                    .edit()
                     .putString(STATE_KEY, state)
                     .putString(PROVIDER_ID_KEY, providerId)
                     .putBoolean(REJECT_KNOWN_KEY, rejectKnown)
@@ -31,27 +34,31 @@ internal class NativeOAuthStateStore @Inject constructor(
         }
     }
 
-    fun consume(state: String, providerId: String): PendingNativeOAuthState? = synchronized(lock) {
-        if (
-            preferences.getString(STATE_KEY, null) != state ||
-            preferences.getString(PROVIDER_ID_KEY, null) != providerId
-        ) return@synchronized null
-        val pending = PendingNativeOAuthState(
-            rejectKnown = preferences.getBoolean(REJECT_KNOWN_KEY, false),
-            isLinking = preferences.getBoolean(IS_LINKING_KEY, false),
-        )
-        check(
-            preferences.edit()
-                .remove(STATE_KEY)
-                .remove(PROVIDER_ID_KEY)
-                .remove(REJECT_KNOWN_KEY)
-                .remove(IS_LINKING_KEY)
-                .commit(),
-        ) {
-            "Could not consume the native OAuth state"
+    fun consume(state: String, providerId: String): PendingNativeOAuthState? =
+        synchronized(lock) {
+            if (
+                preferences.getString(STATE_KEY, null) != state ||
+                    preferences.getString(PROVIDER_ID_KEY, null) != providerId
+            )
+                return@synchronized null
+            val pending =
+                PendingNativeOAuthState(
+                    rejectKnown = preferences.getBoolean(REJECT_KNOWN_KEY, false),
+                    isLinking = preferences.getBoolean(IS_LINKING_KEY, false),
+                )
+            check(
+                preferences
+                    .edit()
+                    .remove(STATE_KEY)
+                    .remove(PROVIDER_ID_KEY)
+                    .remove(REJECT_KNOWN_KEY)
+                    .remove(IS_LINKING_KEY)
+                    .commit(),
+            ) {
+                "Could not consume the native OAuth state"
+            }
+            pending
         }
-        pending
-    }
 
     companion object {
         private const val STATE_KEY = "state"

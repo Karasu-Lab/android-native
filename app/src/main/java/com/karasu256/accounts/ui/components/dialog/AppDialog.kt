@@ -48,7 +48,10 @@ fun AppDialog(
         return
     }
     AppDialogSurface(onDismissRequest) {
-        Column(Modifier.fillMaxWidth().padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Column(
+            Modifier.fillMaxWidth().padding(24.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
             Text(title, style = MaterialTheme.typography.headlineSmall)
             text()
             Row(
@@ -74,13 +77,19 @@ fun AppDialogButton(
         Button(
             onClick = onClick,
             enabled = enabled,
-            colors = if (secondary) {
-                ButtonDefaults.buttonColors(containerColor = colors.secondary, contentColor = colors.onSecondary)
-            } else {
-                ButtonDefaults.buttonColors()
-            },
+            colors =
+                if (secondary) {
+                    ButtonDefaults.buttonColors(
+                        containerColor = colors.secondary,
+                        contentColor = colors.onSecondary,
+                    )
+                } else {
+                    ButtonDefaults.buttonColors()
+                },
             elevation = null,
-        ) { content() }
+        ) {
+            content()
+        }
     } else {
         TextButton(onClick = onClick, enabled = enabled) { content() }
     }

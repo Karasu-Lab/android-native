@@ -2,8 +2,8 @@ package com.karasu256.auth.internal.local
 
 import androidx.room.withTransaction
 import com.karasu256.auth.model.NotSignedInException
-import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
+import kotlinx.coroutines.flow.Flow
 
 internal interface SessionStore {
     val token: Flow<AuthTokenEntity?>
@@ -39,7 +39,9 @@ internal suspend fun SessionStore.requireToken(): AuthTokenEntity =
 internal suspend fun SessionStore.requireAccount(): AccountEntity =
     currentAccount() ?: throw NotSignedInException()
 
-internal class RoomSessionStore @Inject constructor(
+internal class RoomSessionStore
+@Inject
+constructor(
     private val database: AppDatabase,
 ) : SessionStore {
     override val token: Flow<AuthTokenEntity?> = database.authTokenDao().observe()
@@ -64,8 +66,8 @@ internal class RoomSessionStore @Inject constructor(
             accounts.upsert(
                 account.copy(
                     isActive = true,
-                    addedAtMs = existing?.addedAtMs ?: account.addedAtMs
-                )
+                    addedAtMs = existing?.addedAtMs ?: account.addedAtMs,
+                ),
             )
             database.authTokenDao().upsert(token)
         }

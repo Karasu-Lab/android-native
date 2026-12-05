@@ -59,26 +59,34 @@ fun SettingsScaffold(
         val headerTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 64.dp
         val backdrop = rememberGraphicsLayer()
         Box(modifier = Modifier.fillMaxSize()) {
-            Box(modifier = Modifier.fillMaxSize().drawWithContent {
-                backdrop.record {
-                    if (glass) drawRect(gradient)
-                    this@drawWithContent.drawContent()
-                }
-                drawLayer(backdrop)
-            }.padding(bottom = padding.calculateBottomPadding())) {
+            Box(
+                modifier =
+                    Modifier.fillMaxSize()
+                        .drawWithContent {
+                            backdrop.record {
+                                if (glass) drawRect(gradient)
+                                this@drawWithContent.drawContent()
+                            }
+                            drawLayer(backdrop)
+                        }
+                        .padding(bottom = padding.calculateBottomPadding()),
+            ) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
                     Column(
-                        modifier = Modifier
-                            .widthIn(max = 640.dp)
-                            .fillMaxWidth()
-                            .padding(horizontal = if (glass) 16.dp else 0.dp)
-                            .verticalScroll(rememberScrollState())
-                            .padding(top = headerTop + 8.dp, bottom = 8.dp),
+                        modifier =
+                            Modifier.widthIn(max = 640.dp)
+                                .fillMaxWidth()
+                                .padding(horizontal = if (glass) 16.dp else 0.dp)
+                                .verticalScroll(rememberScrollState())
+                                .padding(top = headerTop + 8.dp, bottom = 8.dp),
                     ) {
                         content()
                     }
                 }
-                BusyBar(active = loading, modifier = Modifier.align(Alignment.TopCenter).padding(top = headerTop))
+                BusyBar(
+                    active = loading,
+                    modifier = Modifier.align(Alignment.TopCenter).padding(top = headerTop),
+                )
                 overlay()
             }
             Header(
@@ -88,7 +96,10 @@ fun SettingsScaffold(
                 navigationIcon = {
                     if (onBack != null) {
                         IconButton(onClick = onBack) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
+                            Icon(
+                                Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = stringResource(R.string.action_back),
+                            )
                         }
                     }
                 },

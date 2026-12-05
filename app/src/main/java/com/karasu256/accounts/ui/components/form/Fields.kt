@@ -46,9 +46,13 @@ fun TextEntryField(
     AppTextField(
         value = value,
         onValueChange = onValueChange,
-        modifier = modifier
-            .fillMaxWidth()
-            .then(if (contentType != null) Modifier.semantics { this.contentType = contentType } else Modifier),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .then(
+                    if (contentType != null) Modifier.semantics { this.contentType = contentType }
+                    else Modifier,
+                ),
         enabled = enabled,
         label = label,
         placeholder = placeholder,
@@ -98,20 +102,28 @@ fun PasswordField(
     AppTextField(
         value = value,
         onValueChange = onValueChange,
-        modifier = modifier
-            .fillMaxWidth()
-            .semantics { contentType = if (newPassword) ContentType.NewPassword else ContentType.Password },
+        modifier =
+            modifier.fillMaxWidth().semantics {
+                contentType = if (newPassword) ContentType.NewPassword else ContentType.Password
+            },
         enabled = enabled,
         label = label,
         error = error,
-        visualTransformation = if (visible) VisualTransformation.None else PasswordVisualTransformation(),
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = imeAction),
+        visualTransformation =
+            if (visible) VisualTransformation.None else PasswordVisualTransformation(),
+        keyboardOptions =
+            KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = imeAction),
         keyboardActions = KeyboardActions(onAny = { onImeAction() }),
         trailingIcon = {
             IconButton(onClick = { visible = !visible }, enabled = enabled) {
                 Icon(
-                    imageVector = if (visible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
-                    contentDescription = stringResource(if (visible) R.string.action_hide_password else R.string.action_show_password),
+                    imageVector =
+                        if (visible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
+                    contentDescription =
+                        stringResource(
+                            if (visible) R.string.action_hide_password
+                            else R.string.action_show_password,
+                        ),
                 )
             }
         },
@@ -131,18 +143,22 @@ fun CodeField(
     AppTextField(
         value = value,
         onValueChange = { onValueChange(it.uppercase().filter(Char::isLetterOrDigit).take(6)) },
-        modifier = modifier
-            .fillMaxWidth()
-            .semantics { contentType = ContentType.SmsOtpCode },
+        modifier = modifier.fillMaxWidth().semantics { contentType = ContentType.SmsOtpCode },
         enabled = enabled,
         label = label,
         error = error,
-        textStyle = TextStyle(fontFamily = FontFamily.Monospace, fontSize = MaterialTheme.typography.titleLarge.fontSize, letterSpacing = 6.sp),
-        keyboardOptions = KeyboardOptions(
-            keyboardType = KeyboardType.Ascii,
-            capitalization = KeyboardCapitalization.Characters,
-            imeAction = ImeAction.Done,
-        ),
+        textStyle =
+            TextStyle(
+                fontFamily = FontFamily.Monospace,
+                fontSize = MaterialTheme.typography.titleLarge.fontSize,
+                letterSpacing = 6.sp,
+            ),
+        keyboardOptions =
+            KeyboardOptions(
+                keyboardType = KeyboardType.Ascii,
+                capitalization = KeyboardCapitalization.Characters,
+                imeAction = ImeAction.Done,
+            ),
         keyboardActions = KeyboardActions(onAny = { onImeAction() }),
     )
 }

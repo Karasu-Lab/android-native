@@ -20,20 +20,28 @@ class NativeOAuthCallbackUriTest {
     @Test
     fun parsesOneTimeTokenAndRejectsMismatchedOrDuplicateState() {
         val state = "native-state-1234567890"
-        val callback = NativeOAuthCallbackUri.parse(
-            "karasulab://api/auth/callback/github?state=$state&token=token.signature1",
-        )
+        val callback =
+            NativeOAuthCallbackUri.parse(
+                "karasulab://api/auth/callback/github?state=$state&token=token.signature1",
+            )
 
         assertNotNull(callback)
         assertEquals("github", callback?.providerId)
         assertEquals(state, callback?.state)
         assertEquals("token.signature1", callback?.token)
-        val linkedCallback = NativeOAuthCallbackUri.parse(
-            "karasulab://api/auth/callback/github?state=$state&linked=github",
-        )
+        val linkedCallback =
+            NativeOAuthCallbackUri.parse(
+                "karasulab://api/auth/callback/github?state=$state&linked=github",
+            )
         assertEquals("github", linkedCallback?.linked)
-        assertNull(NativeOAuthCallbackUri.parse("karasulab://attacker/auth/callback/github?state=$state"))
-        assertNull(NativeOAuthCallbackUri.parse("karasulab://api/auth/callback/github?state=$state&state=$state"))
+        assertNull(
+            NativeOAuthCallbackUri.parse("karasulab://attacker/auth/callback/github?state=$state"),
+        )
+        assertNull(
+            NativeOAuthCallbackUri.parse(
+                "karasulab://api/auth/callback/github?state=$state&state=$state",
+            ),
+        )
         assertFalse(NativeOAuthCallbackUri.newState().contains("="))
     }
 }

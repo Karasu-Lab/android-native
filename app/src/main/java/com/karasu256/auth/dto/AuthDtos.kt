@@ -18,8 +18,7 @@ data class OneTimeTokenRequest(
 @Serializable
 data class OAuthLinkRequest(
     val provider: String,
-    @SerialName("callbackURL")
-    val callbackURL: String,
+    @SerialName("callbackURL") val callbackURL: String,
 )
 
 @Serializable

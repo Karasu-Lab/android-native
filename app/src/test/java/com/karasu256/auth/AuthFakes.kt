@@ -42,17 +42,20 @@ fun response(
     cookie: String? = null,
     jwt: String? = null,
 ): Response<ResponseBody> {
-    val raw = okhttp3.Response.Builder()
-        .request(Request.Builder().url("https://auth.example.com/").build())
-        .protocol(Protocol.HTTP_1_1)
-        .code(code)
-        .message("message")
-        .apply {
-            if (cookie != null) addHeader("Set-Cookie", "$sessionCookieName=$cookie; Path=/; Max-Age=3600")
-            if (jwt != null) addHeader("set-auth-jwt", jwt)
-        }
-        .build()
-    return if (code in 200..299) Response.success(body.toResponseBody(), raw) else Response.error(body.toResponseBody(), raw)
+    val raw =
+        okhttp3.Response.Builder()
+            .request(Request.Builder().url("https://auth.example.com/").build())
+            .protocol(Protocol.HTTP_1_1)
+            .code(code)
+            .message("message")
+            .apply {
+                if (cookie != null)
+                    addHeader("Set-Cookie", "$sessionCookieName=$cookie; Path=/; Max-Age=3600")
+                if (jwt != null) addHeader("set-auth-jwt", jwt)
+            }
+            .build()
+    return if (code in 200..299) Response.success(body.toResponseBody(), raw)
+    else Response.error(body.toResponseBody(), raw)
 }
 
 internal class FakeAuthService : AuthService {
@@ -63,12 +66,16 @@ internal class FakeAuthService : AuthService {
 
     override suspend fun getSession(cookie: String): Response<ResponseBody> {
         val id = users[cookie.substringAfter('=')] ?: return response(code = 401)
-        return response(body = """{"user":{"id":"$id","email":"$id@example.com"}}""", jwt = "jwt-$id")
+        return response(
+            body = """{"user":{"id":"$id","email":"$id@example.com"}}""",
+            jwt = "jwt-$id",
+        )
     }
 
     override suspend fun signInSocial(body: SocialSignInRequest) = signInResponse()
 
-    override suspend fun verifyOneTimeToken(state: String, body: OneTimeTokenRequest) = oneTimeTokenResponse()
+    override suspend fun verifyOneTimeToken(state: String, body: OneTimeTokenRequest) =
+        oneTimeTokenResponse()
 
     override suspend fun startOAuthLink(cookie: String, body: OAuthLinkRequest) =
         response(body = """{"url":"https://provider.example.com/link"}""")
@@ -78,23 +85,30 @@ internal class FakeAuthService : AuthService {
 
     override suspend fun lookupSignIn(email: String) = response(body = """{"hasPasskey":true}""")
 
-    override suspend fun startEmailChallenge(body: EmailChallengeRequest) = response(cookie = "challenge")
+    override suspend fun startEmailChallenge(body: EmailChallengeRequest) =
+        response(cookie = "challenge")
 
     override suspend fun verifyEmailOtp(cookie: String, body: VerifyOtpRequest) = signInResponse()
 
     override suspend fun generatePasskeyAuthenticateOptions() = response()
 
-    override suspend fun verifyPasskeyAuthentication(cookie: String, body: PasskeyVerifyRequest) = signInResponse()
+    override suspend fun verifyPasskeyAuthentication(cookie: String, body: PasskeyVerifyRequest) =
+        signInResponse()
 
     override suspend fun signOut(cookie: String, body: JsonObject): Response<ResponseBody> {
         signedOut += cookie.substringAfter('=')
         return response()
     }
 
-    override suspend fun listSessions(cookie: String) = listOf(
-        SessionEntryResponse(id = "current", token = cookie.substringAfter('='), createdAt = "2026-01-01"),
-        SessionEntryResponse(id = "other", token = "other-token", createdAt = "2026-01-01"),
-    )
+    override suspend fun listSessions(cookie: String) =
+        listOf(
+            SessionEntryResponse(
+                id = "current",
+                token = cookie.substringAfter('='),
+                createdAt = "2026-01-01",
+            ),
+            SessionEntryResponse(id = "other", token = "other-token", createdAt = "2026-01-01"),
+        )
 
     override suspend fun revokeSession(cookie: String, body: RevokeSessionRequest) = response()
 }
@@ -107,7 +121,9 @@ internal class FakeSessionStore : SessionStore {
 
     override val accounts: Flow<List<AccountEntity>> = accountState
 
-    override val activeAccount: Flow<AccountEntity?> = accountState.map { list -> list.firstOrNull { it.isActive } }
+    override val activeAccount: Flow<AccountEntity?> = accountState.map { list ->
+        list.firstOrNull { it.isActive }
+    }
 
     override suspend fun currentToken() = tokenState.value
 
@@ -118,16 +134,22 @@ internal class FakeSessionStore : SessionStore {
     override suspend fun allAccounts() = accountState.value
 
     override suspend fun saveSession(token: AuthTokenEntity, account: AccountEntity) {
-        accountState.value = accountState.value.filterNot { it.id == account.id }.map { it.copy(isActive = false) } + account
+        accountState.value =
+            accountState.value.filterNot { it.id == account.id }.map { it.copy(isActive = false) } +
+                account
         tokenState.value = token
     }
 
     override suspend fun updateProfile(id: String, name: String?, image: String?) {
-        accountState.value = accountState.value.map { if (it.id == id) it.copy(name = name, image = image) else it }
+        accountState.value =
+            accountState.value.map { if (it.id == id) it.copy(name = name, image = image) else it }
     }
 
     override suspend fun updateEmailVerified(id: String, emailVerified: Boolean) {
-        accountState.value = accountState.value.map { if (it.id == id) it.copy(emailVerified = emailVerified) else it }
+        accountState.value =
+            accountState.value.map {
+                if (it.id == id) it.copy(emailVerified = emailVerified) else it
+            }
     }
 
     override suspend fun removeAccount(id: String) {
@@ -153,7 +175,8 @@ private class MemoryPreferences : SharedPreferences {
     override fun getString(key: String, defValue: String?) = values[key] as String? ?: defValue
 
     @Suppress("UNCHECKED_CAST")
-    override fun getStringSet(key: String, defValues: MutableSet<String>?) = values[key] as MutableSet<String>? ?: defValues
+    override fun getStringSet(key: String, defValues: MutableSet<String>?) =
+        values[key] as MutableSet<String>? ?: defValues
 
     override fun getInt(key: String, defValue: Int) = values[key] as Int? ?: defValue
 
@@ -165,31 +188,38 @@ private class MemoryPreferences : SharedPreferences {
 
     override fun contains(key: String) = key in values
 
-    override fun edit(): SharedPreferences.Editor = object : SharedPreferences.Editor {
-        override fun putString(key: String, value: String?) = apply { values[key] = value }
+    override fun edit(): SharedPreferences.Editor =
+        object : SharedPreferences.Editor {
+            override fun putString(key: String, value: String?) = apply { values[key] = value }
 
-        override fun putStringSet(key: String, value: MutableSet<String>?) = apply { values[key] = value }
+            override fun putStringSet(key: String, value: MutableSet<String>?) = apply {
+                values[key] = value
+            }
 
-        override fun putInt(key: String, value: Int) = apply { values[key] = value }
+            override fun putInt(key: String, value: Int) = apply { values[key] = value }
 
-        override fun putLong(key: String, value: Long) = apply { values[key] = value }
+            override fun putLong(key: String, value: Long) = apply { values[key] = value }
 
-        override fun putFloat(key: String, value: Float) = apply { values[key] = value }
+            override fun putFloat(key: String, value: Float) = apply { values[key] = value }
 
-        override fun putBoolean(key: String, value: Boolean) = apply { values[key] = value }
+            override fun putBoolean(key: String, value: Boolean) = apply { values[key] = value }
 
-        override fun remove(key: String) = apply { values.remove(key) }
+            override fun remove(key: String) = apply { values.remove(key) }
 
-        override fun clear() = apply { values.clear() }
+            override fun clear() = apply { values.clear() }
 
-        override fun commit() = true
+            override fun commit() = true
 
-        override fun apply() = Unit
-    }
+            override fun apply() = Unit
+        }
 
-    override fun registerOnSharedPreferenceChangeListener(listener: SharedPreferences.OnSharedPreferenceChangeListener) = Unit
+    override fun registerOnSharedPreferenceChangeListener(
+        listener: SharedPreferences.OnSharedPreferenceChangeListener,
+    ) = Unit
 
-    override fun unregisterOnSharedPreferenceChangeListener(listener: SharedPreferences.OnSharedPreferenceChangeListener) = Unit
+    override fun unregisterOnSharedPreferenceChangeListener(
+        listener: SharedPreferences.OnSharedPreferenceChangeListener,
+    ) = Unit
 }
 
 private class MemoryContext : ContextWrapper(null) {
@@ -204,18 +234,33 @@ internal class AuthFixture {
     val service = FakeAuthService()
     val store = FakeSessionStore()
     private val json = Json { ignoreUnknownKeys = true }
-    private val exchanger = SessionTokenExchanger(service, store, JwtExpiry { Long.MAX_VALUE }, json)
+    private val exchanger =
+        SessionTokenExchanger(service, store, JwtExpiry { Long.MAX_VALUE }, json)
     private val completer = SignInCompleter(service, exchanger)
     private val cookie = ActiveSessionCookie(store)
     val stateStore = NativeOAuthStateStore(MemoryContext())
 
     val authClient = AuthClient(service, store, completer, json)
-    val oauthClient = OAuthClient(
-        service, exchanger, cookie, stateStore, json, OAuthRedirect(service), completer, OAuthCallbackHub(),
-    )
-    val session = Session(
-        service, store, exchanger, cookie, { error("not used") }, { error("not used") },
-    )
+    val oauthClient =
+        OAuthClient(
+            service,
+            exchanger,
+            cookie,
+            stateStore,
+            json,
+            OAuthRedirect(service),
+            completer,
+            OAuthCallbackHub(),
+        )
+    val session =
+        Session(
+            service,
+            store,
+            exchanger,
+            cookie,
+            { error("not used") },
+            { error("not used") },
+        )
 
     suspend fun signIn(id: String, cookieValue: String) {
         service.users[cookieValue] = id

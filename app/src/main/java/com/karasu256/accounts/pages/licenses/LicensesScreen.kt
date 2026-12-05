@@ -1,38 +1,38 @@
 package com.karasu256.accounts.pages.licenses
 
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Description
-import androidx.compose.runtime.Composable
-import androidx.compose.foundation.layout.Row
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Description
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.karasu256.karasulab.R
 import com.karasu256.accounts.data.GeneratedLicenseCatalog
 import com.karasu256.accounts.data.LibraryLicense
 import com.karasu256.accounts.pages.settings.AccountScaffold
-import com.karasu256.accounts.ui.components.settings.SectionHeader
+import com.karasu256.accounts.ui.components.markdown.MarkdownBody
 import com.karasu256.accounts.ui.components.settings.IconTile
+import com.karasu256.accounts.ui.components.settings.SectionHeader
 import com.karasu256.accounts.ui.components.settings.SettingsGroup
 import com.karasu256.accounts.ui.components.settings.SettingsItem
+import com.karasu256.karasulab.R
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.generated.destinations.LicenseDetailScreenDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
-import com.karasu256.accounts.ui.components.markdown.MarkdownBody
 
 private const val PAGE_SIZE = 10
 
@@ -44,10 +44,11 @@ fun LicensesScreen(navigator: DestinationsNavigator) {
     var page by rememberSaveable { mutableIntStateOf(0) }
     val start = 1 + page * PAGE_SIZE
     val end = start + PAGE_SIZE
-    val dependencies = remember(page) {
-        while (loaded.size <= end && entries.hasNext()) loaded.add(entries.next())
-        loaded.subList(minOf(start, loaded.size), minOf(end, loaded.size)).toList()
-    }
+    val dependencies =
+        remember(page) {
+            while (loaded.size <= end && entries.hasNext()) loaded.add(entries.next())
+            loaded.subList(minOf(start, loaded.size), minOf(end, loaded.size)).toList()
+        }
     val hasNextPage = loaded.size > end
     val appLicense = loaded.firstOrNull()
     AccountScaffold(title = stringResource(R.string.licenses_title), navigator = navigator) {
@@ -61,7 +62,9 @@ fun LicensesScreen(navigator: DestinationsNavigator) {
                         leading = { IconTile(Icons.Filled.Description) },
                         chevron = true,
                         onClick = {
-                            navigator.navigate(LicenseDetailScreenDestination(libraryKey = appLicense.key()))
+                            navigator.navigate(
+                                LicenseDetailScreenDestination(libraryKey = appLicense.key()),
+                            )
                         },
                     )
                 }
@@ -92,14 +95,17 @@ fun LicensesScreen(navigator: DestinationsNavigator) {
                 item {
                     SettingsItem(
                         title = library.name,
-                        description = listOf(library.version, library.licenseName)
-                            .filter { it.isNotBlank() }
-                            .joinToString(" / ")
-                            .ifBlank { stringResource(R.string.licenses_unknown) },
+                        description =
+                            listOf(library.version, library.licenseName)
+                                .filter { it.isNotBlank() }
+                                .joinToString(" / ")
+                                .ifBlank { stringResource(R.string.licenses_unknown) },
                         leading = { IconTile(Icons.Filled.Description) },
                         chevron = true,
                         onClick = {
-                            navigator.navigate(LicenseDetailScreenDestination(libraryKey = library.key()))
+                            navigator.navigate(
+                                LicenseDetailScreenDestination(libraryKey = library.key()),
+                            )
                         },
                     )
                 }
@@ -111,9 +117,10 @@ fun LicensesScreen(navigator: DestinationsNavigator) {
 @Destination<RootGraph>
 @Composable
 fun LicenseDetailScreen(navigator: DestinationsNavigator, libraryKey: String) {
-    val library = remember(libraryKey) {
-        GeneratedLicenseCatalog.libraries.firstOrNull { it.key() == libraryKey }
-    }
+    val library =
+        remember(libraryKey) {
+            GeneratedLicenseCatalog.libraries.firstOrNull { it.key() == libraryKey }
+        }
     AccountScaffold(
         title = library?.name ?: stringResource(R.string.licenses_title),
         navigator = navigator,
@@ -128,7 +135,10 @@ fun LicenseDetailScreen(navigator: DestinationsNavigator, libraryKey: String) {
                 }
                 item {
                     SettingsItem(
-                        title = library.licenseName.ifBlank { stringResource(R.string.licenses_unknown) },
+                        title =
+                            library.licenseName.ifBlank {
+                                stringResource(R.string.licenses_unknown)
+                            },
                         description = library.licenseUrl.takeIf { it.isNotBlank() },
                     )
                 }

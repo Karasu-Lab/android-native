@@ -10,5 +10,6 @@ object AvatarUtils {
 
     fun defaultAvatarPath(userId: String): String = "u/profiles/$userId/avatars/default/avatar.png"
 
-    fun versionedUrl(path: String, sha256: String): String = "${BuildConfig.CDN_URL}$path?v=${sha256.take(16)}"
+    fun versionedUrl(path: String, sha256: String): String =
+        "${BuildConfig.CDN_URL}$path?v=${sha256.take(16)}"
 }

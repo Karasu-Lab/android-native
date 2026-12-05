@@ -37,22 +37,45 @@ fun SplashScreen(first: Boolean, ready: Boolean, onFinished: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     val context = LocalContext.current
     val pixels = with(LocalDensity.current) { 192.dp.roundToPx() }
-    val icon = remember(context, pixels) {
-        requireNotNull(context.getDrawable(R.mipmap.ic_launcher)).toBitmap(pixels, pixels).asImageBitmap()
-    }
-    BoxWithConstraints(Modifier.fillMaxSize().pointerInput(Unit) {
-        awaitPointerEventScope { while (true) awaitPointerEvent().changes.forEach { it.consume() } }
-    }.graphicsLayer { alpha = 1f - exit.value }, contentAlignment = Alignment.Center) {
-        val background = if (first) Modifier.background(Brush.verticalGradient(
-            listOf(colors.primaryContainer, colors.background, colors.tertiaryContainer),
-            startY = -constraints.maxHeight * (1f - arrival.value)
-        )) else Modifier.background(colors.background)
+    val icon =
+        remember(context, pixels) {
+            requireNotNull(context.getDrawable(R.mipmap.ic_launcher))
+                .toBitmap(pixels, pixels)
+                .asImageBitmap()
+        }
+    BoxWithConstraints(
+        Modifier.fillMaxSize()
+            .pointerInput(Unit) {
+                awaitPointerEventScope {
+                    while (true) awaitPointerEvent().changes.forEach { it.consume() }
+                }
+            }
+            .graphicsLayer { alpha = 1f - exit.value },
+        contentAlignment = Alignment.Center,
+    ) {
+        val background =
+            if (first)
+                Modifier.background(
+                    Brush.verticalGradient(
+                        listOf(
+                            colors.primaryContainer,
+                            colors.background,
+                            colors.tertiaryContainer,
+                        ),
+                        startY = -constraints.maxHeight * (1f - arrival.value),
+                    ),
+                )
+            else Modifier.background(colors.background)
         Spacer(Modifier.fillMaxSize().then(background))
         val edge = maxOf(maxHeight, maxWidth)
-        Image(icon, null, Modifier.size(192.dp).graphicsLayer {
-            translationY = constraints.maxHeight * (1f - arrival.value)
-            scaleX = 1f + (edge / 192.dp - 1f) * exit.value
-            scaleY = scaleX
-        })
+        Image(
+            icon,
+            null,
+            Modifier.size(192.dp).graphicsLayer {
+                translationY = constraints.maxHeight * (1f - arrival.value)
+                scaleX = 1f + (edge / 192.dp - 1f) * exit.value
+                scaleY = scaleX
+            },
+        )
     }
 }

@@ -2,18 +2,18 @@ package com.karasu256.accounts.pages.sessions
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.karasu256.karasulab.R
 import com.karasu256.accounts.data.ActiveSession
-import com.karasu256.auth.Session
 import com.karasu256.accounts.ui.components.UiText
+import com.karasu256.auth.Session
+import com.karasu256.karasulab.R
 import com.karasu256.utils.logging.attempt
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 data class ActiveSessionsUiState(
     val loading: Boolean = true,
@@ -25,7 +25,9 @@ data class ActiveSessionsUiState(
 )
 
 @HiltViewModel
-class ActiveSessionsViewModel @Inject constructor(
+class ActiveSessionsViewModel
+@Inject
+constructor(
     private val authSession: Session,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(ActiveSessionsUiState())
@@ -39,7 +41,9 @@ class ActiveSessionsViewModel @Inject constructor(
         _uiState.update { it.copy(loading = true, loadFailed = false) }
         viewModelScope.launch {
             attempt { authSession.activeSessions() }
-                .onSuccess { sessions -> _uiState.update { it.copy(loading = false, sessions = sessions) } }
+                .onSuccess { sessions ->
+                    _uiState.update { it.copy(loading = false, sessions = sessions) }
+                }
                 .onFailure { _uiState.update { it.copy(loading = false, loadFailed = true) } }
         }
     }
@@ -63,7 +67,8 @@ class ActiveSessionsViewModel @Inject constructor(
                     if (revoked) {
                         _uiState.update {
                             it.copy(
-                                sessions = it.sessions.filterNot { existing -> existing.id == session.id },
+                                sessions =
+                                    it.sessions.filterNot { existing -> existing.id == session.id },
                                 message = UiText(R.string.active_sessions_revoked),
                             )
                         }

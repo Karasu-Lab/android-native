@@ -1,9 +1,9 @@
 package com.karasu256.auth.credential
 
 import android.app.Activity
-import androidx.credentials.Credential
 import androidx.credentials.CreatePublicKeyCredentialRequest
 import androidx.credentials.CreatePublicKeyCredentialResponse
+import androidx.credentials.Credential
 import androidx.credentials.CredentialManager
 import androidx.credentials.CredentialOption
 import androidx.credentials.GetCredentialRequest
@@ -17,13 +17,21 @@ open class BaseCredentialAuthenticator(protected val activity: Activity) : Crede
 
     override suspend fun requestPasskeyAssertion(requestJson: String): String? {
         val credential = request(GetPublicKeyCredentialOption(requestJson))
-        check(credential is PublicKeyCredential) { "Unexpected credential type: ${credential.type}" }
+        check(credential is PublicKeyCredential) {
+            "Unexpected credential type: ${credential.type}"
+        }
         return credential.authenticationResponseJson
     }
 
     override suspend fun createPasskey(requestJson: String): String? {
-        val response = credentialManager.createCredential(activity, CreatePublicKeyCredentialRequest(requestJson))
-        check(response is CreatePublicKeyCredentialResponse) { "Unexpected credential response: ${response.type}" }
+        val response =
+            credentialManager.createCredential(
+                activity,
+                CreatePublicKeyCredentialRequest(requestJson),
+            )
+        check(response is CreatePublicKeyCredentialResponse) {
+            "Unexpected credential response: ${response.type}"
+        }
         return response.registrationResponseJson
     }
 

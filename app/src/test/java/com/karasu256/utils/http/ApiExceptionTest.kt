@@ -10,12 +10,19 @@ import retrofit2.Response
 class ApiExceptionTest {
     @Test
     fun propagatesServerReasonToExceptionMessage() {
-        val response = Response.error<okhttp3.ResponseBody>(
-            400,
-            """{"error":"invalid_oauth_link_request","reason":"callbackURL: Invalid input"}"""
-                .toResponseBody("application/json".toMediaType()),
-        )
+        val response =
+            Response.error<okhttp3.ResponseBody>(
+                400,
+                """{"error":"invalid_oauth_link_request","reason":"callbackURL: Invalid input"}"""
+                    .toResponseBody("application/json".toMediaType()),
+            )
 
-        assertTrue(HttpException(response).toApiException().message.orEmpty().contains("callbackURL: Invalid input"))
+        assertTrue(
+            HttpException(response)
+                .toApiException()
+                .message
+                .orEmpty()
+                .contains("callbackURL: Invalid input"),
+        )
     }
 }

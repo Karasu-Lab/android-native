@@ -4,17 +4,20 @@ import android.content.Context
 import com.russhwolf.settings.Settings
 import com.russhwolf.settings.SharedPreferencesSettings
 import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import javax.inject.Inject
-import javax.inject.Singleton
 
 @Singleton
-class DeveloperOptionsStore @Inject constructor(
+class DeveloperOptionsStore
+@Inject
+constructor(
     @ApplicationContext context: Context,
 ) {
-    private val settings: Settings = SharedPreferencesSettings.Factory(context).create("developer_options")
+    private val settings: Settings =
+        SharedPreferencesSettings.Factory(context).create("developer_options")
 
     private val _enabled = MutableStateFlow(settings.getBoolean(ENABLED_KEY, false))
     val enabled: StateFlow<Boolean> = _enabled.asStateFlow()

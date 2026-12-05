@@ -26,17 +26,15 @@ fun UserAvatar(
     size: Dp = 40.dp,
 ) {
     val colors = MaterialTheme.colorScheme
-    val (container, content) = when (Math.floorMod(id.hashCode(), 3)) {
-        0 -> colors.primaryContainer to colors.onPrimaryContainer
-        1 -> colors.secondaryContainer to colors.onSecondaryContainer
-        else -> colors.tertiaryContainer to colors.onTertiaryContainer
-    }
+    val (container, content) =
+        when (Math.floorMod(id.hashCode(), 3)) {
+            0 -> colors.primaryContainer to colors.onPrimaryContainer
+            1 -> colors.secondaryContainer to colors.onSecondaryContainer
+            else -> colors.tertiaryContainer to colors.onTertiaryContainer
+        }
     val fontSize: TextUnit = (size.value * 0.4f).sp
     Box(
-        modifier = modifier
-            .size(size)
-            .clip(CircleShape)
-            .background(container),
+        modifier = modifier.size(size).clip(CircleShape).background(container),
         contentAlignment = Alignment.Center,
     ) {
         Text(

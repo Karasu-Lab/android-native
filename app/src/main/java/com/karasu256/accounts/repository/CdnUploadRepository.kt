@@ -8,20 +8,33 @@ import com.karasu256.accounts.data.dto.UploadVerifyResponse
 import com.karasu256.utils.HashUtils
 import com.karasu256.utils.http.apiCall
 import com.karasu256.utils.http.ensureSuccess
-import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.RequestBody.Companion.toRequestBody
 import javax.inject.Inject
 import javax.inject.Singleton
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.RequestBody.Companion.toRequestBody
 
 @Singleton
-class CdnUploadRepository @Inject constructor(
+class CdnUploadRepository
+@Inject
+constructor(
     private val cdnClient: CdnClient,
     private val apiClient: ApiClient,
 ) {
-    suspend fun upload(path: String, bytes: ByteArray, mimeType: String, uploaderId: String): UploadVerifyResponse {
+    suspend fun upload(
+        path: String,
+        bytes: ByteArray,
+        mimeType: String,
+        uploaderId: String,
+    ): UploadVerifyResponse {
         val sha256 = HashUtils.sha256Hex(bytes)
         val ticket = apiCall { cdnClient.uploadTicket(UploadTicketRequest(path, 300)) }.ticket
-        cdnClient.uploadSigned(path, ticket, bytes.toRequestBody(mimeType.toMediaType())).ensureSuccess()
-        return apiCall { apiClient.verifyUpload(UploadVerifyRequest(path, sha256, mimeType, bytes.size.toLong(), uploaderId)) }
+        cdnClient
+            .uploadSigned(path, ticket, bytes.toRequestBody(mimeType.toMediaType()))
+            .ensureSuccess()
+        return apiCall {
+            apiClient.verifyUpload(
+                UploadVerifyRequest(path, sha256, mimeType, bytes.size.toLong(), uploaderId),
+            )
+        }
     }
 }

@@ -76,6 +76,7 @@ firebase-config = { group = "com.google.firebase", name = "firebase-config" }
 multiplatform-settings = { group = "com.russhwolf", name = "multiplatform-settings", version.ref = "multiplatformSettings" }
 
 [plugins]
+ktfmt = { id = "com.ncorti.ktfmt.gradle", version = "0.29.0" }
 android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }

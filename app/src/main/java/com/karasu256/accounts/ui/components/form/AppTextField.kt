@@ -66,11 +66,14 @@ fun AppTextField(
         TextField(
             value = value,
             onValueChange = onValueChange,
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(colors.container, shape)
-                .innerShadow(shape, Shadow(8.dp, colors.shade, offset = DpOffset(3.dp, 3.dp)))
-                .innerShadow(shape, Shadow(8.dp, colors.light, offset = DpOffset((-3).dp, (-3).dp))),
+            modifier =
+                Modifier.fillMaxWidth()
+                    .background(colors.container, shape)
+                    .innerShadow(shape, Shadow(8.dp, colors.shade, offset = DpOffset(3.dp, 3.dp)))
+                    .innerShadow(
+                        shape,
+                        Shadow(8.dp, colors.light, offset = DpOffset((-3).dp, (-3).dp)),
+                    ),
             enabled = enabled,
             textStyle = textStyle,
             label = { Text(label) },
@@ -82,18 +85,19 @@ fun AppTextField(
             keyboardActions = keyboardActions,
             trailingIcon = trailingIcon,
             shape = shape,
-            colors = TextFieldDefaults.colors(
-                focusedContainerColor = Color.Transparent,
-                unfocusedContainerColor = Color.Transparent,
-                disabledContainerColor = Color.Transparent,
-                errorContainerColor = Color.Transparent,
-                focusedIndicatorColor = Color.Transparent,
-                unfocusedIndicatorColor = Color.Transparent,
-                disabledIndicatorColor = Color.Transparent,
-                errorIndicatorColor = Color.Transparent,
-                focusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                cursorColor = MaterialTheme.colorScheme.onSurface,
-            ),
+            colors =
+                TextFieldDefaults.colors(
+                    focusedContainerColor = Color.Transparent,
+                    unfocusedContainerColor = Color.Transparent,
+                    disabledContainerColor = Color.Transparent,
+                    errorContainerColor = Color.Transparent,
+                    focusedIndicatorColor = Color.Transparent,
+                    unfocusedIndicatorColor = Color.Transparent,
+                    disabledIndicatorColor = Color.Transparent,
+                    errorIndicatorColor = Color.Transparent,
+                    focusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    cursorColor = MaterialTheme.colorScheme.onSurface,
+                ),
         )
         if (error != null) {
             Text(

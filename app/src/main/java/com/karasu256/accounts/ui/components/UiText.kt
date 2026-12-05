@@ -7,8 +7,7 @@ import com.karasu256.karasulab.R
 import java.io.IOException
 
 data class UiText(@param:StringRes val id: Int, val args: List<Any> = emptyList()) {
-    @Composable
-    fun resolve(): String = stringResource(id, *args.toTypedArray())
+    @Composable fun resolve(): String = stringResource(id, *args.toTypedArray())
 }
 
 fun Throwable.toUiText(fallback: Int = R.string.error_unknown): UiText =

@@ -51,12 +51,22 @@ fun MainScreen(
     }
     Box {
         if (initialized && signedIn != null) {
-            Box(Modifier.fillMaxSize().onGloballyPositioned { laidOut = true }
-                .then(if (overlay) Modifier.clearAndSetSemantics {} else Modifier)) {
+            Box(
+                Modifier.fillMaxSize()
+                    .onGloballyPositioned { laidOut = true }
+                    .then(if (overlay) Modifier.clearAndSetSemantics {} else Modifier),
+            ) {
                 if (stage == LandingStage.Complete || signedIn == true) AppContent(viewModel)
-                else LandingScreen(stage != LandingStage.Account, onBack = { startup.move(LandingStage.Notifications) }) {
-                    startup.move(if (stage == LandingStage.Account) LandingStage.Complete else LandingStage.Account)
-                }
+                else
+                    LandingScreen(
+                        stage != LandingStage.Account,
+                        onBack = { startup.move(LandingStage.Notifications) },
+                    ) {
+                        startup.move(
+                            if (stage == LandingStage.Account) LandingStage.Complete
+                            else LandingStage.Account,
+                        )
+                    }
             }
         }
         BackHandler(enabled = overlay) {}
@@ -67,13 +77,16 @@ fun MainScreen(
 private fun AppContent(viewModel: MainViewModel) {
     val isSignedIn by viewModel.isSignedIn.collectAsStateWithLifecycle()
     val signedInAtLaunch = isSignedIn ?: return
-    val start = remember { if (signedInAtLaunch) SettingsScreenDestination else SignInScreenDestination() }
+    val start = remember {
+        if (signedInAtLaunch) SettingsScreenDestination else SignInScreenDestination()
+    }
     val navController = rememberNavController()
     val navigator = navController.rememberDestinationsNavigator()
 
     LaunchedEffect(isSignedIn) {
         when {
-            isSignedIn == false && navController.currentDestination?.route != SignInScreenDestination.route -> {
+            isSignedIn == false &&
+                navController.currentDestination?.route != SignInScreenDestination.route -> {
                 navigator.navigate(SignInScreenDestination()) {
                     popUpTo(NavGraphs.root) { inclusive = true }
                 }

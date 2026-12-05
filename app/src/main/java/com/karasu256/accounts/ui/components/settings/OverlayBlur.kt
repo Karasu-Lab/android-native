@@ -48,11 +48,16 @@ fun SheetOverlayEffect(frosted: Boolean = false, content: @Composable () -> Unit
             val containerHeight = window.containerSize.height
             val fullHeight = minOf(it.size.height, containerHeight / 2)
             if (fullHeight > 0) {
-                visibility = ((containerHeight - it.positionOnScreen().y) / fullHeight).coerceIn(0f, 1f)
+                visibility =
+                    ((containerHeight - it.positionOnScreen().y) / fullHeight).coerceIn(0f, 1f)
             }
         },
     ) {
-        OverlayEffect(progress, frosted && LocalContainerStyle.current == ContainerStyle.LiquidGlass, content)
+        OverlayEffect(
+            progress,
+            frosted && LocalContainerStyle.current == ContainerStyle.LiquidGlass,
+            content,
+        )
     }
 }
 
@@ -77,7 +82,11 @@ fun DialogOverlayEffect(content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun OverlayEffect(progress: () -> Float, frosted: Boolean, content: @Composable () -> Unit) {
+private fun OverlayEffect(
+    progress: () -> Float,
+    frosted: Boolean,
+    content: @Composable () -> Unit,
+) {
     val capture = LocalScreenCapture.current
     DisposableEffect(capture) {
         capture?.overlays?.add(progress)
@@ -90,7 +99,7 @@ private fun OverlayEffect(progress: () -> Float, frosted: Boolean, content: @Com
     var snapshot by remember { mutableStateOf<BackdropSnapshot?>(null) }
     LaunchedEffect(capture) {
         if (capture != null) {
-            withFrameNanos { }
+            withFrameNanos {}
             snapshot = BackdropSnapshot(capture.layer.toImageBitmap(), capture.origin)
         }
     }

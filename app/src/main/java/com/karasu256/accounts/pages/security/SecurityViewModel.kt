@@ -2,23 +2,23 @@ package com.karasu256.accounts.pages.security
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.karasu256.karasulab.R
-import com.karasu256.auth.credential.CredentialProvider
 import com.karasu256.accounts.data.Passkey
-import com.karasu256.accounts.repository.PasskeyRepository
 import com.karasu256.accounts.data.PendingPasskey
-import com.karasu256.accounts.repository.SecurityRepository
 import com.karasu256.accounts.data.SecuritySettings
+import com.karasu256.accounts.repository.PasskeyRepository
+import com.karasu256.accounts.repository.SecurityRepository
 import com.karasu256.accounts.ui.components.UiText
+import com.karasu256.auth.credential.CredentialProvider
+import com.karasu256.karasulab.R
 import com.karasu256.utils.http.ApiException
 import com.karasu256.utils.logging.attempt
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 data class PasswordDialogState(
     val currentPassword: String = "",
@@ -54,7 +54,9 @@ data class SecurityUiState(
 )
 
 @HiltViewModel
-class SecurityViewModel @Inject constructor(
+class SecurityViewModel
+@Inject
+constructor(
     private val securityRepository: SecurityRepository,
     private val passkeyRepository: PasskeyRepository,
 ) : ViewModel() {
@@ -69,7 +71,9 @@ class SecurityViewModel @Inject constructor(
         _uiState.update { it.copy(loading = true, loadFailed = false) }
         viewModelScope.launch {
             attempt { securityRepository.settings() }
-                .onSuccess { settings -> _uiState.update { it.copy(loading = false, settings = settings) } }
+                .onSuccess { settings ->
+                    _uiState.update { it.copy(loading = false, settings = settings) }
+                }
                 .onFailure { _uiState.update { it.copy(loading = false, loadFailed = true) } }
         }
     }
@@ -78,17 +82,28 @@ class SecurityViewModel @Inject constructor(
 
     fun openPasswordDialog() = _uiState.update { it.copy(passwordDialog = PasswordDialogState()) }
 
-    fun closePasswordDialog() = _uiState.update { if (it.passwordDialog?.saving == true) it else it.copy(passwordDialog = null) }
+    fun closePasswordDialog() = _uiState.update {
+        if (it.passwordDialog?.saving == true) it else it.copy(passwordDialog = null)
+    }
 
-    fun onCurrentPasswordChange(value: String) = updatePasswordDialog { it.copy(currentPassword = value, error = null) }
+    fun onCurrentPasswordChange(value: String) = updatePasswordDialog {
+        it.copy(currentPassword = value, error = null)
+    }
 
-    fun onNewPasswordChange(value: String) = updatePasswordDialog { it.copy(newPassword = value, error = null) }
+    fun onNewPasswordChange(value: String) = updatePasswordDialog {
+        it.copy(newPassword = value, error = null)
+    }
 
     fun submitPassword() {
         val state = _uiState.value
         val dialog = state.passwordDialog ?: return
         val hasPassword = state.settings?.hasPassword == true
-        if (dialog.saving || dialog.newPassword.isEmpty() || (hasPassword && dialog.currentPassword.isEmpty())) return
+        if (
+            dialog.saving ||
+                dialog.newPassword.isEmpty() ||
+                (hasPassword && dialog.currentPassword.isEmpty())
+        )
+            return
         updatePasswordDialog { it.copy(saving = true, error = null) }
         viewModelScope.launch {
             attempt {
@@ -97,22 +112,29 @@ class SecurityViewModel @Inject constructor(
                 } else {
                     securityRepository.setPassword(dialog.newPassword)
                 }
-            }.onSuccess {
-                _uiState.update {
-                    it.copy(
-                        passwordDialog = null,
-                        message = UiText(if (hasPassword) R.string.security_password_changed else R.string.security_password_set),
-                    )
-                }
-                if (!hasPassword) load()
-            }.onFailure { error ->
-                val message = when ((error as? ApiException)?.code) {
-                    "INVALID_PASSWORD" -> R.string.security_wrong_password
-                    "PASSWORD_TOO_SHORT" -> R.string.security_weak_password
-                    else -> R.string.error_unknown
-                }
-                updatePasswordDialog { it.copy(saving = false, error = UiText(message)) }
             }
+                .onSuccess {
+                    _uiState.update {
+                        it.copy(
+                            passwordDialog = null,
+                            message =
+                                UiText(
+                                    if (hasPassword) R.string.security_password_changed
+                                    else R.string.security_password_set,
+                                ),
+                        )
+                    }
+                    if (!hasPassword) load()
+                }
+                .onFailure { error ->
+                    val message =
+                        when ((error as? ApiException)?.code) {
+                            "INVALID_PASSWORD" -> R.string.security_wrong_password
+                            "PASSWORD_TOO_SHORT" -> R.string.security_weak_password
+                            else -> R.string.error_unknown
+                        }
+                    updatePasswordDialog { it.copy(saving = false, error = UiText(message)) }
+                }
         }
     }
 
@@ -125,17 +147,29 @@ class SecurityViewModel @Inject constructor(
                     _uiState.update {
                         it.copy(
                             registering = false,
-                            passkeyNameDialog = pending?.let { p -> PasskeyNameDialogState(p, p.defaultName) },
+                            passkeyNameDialog =
+                                pending?.let { p -> PasskeyNameDialogState(p, p.defaultName) },
                         )
                     }
                 }
-                .onFailure { _uiState.update { it.copy(registering = false, message = UiText(R.string.passkey_register_failed)) } }
+                .onFailure {
+                    _uiState.update {
+                        it.copy(
+                            registering = false,
+                            message = UiText(R.string.passkey_register_failed),
+                        )
+                    }
+                }
         }
     }
 
-    fun onPasskeyNameChange(name: String) = _uiState.update { it.copy(passkeyNameDialog = it.passkeyNameDialog?.copy(name = name)) }
+    fun onPasskeyNameChange(name: String) = _uiState.update {
+        it.copy(passkeyNameDialog = it.passkeyNameDialog?.copy(name = name))
+    }
 
-    fun dismissPasskeyName() = _uiState.update { if (it.passkeyNameDialog?.saving == true) it else it.copy(passkeyNameDialog = null) }
+    fun dismissPasskeyName() = _uiState.update {
+        if (it.passkeyNameDialog?.saving == true) it else it.copy(passkeyNameDialog = null)
+    }
 
     fun savePasskey() {
         val dialog = _uiState.value.passkeyNameDialog ?: return
@@ -144,11 +178,21 @@ class SecurityViewModel @Inject constructor(
         viewModelScope.launch {
             attempt { passkeyRepository.complete(dialog.pending, dialog.name.trim()) }
                 .onSuccess {
-                    _uiState.update { it.copy(passkeyNameDialog = null, message = UiText(R.string.passkey_registered)) }
+                    _uiState.update {
+                        it.copy(
+                            passkeyNameDialog = null,
+                            message = UiText(R.string.passkey_registered),
+                        )
+                    }
                     load()
                 }
                 .onFailure {
-                    _uiState.update { it.copy(passkeyNameDialog = dialog.copy(saving = false), message = UiText(R.string.passkey_register_failed)) }
+                    _uiState.update {
+                        it.copy(
+                            passkeyNameDialog = dialog.copy(saving = false),
+                            message = UiText(R.string.passkey_register_failed),
+                        )
+                    }
                 }
         }
     }
@@ -159,9 +203,14 @@ class SecurityViewModel @Inject constructor(
         viewModelScope.launch {
             attempt { passkeyRepository.test(passkey.id, credentials) }
                 .onSuccess { verified ->
-                    if (verified) _uiState.update { it.copy(message = UiText(R.string.passkey_test_succeeded)) }
+                    if (verified)
+                        _uiState.update {
+                            it.copy(message = UiText(R.string.passkey_test_succeeded))
+                        }
                 }
-                .onFailure { _uiState.update { it.copy(message = UiText(R.string.passkey_test_failed)) } }
+                .onFailure {
+                    _uiState.update { it.copy(message = UiText(R.string.passkey_test_failed)) }
+                }
             _uiState.update { it.copy(testingPasskeyId = null) }
         }
     }
@@ -176,17 +225,22 @@ class SecurityViewModel @Inject constructor(
         viewModelScope.launch {
             attempt { passkeyRepository.delete(passkey.id) }
                 .onSuccess { load() }
-                .onFailure { _uiState.update { it.copy(message = UiText(R.string.passkey_delete_failed)) } }
+                .onFailure {
+                    _uiState.update { it.copy(message = UiText(R.string.passkey_delete_failed)) }
+                }
             _uiState.update { it.copy(deletingPasskeyId = null) }
         }
     }
 
     fun openDeleteDialog() = _uiState.update { it.copy(deleteDialog = DeleteDialogState()) }
 
-    fun closeDeleteDialog() = _uiState.update { if (it.deleteDialog?.deleting == true) it else it.copy(deleteDialog = null) }
+    fun closeDeleteDialog() = _uiState.update {
+        if (it.deleteDialog?.deleting == true) it else it.copy(deleteDialog = null)
+    }
 
-    fun onDeletePasswordChange(value: String) =
-        _uiState.update { it.copy(deleteDialog = it.deleteDialog?.copy(password = value, error = null)) }
+    fun onDeletePasswordChange(value: String) = _uiState.update {
+        it.copy(deleteDialog = it.deleteDialog?.copy(password = value, error = null))
+    }
 
     fun deleteAccount() {
         val state = _uiState.value
@@ -198,12 +252,20 @@ class SecurityViewModel @Inject constructor(
             attempt { securityRepository.deleteAccount(dialog.password.takeIf { hasPassword }) }
                 .onFailure {
                     _uiState.update {
-                        it.copy(deleteDialog = dialog.copy(deleting = false, error = UiText(R.string.danger_reauth_required)))
+                        it.copy(
+                            deleteDialog =
+                                dialog.copy(
+                                    deleting = false,
+                                    error = UiText(R.string.danger_reauth_required),
+                                ),
+                        )
                     }
                 }
         }
     }
 
     private fun updatePasswordDialog(transform: (PasswordDialogState) -> PasswordDialogState) =
-        _uiState.update { it.copy(passwordDialog = it.passwordDialog?.let(transform)) }
+        _uiState.update {
+            it.copy(passwordDialog = it.passwordDialog?.let(transform))
+        }
 }

@@ -1,12 +1,17 @@
 package com.karasu256.accounts.pages.signin
 
-import com.karasu256.karasulab.R
-import com.karasu256.auth.model.SignInResult
 import com.karasu256.accounts.ui.components.UiText
 import com.karasu256.accounts.ui.components.auth.ProviderMethod
-import com.karasu256.accounts.data.Passkey
+import com.karasu256.auth.model.SignInResult
+import com.karasu256.karasulab.R
 
-enum class SignInStep { Email, Passkey, Methods, Code, SigningIn }
+enum class SignInStep {
+    Email,
+    Passkey,
+    Methods,
+    Code,
+    SigningIn,
+}
 
 data class SignInUiState(
     val step: SignInStep = SignInStep.Email,
@@ -22,12 +27,14 @@ data class SignInUiState(
     val codeError: UiText? = null,
 )
 
-fun SignInResult.toError(fallback: Int): UiText? = when (this) {
-    SignInResult.Success -> null
-    SignInResult.NetworkError -> UiText(R.string.error_network)
-    SignInResult.AccountAlreadySignedIn -> UiText(R.string.error_account_already_signed_in)
-    SignInResult.PasskeyMismatch -> UiText(R.string.error_passkey_mismatch)
-    SignInResult.InvalidCode -> UiText(R.string.code_invalid)
-    SignInResult.ExpiredCode -> UiText(R.string.code_expired)
-    SignInResult.InvalidCredentials, SignInResult.Failed -> UiText(fallback)
-}
+fun SignInResult.toError(fallback: Int): UiText? =
+    when (this) {
+        SignInResult.Success -> null
+        SignInResult.NetworkError -> UiText(R.string.error_network)
+        SignInResult.AccountAlreadySignedIn -> UiText(R.string.error_account_already_signed_in)
+        SignInResult.PasskeyMismatch -> UiText(R.string.error_passkey_mismatch)
+        SignInResult.InvalidCode -> UiText(R.string.code_invalid)
+        SignInResult.ExpiredCode -> UiText(R.string.code_expired)
+        SignInResult.InvalidCredentials,
+        SignInResult.Failed -> UiText(fallback)
+    }

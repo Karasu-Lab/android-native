@@ -44,39 +44,57 @@ class AuthIntegrationTest {
 
     @Before
     fun setUp() {
-        server.dispatcher = object : Dispatcher() {
-            override fun dispatch(request: RecordedRequest): MockResponse {
-                val user = request.headers["Cookie"]?.substringAfter('=')
-                return when (request.url.encodedPath) {
-                    "/api/auth/sign-in/social" -> MockResponse.Builder()
-                        .addHeader("Set-Cookie", "$sessionCookieName=$nextUser; Path=/; Max-Age=3600")
-                        .body("{}")
-                        .build()
-                    "/api/auth/get-session" -> MockResponse.Builder()
-                        .addHeader("set-auth-jwt", "jwt-$user")
-                        .body("""{"user":{"id":"$user","email":"$user@example.com"}}""")
-                        .build()
-                    "/api/auth/sign-out" -> {
-                        signedOut += user.orEmpty()
-                        MockResponse.Builder().body("{}").build()
+        server.dispatcher =
+            object : Dispatcher() {
+                override fun dispatch(request: RecordedRequest): MockResponse {
+                    val user = request.headers["Cookie"]?.substringAfter('=')
+                    return when (request.url.encodedPath) {
+                        "/api/auth/sign-in/social" ->
+                            MockResponse.Builder()
+                                .addHeader(
+                                    "Set-Cookie",
+                                    "$sessionCookieName=$nextUser; Path=/; Max-Age=3600",
+                                )
+                                .body("{}")
+                                .build()
+                        "/api/auth/get-session" ->
+                            MockResponse.Builder()
+                                .addHeader("set-auth-jwt", "jwt-$user")
+                                .body("""{"user":{"id":"$user","email":"$user@example.com"}}""")
+                                .build()
+                        "/api/auth/sign-out" -> {
+                            signedOut += user.orEmpty()
+                            MockResponse.Builder().body("{}").build()
+                        }
+                        else -> MockResponse.Builder().code(404).build()
                     }
-                    else -> MockResponse.Builder().code(404).build()
                 }
             }
-        }
         server.start()
-        val service = Retrofit.Builder()
-            .baseUrl(server.url("/"))
-            .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
-            .build()
-            .create(AuthService::class.java)
-        database = Room.inMemoryDatabaseBuilder(RuntimeEnvironment.getApplication(), AppDatabase::class.java).build()
+        val service =
+            Retrofit.Builder()
+                .baseUrl(server.url("/"))
+                .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
+                .build()
+                .create(AuthService::class.java)
+        database =
+            Room.inMemoryDatabaseBuilder(
+                    RuntimeEnvironment.getApplication(),
+                    AppDatabase::class.java,
+                )
+                .build()
         val store = RoomSessionStore(database)
         val exchanger = SessionTokenExchanger(service, store, Base64JwtExpiry(json), json)
         authClient = AuthClient(service, store, SignInCompleter(service, exchanger), json)
-        session = Session(
-            service, store, exchanger, ActiveSessionCookie(store), { error("not used") }, { error("not used") },
-        )
+        session =
+            Session(
+                service,
+                store,
+                exchanger,
+                ActiveSessionCookie(store),
+                { error("not used") },
+                { error("not used") },
+            )
     }
 
     @After
@@ -91,20 +109,21 @@ class AuthIntegrationTest {
     }
 
     @Test
-    fun signInSwitchAndSignOutThroughHttpAndRoom() = runBlocking<Unit> {
-        assertEquals(SignInResult.Success, signIn("alice"))
-        assertEquals(SignInResult.Success, signIn("bob"))
-        assertEquals("bob", session.activeAccountId())
-        assertEquals(2, session.accounts.first().size)
+    fun signInSwitchAndSignOutThroughHttpAndRoom() =
+        runBlocking<Unit> {
+            assertEquals(SignInResult.Success, signIn("alice"))
+            assertEquals(SignInResult.Success, signIn("bob"))
+            assertEquals("bob", session.activeAccountId())
+            assertEquals(2, session.accounts.first().size)
 
-        assertTrue(session.switchTo("alice"))
-        assertEquals("$sessionCookieName=alice", session.cookieHeader())
+            assertTrue(session.switchTo("alice"))
+            assertEquals("$sessionCookieName=alice", session.cookieHeader())
 
-        session.signOutActive()
-        assertEquals("bob", session.activeAccountId())
+            session.signOutActive()
+            assertEquals("bob", session.activeAccountId())
 
-        session.signOutAll()
-        assertFalse(session.isSignedIn.first())
-        assertEquals(listOf("alice", "bob"), signedOut)
-    }
+            session.signOutAll()
+            assertFalse(session.isSignedIn.first())
+            assertEquals(listOf("alice", "bob"), signedOut)
+        }
 }

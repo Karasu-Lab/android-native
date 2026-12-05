@@ -15,8 +15,11 @@ class HeaderBackdropTest {
                 val overlay = headerSurfaceColor(true, blur, surface)
                 for (itemTop in -1..1) {
                     val backdropAtTop = if (itemTop <= 0) item else gradient
-                    assertEquals("itemTop=$itemTop blur=$blur surface=$surface", backdropAtTop,
-                        overlay.compositeOver(backdropAtTop))
+                    assertEquals(
+                        "itemTop=$itemTop blur=$blur surface=$surface",
+                        backdropAtTop,
+                        overlay.compositeOver(backdropAtTop),
+                    )
                 }
             }
         }
