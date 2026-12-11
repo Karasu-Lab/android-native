@@ -18,6 +18,7 @@ The Gradle namespace is `com.karasu256.karasulab`. Packages live under `com.kara
 ## Rules
 
 - When creating a pull request, always branch from `preview` and open it against `preview`.
+- Do not work around a dependency failure by downgrading a library version. Fix the root cause instead, for example by adding or updating the missing supporting library.
 - Do not invent packages. Place new code within the package structure above.
 - Follow the package structure rules above.
 - Move single-purpose constants into the defaults of the component that uses them. Inline constants that were created without any plan to extend them.
