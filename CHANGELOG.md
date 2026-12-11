@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.26.0](https://github.com/Karasu-Lab/android-native/compare/v1.25.1...v1.26.0) (2026-12-11)
+
+
+### Features
+
+* move the developer options into the other section of the settings ([2f73052](https://github.com/Karasu-Lab/android-native/commit/2f7305213d3c246dda68d7199f2e22b16e0a3606))
+
+
+### Bug Fixes
+
+* add kotlin-metadata-jvm to the KSP classpath for Hilt ([c4f087e](https://github.com/Karasu-Lab/android-native/commit/c4f087ef43e14a02f21f1e836391240e1846926d))
+
 ## [1.25.1](https://github.com/Karasu-Lab/android-native/compare/v1.25.0...v1.25.1) (2026-12-04)
 
 
