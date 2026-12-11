@@ -1,7 +1,6 @@
 package com.karasu256.accounts.pages.settings
 
 import android.widget.Toast
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.Build
@@ -16,10 +15,8 @@ import androidx.compose.material.icons.filled.Update
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.karasu256.accounts.ui.components.avatar.UserAvatar
@@ -147,6 +144,18 @@ fun SettingsScreen(
                     onClick = { navigator.navigate(LicensesScreenDestination) },
                 )
             }
+            if (developerOptionsEnabled) {
+                item {
+                    SettingsItem(
+                        title = stringResource(R.string.settings_developer_options),
+                        description =
+                            stringResource(R.string.settings_developer_options_description),
+                        leading = { IconTile(Icons.Filled.Code) },
+                        chevron = true,
+                        onClick = { navigator.navigate(DebugScreenDestination) },
+                    )
+                }
+            }
         }
         SectionHeader(stringResource(R.string.settings_section_build_info))
         SettingsGroup {
@@ -182,16 +191,6 @@ fun SettingsScreen(
                     leading = { IconTile(Icons.Filled.Build) },
                 )
             }
-        }
-        if (developerOptionsEnabled) {
-            ThemeDivider(modifier = Modifier.padding(vertical = 8.dp))
-            SettingsItem(
-                title = stringResource(R.string.settings_developer_options),
-                description = stringResource(R.string.settings_developer_options_description),
-                leading = { IconTile(Icons.Filled.Code) },
-                chevron = true,
-                onClick = { navigator.navigate(DebugScreenDestination) },
-            )
         }
     }
 }
