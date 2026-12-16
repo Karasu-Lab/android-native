@@ -127,38 +127,54 @@ fun SettingsItem(
     val descriptionColor =
         if (LocalThemeWidgets.current.glass != null) titleColor
         else MaterialTheme.colorScheme.onSurfaceVariant
-    ListItem(
-        headlineContent = {
-            Text(text = title, maxLines = 1, overflow = TextOverflow.Ellipsis, color = titleColor)
-        },
-        modifier = modifier.then(LocalThemeWidgets.current.settingsItemModifier).then(clickable),
-        supportingContent =
-            descriptionContent
-                ?: description?.let {
-                    { Text(text = it, maxLines = 2, overflow = TextOverflow.Ellipsis) }
+    Row(
+        modifier =
+            modifier
+                .then(LocalThemeWidgets.current.settingsItemModifier)
+                .fillMaxWidth()
+                .then(clickable),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        CompositionLocalProvider(LocalContentColor provides descriptionColor) {
+            if (leading != null) {
+                Box(Modifier.padding(start = 16.dp), contentAlignment = Alignment.CenterStart) {
+                    leading()
+                }
+            }
+            ListItem(
+                modifier = Modifier.weight(1f),
+                headlineContent = {
+                    Text(
+                        text = title,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        color = titleColor,
+                    )
                 },
-        leadingContent = leading,
-        trailingContent =
-            trailing
-                ?: if (chevron) {
-                    {
+                supportingContent =
+                    descriptionContent
+                        ?: description?.let {
+                            { Text(text = it, maxLines = 2, overflow = TextOverflow.Ellipsis) }
+                        },
+                colors =
+                    ListItemDefaults.colors(
+                        containerColor = Color.Transparent,
+                        supportingColor = descriptionColor,
+                    ),
+            )
+            if (trailing != null || chevron) {
+                Box(Modifier.padding(end = 16.dp), contentAlignment = Alignment.CenterEnd) {
+                    if (trailing != null) trailing()
+                    else
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                             contentDescription = null,
                             tint = iconTint(MaterialTheme.colorScheme.onSurfaceVariant),
                         )
-                    }
-                } else {
-                    null
-                },
-        colors =
-            ListItemDefaults.colors(
-                containerColor = Color.Transparent,
-                supportingColor = descriptionColor,
-                leadingIconColor = descriptionColor,
-                trailingIconColor = descriptionColor,
-            ),
-    )
+                }
+            }
+        }
+    }
 }
 
 @Composable
