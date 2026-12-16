@@ -18,6 +18,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.rememberNavController
 import com.karasu256.accounts.pages.landing.LandingScreen
 import com.karasu256.accounts.pages.loading.LoadingViewModel
+import com.karasu256.karasulab.ui.ShellHost
 import com.karasu256.navigation.AppNavHost
 import com.karasu256.theme.preloadAppFonts
 import com.ramcosta.composedestinations.generated.NavGraphs
@@ -52,11 +53,14 @@ fun MainScreen(
                     .then(if (overlay) Modifier.clearAndSetSemantics {} else Modifier),
             ) {
                 if (stage == LandingStage.Complete) {
-                    AppNavHost(
-                        navGraph = NavGraphs.root,
-                        start = ShellLayoutDestination,
-                        navController = rememberNavController(),
-                    )
+                    val navController = rememberNavController()
+                    ShellHost(navController) {
+                        AppNavHost(
+                            navGraph = NavGraphs.root,
+                            start = ShellLayoutDestination,
+                            navController = navController,
+                        )
+                    }
                 } else {
                     LandingScreen(
                         notifications = stage != LandingStage.Account,

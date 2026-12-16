@@ -70,6 +70,7 @@ import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.generated.destinations.SettingsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.SignInScreenDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import com.ramcosta.composedestinations.spec.Direction
 
 @Composable
 fun AppSurface(repository: ThemeRepository, content: @Composable () -> Unit) {
@@ -82,8 +83,17 @@ fun AppSurface(repository: ThemeRepository, content: @Composable () -> Unit) {
 
 @Destination<RootGraph>(start = true)
 @Composable
-fun ShellLayout(
-    navigator: DestinationsNavigator,
+fun ShellLayout(navigator: DestinationsNavigator) {
+    val navigation = LocalShellNavigation.current
+    BackHandler(enabled = navigation.settings) { navigation.onSelect(false) }
+    if (!navigation.listOutsideNavHost) {
+        ShellList(onNavigate = { navigator.navigate(it) })
+    }
+}
+
+@Composable
+internal fun ShellList(
+    onNavigate: (Direction) -> Unit,
     menuViewModel: AccountMenuViewModel = hiltViewModel(),
 ) {
     val menu by menuViewModel.uiState.collectAsStateWithLifecycle()
@@ -106,10 +116,10 @@ fun ShellLayout(
         }
     }
 
-    var settings by rememberSaveable { mutableStateOf(false) }
+    val navigation = LocalShellNavigation.current
+    val settings = navigation.settings
     val homeTitle = stringResource(R.string.home_title)
     val settingsTitle = stringResource(R.string.app_settings_title)
-    BackHandler(enabled = settings) { settings = false }
 
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
@@ -129,8 +139,7 @@ fun ShellLayout(
                         modifier = Modifier.semantics { contentDescription = label },
                         enabled = accounts != null && menu.busy == AccountMenuBusy.None,
                         onClick = {
-                            if (accounts?.isEmpty() == true)
-                                navigator.navigate(SignInScreenDestination())
+                            if (accounts?.isEmpty() == true) onNavigate(SignInScreenDestination())
                             else sheetOpen = true
                         },
                     ) {
@@ -153,9 +162,9 @@ fun ShellLayout(
                     }
                 },
             ) {
-                if (settings) AppSettingsContent(navigator) else HomeScreen()
+                if (settings) AppSettingsContent(onNavigate) else HomeScreen()
             }
-            ShellNavigationBar(settings, onSelect = { settings = it })
+            if (!navigation.listOutsideNavHost) ShellNavigationBar(settings, navigation.onSelect)
         }
         when (menu.busy) {
             AccountMenuBusy.SigningOut -> BusyOverlay(stringResource(R.string.settings_signing_out))
@@ -168,7 +177,7 @@ fun ShellLayout(
             accounts = accounts.orEmpty(),
             onManage = {
                 sheetOpen = false
-                navigator.navigate(SettingsScreenDestination)
+                onNavigate(SettingsScreenDestination)
             },
             onSwitch = menuViewModel::switchTo,
             onAddAccount = {
@@ -193,7 +202,7 @@ fun ShellLayout(
         AddAccountDialog(
             onContinue = { switchToNew ->
                 addDialogOpen = false
-                navigator.navigate(
+                onNavigate(
                     SignInScreenDestination(addAccount = true, switchToNewAccount = switchToNew),
                 )
             },
@@ -219,7 +228,7 @@ private fun BusyOverlay(message: String) {
 }
 
 @Composable
-private fun ShellNavigationBar(settings: Boolean, onSelect: (Boolean) -> Unit) {
+internal fun ShellNavigationBar(settings: Boolean, onSelect: (Boolean) -> Unit) {
     val colors = MaterialTheme.colorScheme
     val iconSize = 24.dp
     val indicatorWidth = iconSize + 24.dp
