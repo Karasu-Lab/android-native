@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.31.0](https://github.com/Karasu-Lab/android-native/compare/v1.30.3...v1.31.0) (2026-12-16)
+
+
+### Features
+
+* replace the Android launcher icon ([c17f2fb](https://github.com/Karasu-Lab/android-native/commit/c17f2fb12504e73f89cda1a74cea2866fb47537a))
+* tint the launcher icon background in debug variants ([b0ae878](https://github.com/Karasu-Lab/android-native/commit/b0ae8787cc294e20fb1facf2176ebddd4c14ad55))
+
 ## [1.30.3](https://github.com/Karasu-Lab/android-native/compare/v1.30.2...v1.30.3) (2026-12-16)
 
 
