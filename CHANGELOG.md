@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.29.0](https://github.com/Karasu-Lab/android-native/compare/v1.28.0...v1.29.0) (2026-12-16)
+
+
+### Features
+
+* show the Android app in two panes on large screens ([652829e](https://github.com/Karasu-Lab/android-native/commit/652829ed7df0500017506fcfa44f7aef0244fb13))
+
 ## [1.28.0](https://github.com/Karasu-Lab/android-native/compare/v1.27.1...v1.28.0) (2026-12-16)
 
 
