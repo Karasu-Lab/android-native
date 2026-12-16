@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.30.3](https://github.com/Karasu-Lab/android-native/compare/v1.30.2...v1.30.3) (2026-12-16)
+
+
+### Bug Fixes
+
+* show the maximize button only in the two-pane layout ([9250505](https://github.com/Karasu-Lab/android-native/commit/92505054e2d503d4e3b9fa62a11517815b2ebdba))
+
 ## [1.30.2](https://github.com/Karasu-Lab/android-native/compare/v1.30.1...v1.30.2) (2026-12-16)
 
 
