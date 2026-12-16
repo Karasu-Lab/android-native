@@ -17,6 +17,18 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.KarasuLab">
         <activity
+            android:name=".tools.urlcleaner.UrlCleanerShareActivity"
+            android:exported="true"
+            android:label="@string/url_cleaner_title"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
+        <activity
             android:name=".SplashActivity"
             android:exported="false"
             android:theme="@style/Theme.KarasuLab.Splash" />

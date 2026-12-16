@@ -24,10 +24,10 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.example.liquidglass.LiquidGlassView
-import com.karasu256.theme.ContainerStyle
-import com.karasu256.theme.LocalContainerStyle
 import com.karasu256.theme.LocalThemeColors
+import com.karasu256.theme.LocalThemeWidgets
 import com.karasu256.theme.glassScrimBlur
+import javax.inject.Inject
 
 private val LocalGlassSource = staticCompositionLocalOf<View?> { null }
 
@@ -44,7 +44,7 @@ fun AppBackdrop(content: @Composable () -> Unit) {
     val brush = glassGradient()
     Box(Modifier.fillMaxSize()) {
         val source =
-            if (LocalContainerStyle.current == ContainerStyle.LiquidGlass) {
+            if (LocalThemeWidgets.current.glass != null) {
                 val gradient =
                     remember(context, gradientColors) {
                         View(context).apply {
@@ -103,16 +103,23 @@ internal val LocalScreenCapture = staticCompositionLocalOf<ScreenCapture?> { nul
 
 @Composable
 internal fun GlassBackdrop(modifier: Modifier, radius: Dp, strongBlur: Boolean = false) {
-    val source = LocalGlassSource.current
-    val radiusPx = with(LocalDensity.current) { radius.toPx() }
-    AndroidView(
-        modifier = modifier,
-        factory = { LiquidGlassView(it) },
-        update = { glass ->
-            glass.backdropSource = source
-            glass.cornerRadius = radiusPx
-            if (strongBlur) glass.blurAmount = 0.25f
-            glass.enableDynamicBackground = true
-        },
-    )
+    LocalThemeWidgets.current.glass?.Backdrop(modifier, radius, strongBlur)
+}
+
+class LiquidGlassRenderer @Inject constructor() {
+    @Composable
+    fun Backdrop(modifier: Modifier, radius: Dp, strongBlur: Boolean) {
+        val source = LocalGlassSource.current
+        val radiusPx = with(LocalDensity.current) { radius.toPx() }
+        AndroidView(
+            modifier = modifier,
+            factory = { LiquidGlassView(it) },
+            update = { glass ->
+                glass.backdropSource = source
+                glass.cornerRadius = radiusPx
+                if (strongBlur) glass.blurAmount = 0.25f
+                glass.enableDynamicBackground = true
+            },
+        )
+    }
 }

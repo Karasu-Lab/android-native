@@ -23,6 +23,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.karasu256.theme.components.TextFieldColors
 import com.karasu256.theme.screens.AccountSheetColors
 
@@ -284,23 +285,17 @@ enum class ContainerStyle {
 
 val LocalContainerStyle = staticCompositionLocalOf { ContainerStyle.MaterialDesign }
 
-@Composable
-fun isAppInDarkTheme(): Boolean =
-    isSystemInDarkTheme() && LocalContainerStyle.current != ContainerStyle.LiquidGlass
+@Composable fun isAppInDarkTheme(): Boolean = LocalThemeColors.current.isDark
 
 @Composable
 fun AppTheme(
+    repository: ThemeRepository,
     darkTheme: Boolean = isSystemInDarkTheme(),
     dynamicColor: Boolean = true,
-    containerStyle: ContainerStyle = ContainerStyle.MaterialDesign,
     content: @Composable() () -> Unit,
 ) {
-    val theme =
-        when (containerStyle) {
-            ContainerStyle.MaterialDesign -> Material3Theme
-            ContainerStyle.Redesigned -> DefaultTheme
-            ContainerStyle.LiquidGlass -> LiquidGlassTheme
-        }
+    val containerStyle = repository.style.collectAsStateWithLifecycle().value
+    val theme = repository.themeFor(containerStyle)
     val colors = if (darkTheme) theme.dark() else theme.light()
     val dark = colors.isDark
     val view = LocalView.current
@@ -327,6 +322,7 @@ fun AppTheme(
         content = {
             CompositionLocalProvider(
                 LocalContainerStyle provides containerStyle,
+                LocalThemeWidgets provides theme.widgets,
                 LocalThemeColors provides colors.copy(colorScheme = colorScheme),
                 content = content,
             )
@@ -372,12 +368,11 @@ enum class IconButtonTone {
 
 @Composable
 fun iconTint(default: Color): Color =
-    if (LocalContainerStyle.current == ContainerStyle.LiquidGlass) LocalContentColor.current
-    else default
+    if (LocalThemeWidgets.current.glass != null) LocalContentColor.current else default
 
 @Composable
 fun appIconButtonColors(tone: IconButtonTone = IconButtonTone.Primary): IconButtonColors =
-    if (LocalContainerStyle.current == ContainerStyle.LiquidGlass) {
+    if (LocalThemeWidgets.current.glass != null) {
         IconButtonDefaults.filledIconButtonColors(
             containerColor = Color.Transparent,
             contentColor = LocalContentColor.current,

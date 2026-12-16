@@ -20,8 +20,7 @@ import androidx.compose.ui.unit.dp
 import com.karasu256.accounts.ui.components.form.TextEntryField
 import com.karasu256.accounts.ui.components.state.FormError
 import com.karasu256.karasulab.R
-import com.karasu256.theme.ContainerStyle
-import com.karasu256.theme.LocalContainerStyle
+import com.karasu256.theme.LocalThemeWidgets
 
 @Composable
 fun ConfirmDialog(
@@ -32,7 +31,7 @@ fun ConfirmDialog(
     onDismiss: () -> Unit,
     destructive: Boolean = true,
 ) {
-    val glass = LocalContainerStyle.current == ContainerStyle.LiquidGlass
+    val glass = LocalThemeWidgets.current.glass != null
     AppDialog(
         onDismissRequest = onDismiss,
         title = title,

@@ -30,8 +30,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.karasu256.theme.ContainerStyle
-import com.karasu256.theme.LocalContainerStyle
+import com.karasu256.theme.LocalThemeWidgets
 import com.karasu256.theme.iconTint
 
 @Stable
@@ -46,7 +45,7 @@ class SettingsGroupScope {
 @Composable
 fun SettingsGroup(modifier: Modifier = Modifier, content: SettingsGroupScope.() -> Unit) {
     val entries = SettingsGroupScope().apply(content).entries
-    val glass = LocalContainerStyle.current == ContainerStyle.LiquidGlass
+    val glass = LocalThemeWidgets.current.glass != null
     val radius = 32.dp
     Box(
         modifier
@@ -78,7 +77,7 @@ fun SectionHeader(
             style = MaterialTheme.typography.titleSmall,
             color = foreground,
         )
-        if (LocalContainerStyle.current == ContainerStyle.LiquidGlass) {
+        if (LocalThemeWidgets.current.glass != null) {
             CompositionLocalProvider(LocalContentColor provides foreground) { action?.invoke() }
         } else action?.invoke()
     }
@@ -126,47 +125,56 @@ fun SettingsItem(
     val titleColor =
         if (destructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
     val descriptionColor =
-        if (LocalContainerStyle.current == ContainerStyle.LiquidGlass) titleColor
+        if (LocalThemeWidgets.current.glass != null) titleColor
         else MaterialTheme.colorScheme.onSurfaceVariant
-    ListItem(
-        headlineContent = {
-            Text(text = title, maxLines = 1, overflow = TextOverflow.Ellipsis, color = titleColor)
-        },
+    Row(
         modifier =
             modifier
-                .then(
-                    if (LocalContainerStyle.current == ContainerStyle.Redesigned)
-                        Modifier.height(72.dp)
-                    else Modifier,
-                )
+                .then(LocalThemeWidgets.current.settingsItemModifier)
+                .fillMaxWidth()
                 .then(clickable),
-        supportingContent =
-            descriptionContent
-                ?: description?.let {
-                    { Text(text = it, maxLines = 2, overflow = TextOverflow.Ellipsis) }
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        CompositionLocalProvider(LocalContentColor provides descriptionColor) {
+            if (leading != null) {
+                Box(Modifier.padding(start = 16.dp), contentAlignment = Alignment.CenterStart) {
+                    leading()
+                }
+            }
+            ListItem(
+                modifier = Modifier.weight(1f),
+                headlineContent = {
+                    Text(
+                        text = title,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        color = titleColor,
+                    )
                 },
-        leadingContent = leading,
-        trailingContent =
-            trailing
-                ?: if (chevron) {
-                    {
+                supportingContent =
+                    descriptionContent
+                        ?: description?.let {
+                            { Text(text = it, maxLines = 2, overflow = TextOverflow.Ellipsis) }
+                        },
+                colors =
+                    ListItemDefaults.colors(
+                        containerColor = Color.Transparent,
+                        supportingColor = descriptionColor,
+                    ),
+            )
+            if (trailing != null || chevron) {
+                Box(Modifier.padding(end = 16.dp), contentAlignment = Alignment.CenterEnd) {
+                    if (trailing != null) trailing()
+                    else
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                             contentDescription = null,
                             tint = iconTint(MaterialTheme.colorScheme.onSurfaceVariant),
                         )
-                    }
-                } else {
-                    null
-                },
-        colors =
-            ListItemDefaults.colors(
-                containerColor = Color.Transparent,
-                supportingColor = descriptionColor,
-                leadingIconColor = descriptionColor,
-                trailingIconColor = descriptionColor,
-            ),
-    )
+                }
+            }
+        }
+    }
 }
 
 @Composable

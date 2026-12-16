@@ -1,0 +1,122 @@
+name: Android Pipeline
+
+on:
+  push:
+    branches:
+      - main
+      - preview
+  pull_request:
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - edited
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  main-pr-source:
+    name: Validate pull request source for main
+    runs-on: ubuntu-latest
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.base_ref == github.event.repository.default_branch &&
+      (github.event.action != 'edited' || github.event.changes.base != null)
+    steps:
+      - name: Require the preview branch as the source
+        run: test "$GITHUB_HEAD_REF" = "preview"
+
+  common-build:
+    name: Common build
+    runs-on: ubuntu-latest
+    if: github.event.action != 'edited' || github.event.changes.base != null
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools
+
+      - name: Install Android 17 preview SDK
+        run: sdkmanager --channel=3 --install "platforms;android-37.1" "build-tools;37.0.0"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build the variant-independent part
+        run: ./gradlew --no-daemon :app:preBuild
+
+  build-number:
+    name: Raise the build number
+    needs: common-build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      version_code: ${{ steps.allocate.outputs.version_code }}
+    steps:
+      - name: Allocate the version code
+        id: allocate
+        run: echo "version_code=$((2014000000 +GITHUB_RUN_NUMBER * 10 + GITHUB_RUN_ATTEMPT % 10))" >> "$GITHUB_OUTPUT"
+
+      - name: Check out the pull request branch
+        if: &pushable >-
+          github.event_name == 'pull_request' &&
+          github.event.pull_request.head.repo.full_name == github.repository &&
+          github.event.pull_request.user.login != 'dependabot[bot]' &&
+          github.head_ref != 'preview' &&
+          !startsWith(github.head_ref, 'release-please--')
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.head_ref }}
+
+      - name: Push the build number to the pull request
+        if: *pushable
+        env:
+          VERSION_CODE: ${{ steps.allocate.outputs.version_code }}
+        run: |
+          git rm -q --ignore-unmatch 'build-number/*'
+          mkdir -p build-number
+          touch "build-number/${VERSION_CODE}"
+          git add build-number
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -qm "chore: raise the build number to ${VERSION_CODE}"
+          git push
+
+  build:
+    name: Build
+    needs: build-number
+    permissions:
+      contents: write
+    uses: ./.github/workflows/build.yml
+    with:
+      version_code: ${{ needs.build-number.outputs.version_code }}
+    secrets: inherit
+
+  fdroid:
+    name: F-Droid
+    needs: build-number
+    uses: ./.github/workflows/fdroid.yml
+    with:
+      version_code: ${{ needs.build-number.outputs.version_code }}
+    secrets: inherit
+
+  google-play:
+    name: Google Play
+    needs: build-number
+    if: github.event_name != 'pull_request'
+    uses: ./.github/workflows/publish-to-google-play.yml
+    with:
+      version_code: ${{ needs.build-number.outputs.version_code }}
+    secrets: inherit

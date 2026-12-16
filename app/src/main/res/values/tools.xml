@@ -1,0 +1,7 @@
+<resources>
+    <string name="url_cleaner_title">URL Cleaner</string>
+    <string name="url_cleaner_copied">リンクをコピーしました</string>
+    <string name="url_cleaner_cleaned">追跡パラメーターを削除してコピーしました</string>
+    <string name="url_cleaner_invalid">コピーできるリンクが見つかりませんでした</string>
+    <string name="url_cleaner_failed">リンクをコピーできませんでした</string>
+</resources>

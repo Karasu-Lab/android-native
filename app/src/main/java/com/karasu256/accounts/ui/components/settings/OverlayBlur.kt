@@ -29,8 +29,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.window.DialogWindowProvider
 import com.karasu256.accounts.ui.components.layout.BackdropSnapshot
 import com.karasu256.accounts.ui.components.layout.FrostedBackdrop
-import com.karasu256.theme.ContainerStyle
-import com.karasu256.theme.LocalContainerStyle
+import com.karasu256.theme.LocalThemeWidgets
 
 internal fun Modifier.progressBlur(radius: Dp, progress: () -> Float): Modifier = graphicsLayer {
     val current = radius.toPx() * progress()
@@ -55,7 +54,7 @@ fun SheetOverlayEffect(frosted: Boolean = false, content: @Composable () -> Unit
     ) {
         OverlayEffect(
             progress,
-            frosted && LocalContainerStyle.current == ContainerStyle.LiquidGlass,
+            frosted && LocalThemeWidgets.current.glass != null,
             content,
         )
     }
@@ -63,7 +62,7 @@ fun SheetOverlayEffect(frosted: Boolean = false, content: @Composable () -> Unit
 
 @Composable
 fun DialogOverlayEffect(content: @Composable () -> Unit) {
-    val glass = LocalContainerStyle.current == ContainerStyle.LiquidGlass
+    val glass = LocalThemeWidgets.current.glass != null
     val window = (LocalView.current.parent as? DialogWindowProvider)?.window
     SideEffect {
         window?.setDimAmount(0f)

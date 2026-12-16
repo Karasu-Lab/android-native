@@ -1,37 +1,19 @@
 name: Android Build
 
 on:
-  push:
-    branches:
-      - main
-      - preview
-  pull_request:
-    types:
-      - opened
-      - synchronize
-      - reopened
-      - edited
-  workflow_dispatch:
+  workflow_call:
+    inputs:
+      version_code:
+        required: true
+        type: string
 
 permissions:
   contents: read
 
-jobs:
-  main-pr-source:
-    name: Validate pull request source for main
-    runs-on: ubuntu-latest
-    if: >-
-      github.event_name == 'pull_request' &&
-      github.base_ref == github.event.repository.default_branch &&
-      (github.event.action != 'edited' || github.event.changes.base != null)
-    steps:
-      - name: Require the preview branch as the source
-        run: |
-          if [ "$GITHUB_HEAD_REF" != "preview" ]; then
-            echo "::error::Pull requests to the default branch must come from the preview branch."
-            exit 1
-          fi
+env:
+  ORG_GRADLE_PROJECT_versionCode: ${{ inputs.version_code }}
 
+jobs:
   release_please:
     name: Compute build version
     runs-on: ubuntu-latest
@@ -46,7 +28,6 @@ jobs:
     outputs:
       base_version: ${{ steps.version.outputs.base_version }}
       version_name: ${{ steps.version.outputs.version_name }}
-      version_code: ${{ steps.version.outputs.version_code }}
     steps:
       - name: Check out source
         uses: actions/checkout@v7
@@ -58,12 +39,9 @@ jobs:
         run: |
           BASE_VERSION=$(jq -r '.["."]' .release-please-manifest.json)
           SHORT_SHA=$(git rev-parse --short HEAD)
-          COMMIT_COUNT=$(git rev-list --count HEAD)
-          IFS='.' read -r V_MAJOR V_MINOR V_PATCH <<< "$BASE_VERSION"
           {
             echo "base_version=${BASE_VERSION}"
             echo "version_name=${BASE_VERSION}-${SHORT_SHA}"
-            echo "version_code=$((2000000000 + (V_MAJOR * 10000 + V_MINOR * 100 + V_PATCH) * 1000 + COMMIT_COUNT % 1000))"
           } >> "$GITHUB_OUTPUT"
 
   signing:
@@ -263,11 +241,8 @@ jobs:
         run: |
           BASE_VERSION=$(jq -r '.["."]' .release-please-manifest.json)
           SHORT_SHA=$(git rev-parse --short HEAD)
-          COMMIT_COUNT=$(git rev-list --count HEAD)
-          IFS='.' read -r V_MAJOR V_MINOR V_PATCH <<< "$BASE_VERSION"
           {
             echo "version_name=${BASE_VERSION}-${SHORT_SHA}"
-            echo "version_code=$((2000000000 + (V_MAJOR * 10000 + V_MINOR * 100 + V_PATCH) * 1000 + COMMIT_COUNT % 1000))"
           } >> "$GITHUB_OUTPUT"
 
       - name: Set up Java

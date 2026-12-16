@@ -25,6 +25,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -131,6 +132,7 @@ private fun LandingContent(notifications: Boolean, advance: () -> Unit) {
                     AppButton(
                         onClick = { if (canRequest) request.launch(permission) else advance() },
                         modifier = Modifier.fillMaxWidth(),
+                        colors = ButtonDefaults.buttonColors(),
                     ) {
                         Text(
                             if (canRequest) stringResource(R.string.landing_allow)
@@ -140,9 +142,9 @@ private fun LandingContent(notifications: Boolean, advance: () -> Unit) {
                     }
                     if (canRequest)
                         AppButton(
-                            outlined = true,
                             onClick = advance,
                             modifier = Modifier.fillMaxWidth(),
+                            colors = ButtonDefaults.filledTonalButtonColors(),
                         ) {
                             Text(stringResource(R.string.landing_deny))
                         }

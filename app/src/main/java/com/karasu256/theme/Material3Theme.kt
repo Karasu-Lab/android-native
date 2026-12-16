@@ -1,7 +1,5 @@
 package com.karasu256.theme
 
-object Material3Theme : AbstractTheme() {
-    override fun light(): ThemeColors = themeColors(isDark = false, colorScheme = lightScheme)
+import javax.inject.Inject
 
-    override fun dark(): ThemeColors = themeColors(isDark = true, colorScheme = darkScheme)
-}
+class Material3Theme @Inject constructor(widgets: MaterialWidgets) : AbstractTheme(widgets)

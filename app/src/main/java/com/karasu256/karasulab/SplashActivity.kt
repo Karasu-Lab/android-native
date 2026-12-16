@@ -7,11 +7,10 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.withFrameNanos
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.karasu256.theme.AppTheme
-import com.karasu256.theme.ThemePreferences
+import com.karasu256.theme.ThemeRepository
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
@@ -19,7 +18,7 @@ import javax.inject.Inject
 class SplashActivity : ComponentActivity() {
     @Inject lateinit var startup: StartupState
 
-    @Inject lateinit var themePreferences: ThemePreferences
+    @Inject lateinit var themeRepository: ThemeRepository
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -29,17 +28,16 @@ class SplashActivity : ComponentActivity() {
         }
         enableEdgeToEdge()
         setContent {
-            AppTheme(containerStyle = themePreferences.style.collectAsStateWithLifecycle().value) {
+            AppTheme(themeRepository) {
                 val splash by startup.splash.collectAsStateWithLifecycle()
+                val drawn by startup.splashDrawn.collectAsStateWithLifecycle()
                 LaunchedEffect(Unit) {
                     withFrameNanos {}
                     startup.onSplashDrawn()
                 }
-                key(splash.first) {
-                    SplashScreen(splash.first, splash.ready) {
-                        startup.finishSplash()
-                        close()
-                    }
+                SplashScreen(splash.first, splash.ready, drawn) {
+                    startup.finishSplash()
+                    close()
                 }
                 BackHandler {}
             }

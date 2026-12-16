@@ -17,7 +17,10 @@ The Gradle namespace is `com.karasu256.karasulab`. Packages live under `com.kara
 
 ## Rules
 
+- Do not build unless explicitly instructed to.
+- Do not write content with heredocs.
 - When creating a pull request, always branch from `preview` and open it against `preview`.
+- Do not include reports or check list items in a pull request body that mention real devices or operation checks.
 - Do not work around a dependency failure by downgrading a library version. Fix the root cause instead, for example by adding or updating the missing supporting library.
 - Do not invent packages. Place new code within the package structure above.
 - Follow the package structure rules above.

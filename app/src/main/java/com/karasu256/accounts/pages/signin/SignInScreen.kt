@@ -46,10 +46,10 @@ import com.karasu256.karasulab.R
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.generated.NavGraphs
-import com.ramcosta.composedestinations.generated.destinations.SettingsScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.ShellLayoutDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 
-@Destination<RootGraph>(start = true)
+@Destination<RootGraph>
 @Composable
 fun SignInScreen(
     navigator: DestinationsNavigator,
@@ -78,7 +78,7 @@ fun SignInScreen(
             if (addAccount) {
                 navigator.popBackStack()
             } else {
-                navigator.navigate(SettingsScreenDestination) {
+                navigator.navigate(ShellLayoutDestination) {
                     popUpTo(NavGraphs.root) {
                         inclusive = true
                     }

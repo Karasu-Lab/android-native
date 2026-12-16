@@ -1,5 +1,55 @@
 # Changelog
 
+## [1.30.2](https://github.com/Karasu-Lab/android-native/compare/v1.30.1...v1.30.2) (2026-12-16)
+
+
+### Bug Fixes
+
+* report the required main pull request check under its own name ([eb2759f](https://github.com/Karasu-Lab/android-native/commit/eb2759fc2609e6de2fcac157d82fd4268b105072))
+
+## [1.30.1](https://github.com/Karasu-Lab/android-native/compare/v1.30.0...v1.30.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* raise the version code base above the published builds ([bcfeafb](https://github.com/Karasu-Lab/android-native/commit/bcfeafb26b43b06220760afe7cf4690829c5da8a))
+
+## [1.30.0](https://github.com/Karasu-Lab/android-native/compare/v1.29.0...v1.30.0) (2026-12-16)
+
+
+### Features
+
+* maximize either pane from its header ([379cb3c](https://github.com/Karasu-Lab/android-native/commit/379cb3cda24addf37d2a8351b001573570cc66a4))
+* maximize either pane from its header ([55c9d20](https://github.com/Karasu-Lab/android-native/commit/55c9d20ef0ba6bf3b25695ced6301ab3a486e61f))
+
+## [1.29.0](https://github.com/Karasu-Lab/android-native/compare/v1.28.0...v1.29.0) (2026-12-16)
+
+
+### Features
+
+* show the Android app in two panes on large screens ([652829e](https://github.com/Karasu-Lab/android-native/commit/652829ed7df0500017506fcfa44f7aef0244fb13))
+
+## [1.28.0](https://github.com/Karasu-Lab/android-native/compare/v1.27.1...v1.28.0) (2026-12-16)
+
+
+### Features
+
+* add a URL Cleaner tool to the home screen ([7b317b7](https://github.com/Karasu-Lab/android-native/commit/7b317b75866776e98c947fb35c60b9f2c30dadc5))
+
+## [1.27.1](https://github.com/Karasu-Lab/android-native/compare/v1.27.0...v1.27.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* smooth the splash theme change and center settings item icons ([9fed8fd](https://github.com/Karasu-Lab/android-native/commit/9fed8fd72747a6df0ee943b0bb2059d495139236))
+
+## [1.27.0](https://github.com/Karasu-Lab/android-native/compare/v1.26.0...v1.27.0) (2026-12-16)
+
+
+### Features
+
+* add a shell with home and app settings tabs ([b36c626](https://github.com/Karasu-Lab/android-native/commit/b36c6267071ddb258426cfdcd7e512775d2eb339))
+
 ## [1.26.0](https://github.com/Karasu-Lab/android-native/compare/v1.25.1...v1.26.0) (2026-12-11)
 
 

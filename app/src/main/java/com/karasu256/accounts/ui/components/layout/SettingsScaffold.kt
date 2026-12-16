@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -35,8 +34,7 @@ import androidx.compose.ui.unit.dp
 import com.karasu256.accounts.ui.components.settings.glassGradient
 import com.karasu256.accounts.ui.components.state.BusyBar
 import com.karasu256.karasulab.R
-import com.karasu256.theme.ContainerStyle
-import com.karasu256.theme.LocalContainerStyle
+import com.karasu256.theme.LocalThemeWidgets
 
 @Composable
 fun SettingsScaffold(
@@ -49,7 +47,7 @@ fun SettingsScaffold(
     overlay: @Composable BoxScope.() -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val glass = LocalContainerStyle.current == ContainerStyle.LiquidGlass
+    val glass = LocalThemeWidgets.current.glass != null
     val gradient = glassGradient()
     Scaffold(
         containerColor = if (glass) Color.Transparent else MaterialTheme.colorScheme.background,
@@ -71,18 +69,14 @@ fun SettingsScaffold(
                         }
                         .padding(bottom = padding.calculateBottomPadding()),
             ) {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-                    Column(
-                        modifier =
-                            Modifier.widthIn(max = 640.dp)
-                                .fillMaxWidth()
-                                .padding(horizontal = if (glass) 16.dp else 0.dp)
-                                .verticalScroll(rememberScrollState())
-                                .padding(top = headerTop + 8.dp, bottom = 8.dp),
-                    ) {
-                        content()
-                    }
-                }
+                Column(
+                    modifier =
+                        Modifier.fillMaxWidth()
+                            .padding(horizontal = if (glass) 16.dp else 0.dp)
+                            .verticalScroll(rememberScrollState())
+                            .padding(top = headerTop + 8.dp, bottom = 8.dp),
+                    content = content,
+                )
                 BusyBar(
                     active = loading,
                     modifier = Modifier.align(Alignment.TopCenter).padding(top = headerTop),

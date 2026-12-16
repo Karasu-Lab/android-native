@@ -13,7 +13,7 @@ import com.karasu256.accounts.ui.components.settings.SettingsItem
 import com.karasu256.karasulab.R
 import com.karasu256.theme.ContainerStyle
 import com.karasu256.theme.LocalContainerStyle
-import com.karasu256.theme.ThemePreferences
+import com.karasu256.theme.ThemeRepository
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
@@ -21,9 +21,11 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 
 @HiltViewModel
-class ThemeSettingsViewModel @Inject constructor(private val preferences: ThemePreferences) :
+class ThemeSettingsViewModel @Inject constructor(private val repository: ThemeRepository) :
     ViewModel() {
-    fun select(style: ContainerStyle) = preferences.select(style)
+    val styles = repository.styles
+
+    fun select(style: ContainerStyle) = repository.select(style)
 }
 
 @Destination<RootGraph>
@@ -35,7 +37,7 @@ fun ThemeSettingsScreen(
     val selected = LocalContainerStyle.current
     AccountScaffold(title = stringResource(R.string.settings_theme), navigator = navigator) {
         SettingsGroup {
-            ContainerStyle.entries.forEach { style ->
+            viewModel.styles.forEach { style ->
                 item {
                     val checked = selected == style
                     SettingsItem(

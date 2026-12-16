@@ -1,14 +1,17 @@
 name: Publish to Google Play
 
 on:
-  push:
-    branches:
-      - main
-      - preview
-  workflow_dispatch:
+  workflow_call:
+    inputs:
+      version_code:
+        required: true
+        type: string
 
 permissions:
   contents: read
+
+env:
+  ORG_GRADLE_PROJECT_versionCode: ${{ inputs.version_code }}
 
 concurrency:
   group: publish-to-google-play
@@ -21,7 +24,6 @@ jobs:
     outputs:
       base_version: ${{ steps.version.outputs.base_version }}
       version_name: ${{ steps.version.outputs.version_name }}
-      version_code: ${{ steps.version.outputs.version_code }}
     steps:
       - name: Check out source
         uses: actions/checkout@v7
@@ -33,12 +35,9 @@ jobs:
         run: |
           BASE_VERSION=$(jq -r '.["."]' .release-please-manifest.json)
           SHORT_SHA=$(git rev-parse --short HEAD)
-          COMMIT_COUNT=$(git rev-list --count HEAD)
-          IFS='.' read -r V_MAJOR V_MINOR V_PATCH <<< "$BASE_VERSION"
           {
             echo "base_version=${BASE_VERSION}"
             echo "version_name=${BASE_VERSION}-${SHORT_SHA}"
-            echo "version_code=$((2000000000 + (V_MAJOR * 10000 + V_MINOR * 100 + V_PATCH) * 1000 + COMMIT_COUNT % 1000))"
           } >> "$GITHUB_OUTPUT"
 
   playstore-signing:
