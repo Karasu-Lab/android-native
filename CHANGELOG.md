@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.30.2](https://github.com/Karasu-Lab/android-native/compare/v1.30.1...v1.30.2) (2026-12-16)
+
+
+### Bug Fixes
+
+* report the required main pull request check under its own name ([eb2759f](https://github.com/Karasu-Lab/android-native/commit/eb2759fc2609e6de2fcac157d82fd4268b105072))
+
 ## [1.30.1](https://github.com/Karasu-Lab/android-native/compare/v1.30.0...v1.30.1) (2026-12-16)
 
 
