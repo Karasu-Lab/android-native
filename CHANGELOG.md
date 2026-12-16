@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.27.0](https://github.com/Karasu-Lab/android-native/compare/v1.26.0...v1.27.0) (2026-12-16)
+
+
+### Features
+
+* add a shell with home and app settings tabs ([b36c626](https://github.com/Karasu-Lab/android-native/commit/b36c6267071ddb258426cfdcd7e512775d2eb339))
+
 ## [1.26.0](https://github.com/Karasu-Lab/android-native/compare/v1.25.1...v1.26.0) (2026-12-11)
 
 
