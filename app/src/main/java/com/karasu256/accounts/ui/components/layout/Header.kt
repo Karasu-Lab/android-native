@@ -43,15 +43,17 @@ import com.karasu256.theme.LocalThemeColors
 import com.karasu256.theme.LocalThemeWidgets
 import com.karasu256.theme.frostedGlassColors
 
-internal fun interface PaneMaximizer {
-    fun maximize()
-}
+internal class PaneMaximizer(val maximize: (() -> Unit)?)
 
 internal val LocalPaneMaximizer = compositionLocalOf<PaneMaximizer?> { null }
 
 @Composable
 private fun MaximizeButton(maximizer: PaneMaximizer? = LocalPaneMaximizer.current) {
-    IconButton(enabled = maximizer != null, onClick = { maximizer?.maximize() }) {
+    if (maximizer == null) return
+    IconButton(
+        enabled = maximizer.maximize != null,
+        onClick = { maximizer.maximize?.invoke() },
+    ) {
         Icon(
             imageVector = Icons.Filled.OpenInFull,
             contentDescription = stringResource(R.string.pane_maximize),
