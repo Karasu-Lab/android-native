@@ -8,6 +8,7 @@
     </style>
 
     <style name="Theme.KarasuLab.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/splash_background</item>
         <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
         <item name="postSplashScreenTheme">@style/Theme.KarasuLab</item>
     </style>

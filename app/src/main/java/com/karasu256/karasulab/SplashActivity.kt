@@ -7,7 +7,6 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.withFrameNanos
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.karasu256.theme.AppTheme
@@ -31,15 +30,14 @@ class SplashActivity : ComponentActivity() {
         setContent {
             AppTheme(themeRepository) {
                 val splash by startup.splash.collectAsStateWithLifecycle()
+                val drawn by startup.splashDrawn.collectAsStateWithLifecycle()
                 LaunchedEffect(Unit) {
                     withFrameNanos {}
                     startup.onSplashDrawn()
                 }
-                key(splash.first) {
-                    SplashScreen(splash.first, splash.ready) {
-                        startup.finishSplash()
-                        close()
-                    }
+                SplashScreen(splash.first, splash.ready, drawn) {
+                    startup.finishSplash()
+                    close()
                 }
                 BackHandler {}
             }
