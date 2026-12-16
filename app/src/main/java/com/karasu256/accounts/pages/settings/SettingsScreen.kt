@@ -48,20 +48,6 @@ fun SettingsScreen(
 ) {
     val account by viewModel.activeAccount.collectAsStateWithLifecycle()
     val loading by viewModel.loading.collectAsStateWithLifecycle()
-    val developerOptionsEnabled by viewModel.developerOptionsEnabled.collectAsStateWithLifecycle()
-    val context = LocalContext.current
-
-    LaunchedEffect(viewModel) {
-        viewModel.toast.collect { text ->
-            Toast.makeText(
-                    context,
-                    context.getString(text.id, *text.args.toTypedArray()),
-                    Toast.LENGTH_SHORT,
-                )
-                .show()
-        }
-    }
-
     AccountScaffold(
         title = stringResource(R.string.settings_title),
         navigator = navigator,
@@ -90,14 +76,6 @@ fun SettingsScreen(
         }
         SectionHeader(stringResource(R.string.settings_section_general))
         SettingsGroup {
-            item {
-                SettingsItem(
-                    title = stringResource(R.string.settings_theme),
-                    leading = { IconTile(Icons.Filled.Palette) },
-                    chevron = true,
-                    onClick = { navigator.navigate(ThemeSettingsScreenDestination) },
-                )
-            }
             item {
                 SettingsItem(
                     title = stringResource(R.string.settings_connections),
@@ -134,63 +112,95 @@ fun SettingsScreen(
                 )
             }
         }
-        SectionHeader(stringResource(R.string.settings_section_other))
-        SettingsGroup {
+    }
+}
+
+@Composable
+fun AppSettingsContent(
+    navigator: DestinationsNavigator,
+    viewModel: AppSettingsViewModel = hiltViewModel(),
+) {
+    val developerOptionsEnabled by viewModel.developerOptionsEnabled.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+
+    LaunchedEffect(viewModel) {
+        viewModel.toast.collect { text ->
+            Toast.makeText(
+                    context,
+                    context.getString(text.id, *text.args.toTypedArray()),
+                    Toast.LENGTH_SHORT,
+                )
+                .show()
+        }
+    }
+
+    SectionHeader(stringResource(R.string.settings_section_general))
+    SettingsGroup {
+        item {
+            SettingsItem(
+                title = stringResource(R.string.settings_theme),
+                leading = { IconTile(Icons.Filled.Palette) },
+                chevron = true,
+                onClick = { navigator.navigate(ThemeSettingsScreenDestination) },
+            )
+        }
+    }
+    SectionHeader(stringResource(R.string.settings_section_other))
+    SettingsGroup {
+        item {
+            SettingsItem(
+                title = stringResource(R.string.settings_licenses),
+                leading = { IconTile(Icons.Filled.Description) },
+                chevron = true,
+                onClick = { navigator.navigate(LicensesScreenDestination) },
+            )
+        }
+        if (developerOptionsEnabled) {
             item {
                 SettingsItem(
-                    title = stringResource(R.string.settings_licenses),
-                    leading = { IconTile(Icons.Filled.Description) },
+                    title = stringResource(R.string.settings_developer_options),
+                    description =
+                        stringResource(R.string.settings_developer_options_description),
+                    leading = { IconTile(Icons.Filled.Code) },
                     chevron = true,
-                    onClick = { navigator.navigate(LicensesScreenDestination) },
+                    onClick = { navigator.navigate(DebugScreenDestination) },
                 )
-            }
-            if (developerOptionsEnabled) {
-                item {
-                    SettingsItem(
-                        title = stringResource(R.string.settings_developer_options),
-                        description =
-                            stringResource(R.string.settings_developer_options_description),
-                        leading = { IconTile(Icons.Filled.Code) },
-                        chevron = true,
-                        onClick = { navigator.navigate(DebugScreenDestination) },
-                    )
-                }
             }
         }
-        SectionHeader(stringResource(R.string.settings_section_build_info))
-        SettingsGroup {
-            item {
-                SettingsItem(
-                    title = stringResource(R.string.settings_client_version),
-                    description = BuildConfig.VERSION_NAME,
-                    leading = { IconTile(Icons.Filled.Info) },
-                    onClick = viewModel::onVersionTapped,
-                )
-            }
-            item {
-                SettingsItem(
-                    title = stringResource(R.string.settings_release_channel),
-                    description =
-                        stringResource(
-                            when (BuildConfig.RELEASE_CHANNEL) {
-                                "open-beta" -> R.string.settings_release_channel_open_beta
-                                "closed-beta" -> R.string.settings_release_channel_closed_beta
-                                "internal-test" -> R.string.settings_release_channel_internal_test
-                                else -> R.string.settings_release_channel_production
-                            },
-                        ),
-                    leading = { IconTile(Icons.Filled.Update) },
-                )
-            }
-            item {
-                SettingsItem(
-                    title = stringResource(R.string.settings_build_type),
-                    description =
-                        BuildConfig.FLAVOR +
-                            BuildConfig.BUILD_TYPE.replaceFirstChar { it.uppercase() },
-                    leading = { IconTile(Icons.Filled.Build) },
-                )
-            }
+    }
+    SectionHeader(stringResource(R.string.settings_section_build_info))
+    SettingsGroup {
+        item {
+            SettingsItem(
+                title = stringResource(R.string.settings_client_version),
+                description = BuildConfig.VERSION_NAME,
+                leading = { IconTile(Icons.Filled.Info) },
+                onClick = viewModel::onVersionTapped,
+            )
+        }
+        item {
+            SettingsItem(
+                title = stringResource(R.string.settings_release_channel),
+                description =
+                    stringResource(
+                        when (BuildConfig.RELEASE_CHANNEL) {
+                            "open-beta" -> R.string.settings_release_channel_open_beta
+                            "closed-beta" -> R.string.settings_release_channel_closed_beta
+                            "internal-test" -> R.string.settings_release_channel_internal_test
+                            else -> R.string.settings_release_channel_production
+                        },
+                    ),
+                leading = { IconTile(Icons.Filled.Update) },
+            )
+        }
+        item {
+            SettingsItem(
+                title = stringResource(R.string.settings_build_type),
+                description =
+                    BuildConfig.FLAVOR +
+                        BuildConfig.BUILD_TYPE.replaceFirstChar { it.uppercase() },
+                leading = { IconTile(Icons.Filled.Build) },
+            )
         }
     }
 }

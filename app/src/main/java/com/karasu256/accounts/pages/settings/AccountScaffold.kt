@@ -6,6 +6,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
@@ -22,19 +25,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
-import androidx.navigation.NavBackStackEntry
 import com.karasu256.accounts.ui.components.avatar.UserAvatar
 import com.karasu256.accounts.ui.components.dialog.AppDialogSurface
 import com.karasu256.accounts.ui.components.layout.SettingsScaffold
 import com.karasu256.accounts.ui.components.state.LoadingView
 import com.karasu256.karasulab.R
-import com.karasu256.theme.ContainerStyle
-import com.karasu256.theme.LocalContainerStyle
-import com.ramcosta.composedestinations.generated.NavGraphs
+import com.karasu256.theme.LocalThemeWidgets
 import com.ramcosta.composedestinations.generated.destinations.SettingsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.SignInScreenDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
@@ -44,13 +45,12 @@ fun AccountScaffold(
     title: String,
     navigator: DestinationsNavigator,
     modifier: Modifier = Modifier,
+    shell: Boolean = false,
     loading: Boolean = false,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     menuViewModel: AccountMenuViewModel = hiltViewModel(),
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val entry = LocalViewModelStoreOwner.current as? NavBackStackEntry
-    val showBack = entry?.destination?.route != SettingsScreenDestination.route
     val menu by menuViewModel.uiState.collectAsStateWithLifecycle()
     val accounts by menuViewModel.accounts.collectAsStateWithLifecycle()
     val active by menuViewModel.activeAccount.collectAsStateWithLifecycle()
@@ -61,9 +61,6 @@ fun AccountScaffold(
     LaunchedEffect(menuViewModel) {
         menuViewModel.switched.collect {
             sheetOpen = false
-            navigator.navigate(SettingsScreenDestination) {
-                popUpTo(NavGraphs.root) { inclusive = true }
-            }
         }
     }
     LaunchedEffect(message) {
@@ -75,14 +72,25 @@ fun AccountScaffold(
 
     SettingsScaffold(
         title = title,
-        onBack = if (showBack) ({ navigator.popBackStack() }) else null,
+        onBack = if (!shell) ({ navigator.popBackStack() }) else null,
         modifier = modifier,
         loading = loading,
         snackbarHostState = snackbarHostState,
         actions = {
-            if (!showBack)
-                active?.let { account ->
-                    IconButton(onClick = { sheetOpen = true }) {
+            if (shell) {
+                val account = active
+                val label =
+                    stringResource(if (account == null) R.string.sign_in else R.string.account_menu)
+                IconButton(
+                    modifier = Modifier.semantics { contentDescription = label },
+                    onClick = {
+                        if (account == null) navigator.navigate(SignInScreenDestination())
+                        else sheetOpen = true
+                    },
+                ) {
+                    if (account == null) {
+                        Icon(Icons.Filled.AccountCircle, contentDescription = null)
+                    } else {
                         UserAvatar(
                             id = account.id,
                             label = account.displayName,
@@ -91,6 +99,7 @@ fun AccountScaffold(
                         )
                     }
                 }
+            }
         },
         overlay = {
             when (menu.busy) {
@@ -101,17 +110,19 @@ fun AccountScaffold(
             }
         },
     ) {
-        active
-            ?.takeIf { !it.emailVerified }
-            ?.let {
-                EmailVerificationBanner(onSend = menuViewModel::resendVerification)
-            }
+        if (!shell && active?.emailVerified == false) {
+            EmailVerificationBanner(onSend = menuViewModel::resendVerification)
+        }
         content()
     }
 
     if (sheetOpen) {
         AccountSheet(
             accounts = accounts,
+            onManage = {
+                sheetOpen = false
+                navigator.navigate(SettingsScreenDestination)
+            },
             onSwitch = menuViewModel::switchTo,
             onAddAccount = {
                 sheetOpen = false
@@ -146,7 +157,7 @@ fun AccountScaffold(
 
 @Composable
 private fun BusyOverlay(message: String) {
-    if (LocalContainerStyle.current == ContainerStyle.LiquidGlass) {
+    if (LocalThemeWidgets.current.glass != null) {
         AppDialogSurface(onDismissRequest = {}) {
             LoadingView(modifier = Modifier.height(160.dp), message = message)
         }

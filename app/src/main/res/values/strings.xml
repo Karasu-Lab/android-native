@@ -58,6 +58,10 @@
     <string name="strength_good">良い</string>
     <string name="strength_strong">強い</string>
 
+    <string name="home_title">ホーム</string>
+    <string name="app_settings_title">設定</string>
+    <string name="account_manage">アカウントを管理</string>
+    <string name="account_menu">アカウントメニュー</string>
     <string name="settings_title">アカウント設定</string>
     <string name="settings_section_general">一般</string>
     <string name="settings_section_other">その他</string>

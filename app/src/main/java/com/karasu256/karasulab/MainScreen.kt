@@ -21,9 +21,7 @@ import com.karasu256.accounts.pages.loading.LoadingViewModel
 import com.karasu256.navigation.AppNavHost
 import com.karasu256.theme.preloadAppFonts
 import com.ramcosta.composedestinations.generated.NavGraphs
-import com.ramcosta.composedestinations.generated.destinations.SettingsScreenDestination
-import com.ramcosta.composedestinations.generated.destinations.SignInScreenDestination
-import com.ramcosta.composedestinations.utils.rememberDestinationsNavigator
+import com.ramcosta.composedestinations.generated.destinations.ShellLayoutDestination
 
 @Composable
 fun MainScreen(
@@ -43,9 +41,6 @@ fun MainScreen(
         loading.awaitInitialization()
         initialized = true
     }
-    LaunchedEffect(signedIn) {
-        if (signedIn == true && stage != LandingStage.Complete) startup.move(LandingStage.Complete)
-    }
     LaunchedEffect(first, laidOut, signedIn) {
         startup.updateSplash(SplashState(first = first, ready = laidOut && signedIn != null))
     }
@@ -56,10 +51,15 @@ fun MainScreen(
                     .onGloballyPositioned { laidOut = true }
                     .then(if (overlay) Modifier.clearAndSetSemantics {} else Modifier),
             ) {
-                if (stage == LandingStage.Complete || signedIn == true) AppContent(viewModel)
-                else
+                if (stage == LandingStage.Complete) {
+                    AppNavHost(
+                        navGraph = NavGraphs.root,
+                        start = ShellLayoutDestination,
+                        navController = rememberNavController(),
+                    )
+                } else {
                     LandingScreen(
-                        stage != LandingStage.Account,
+                        notifications = stage != LandingStage.Account,
                         onBack = { startup.move(LandingStage.Notifications) },
                     ) {
                         startup.move(
@@ -67,32 +67,9 @@ fun MainScreen(
                             else LandingStage.Account,
                         )
                     }
+                }
             }
         }
         BackHandler(enabled = overlay) {}
     }
-}
-
-@Composable
-private fun AppContent(viewModel: MainViewModel) {
-    val isSignedIn by viewModel.isSignedIn.collectAsStateWithLifecycle()
-    val signedInAtLaunch = isSignedIn ?: return
-    val start = remember {
-        if (signedInAtLaunch) SettingsScreenDestination else SignInScreenDestination()
-    }
-    val navController = rememberNavController()
-    val navigator = navController.rememberDestinationsNavigator()
-
-    LaunchedEffect(isSignedIn) {
-        when {
-            isSignedIn == false &&
-                navController.currentDestination?.route != SignInScreenDestination.route -> {
-                navigator.navigate(SignInScreenDestination()) {
-                    popUpTo(NavGraphs.root) { inclusive = true }
-                }
-            }
-        }
-    }
-
-    AppNavHost(navGraph = NavGraphs.root, start = start, navController = navController)
 }

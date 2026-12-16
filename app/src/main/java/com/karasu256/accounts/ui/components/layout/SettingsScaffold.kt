@@ -35,8 +35,7 @@ import androidx.compose.ui.unit.dp
 import com.karasu256.accounts.ui.components.settings.glassGradient
 import com.karasu256.accounts.ui.components.state.BusyBar
 import com.karasu256.karasulab.R
-import com.karasu256.theme.ContainerStyle
-import com.karasu256.theme.LocalContainerStyle
+import com.karasu256.theme.LocalThemeWidgets
 
 @Composable
 fun SettingsScaffold(
@@ -49,7 +48,7 @@ fun SettingsScaffold(
     overlay: @Composable BoxScope.() -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val glass = LocalContainerStyle.current == ContainerStyle.LiquidGlass
+    val glass = LocalThemeWidgets.current.glass != null
     val gradient = glassGradient()
     Scaffold(
         containerColor = if (glass) Color.Transparent else MaterialTheme.colorScheme.background,

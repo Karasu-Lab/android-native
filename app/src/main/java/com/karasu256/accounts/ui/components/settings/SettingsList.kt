@@ -30,8 +30,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.karasu256.theme.ContainerStyle
-import com.karasu256.theme.LocalContainerStyle
+import com.karasu256.theme.LocalThemeWidgets
 import com.karasu256.theme.iconTint
 
 @Stable
@@ -46,7 +45,7 @@ class SettingsGroupScope {
 @Composable
 fun SettingsGroup(modifier: Modifier = Modifier, content: SettingsGroupScope.() -> Unit) {
     val entries = SettingsGroupScope().apply(content).entries
-    val glass = LocalContainerStyle.current == ContainerStyle.LiquidGlass
+    val glass = LocalThemeWidgets.current.glass != null
     val radius = 32.dp
     Box(
         modifier
@@ -78,7 +77,7 @@ fun SectionHeader(
             style = MaterialTheme.typography.titleSmall,
             color = foreground,
         )
-        if (LocalContainerStyle.current == ContainerStyle.LiquidGlass) {
+        if (LocalThemeWidgets.current.glass != null) {
             CompositionLocalProvider(LocalContentColor provides foreground) { action?.invoke() }
         } else action?.invoke()
     }
@@ -126,20 +125,13 @@ fun SettingsItem(
     val titleColor =
         if (destructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
     val descriptionColor =
-        if (LocalContainerStyle.current == ContainerStyle.LiquidGlass) titleColor
+        if (LocalThemeWidgets.current.glass != null) titleColor
         else MaterialTheme.colorScheme.onSurfaceVariant
     ListItem(
         headlineContent = {
             Text(text = title, maxLines = 1, overflow = TextOverflow.Ellipsis, color = titleColor)
         },
-        modifier =
-            modifier
-                .then(
-                    if (LocalContainerStyle.current == ContainerStyle.Redesigned)
-                        Modifier.height(72.dp)
-                    else Modifier,
-                )
-                .then(clickable),
+        modifier = modifier.then(LocalThemeWidgets.current.settingsItemModifier).then(clickable),
         supportingContent =
             descriptionContent
                 ?: description?.let {

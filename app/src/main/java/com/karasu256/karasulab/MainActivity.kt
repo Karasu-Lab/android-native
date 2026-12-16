@@ -8,10 +8,9 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.karasu256.auth.OAuthClient
-import com.karasu256.karasulab.ui.ShellLayout
-import com.karasu256.theme.ThemePreferences
+import com.karasu256.karasulab.ui.AppSurface
+import com.karasu256.theme.ThemeRepository
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
@@ -21,7 +20,7 @@ class MainActivity : ComponentActivity() {
 
     @Inject lateinit var oauthClient: OAuthClient
 
-    @Inject lateinit var themePreferences: ThemePreferences
+    @Inject lateinit var themeRepository: ThemeRepository
 
     @Inject lateinit var startup: StartupState
 
@@ -35,9 +34,7 @@ class MainActivity : ComponentActivity() {
             startup.overlay.value && !startup.splashDrawn.value
         }
         setContent {
-            ShellLayout(
-                containerStyle = themePreferences.style.collectAsStateWithLifecycle().value,
-            ) {
+            AppSurface(themeRepository) {
                 MainScreen(viewModel, startup)
             }
         }
