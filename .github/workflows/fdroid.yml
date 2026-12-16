@@ -1,20 +1,17 @@
 name: F-Droid Build
 
 on:
-  push:
-    branches:
-      - main
-      - preview
-  pull_request:
-    types:
-      - opened
-      - synchronize
-      - reopened
-      - edited
-  workflow_dispatch:
+  workflow_call:
+    inputs:
+      version_code:
+        required: true
+        type: string
 
 permissions:
   contents: read
+
+env:
+  ORG_GRADLE_PROJECT_versionCode: ${{ inputs.version_code }}
 
 jobs:
   fdroid:
@@ -94,12 +91,11 @@ jobs:
           grep -q "MIT License" "$CATALOG"
 
       - name: Verify the APK package name and version
+        env:
+          VERSION_CODE: ${{ inputs.version_code }}
         run: |
           BASE_VERSION=$(jq -r '.["."]' .release-please-manifest.json)
           SHORT_SHA=$(git rev-parse --short HEAD)
-          COMMIT_COUNT=$(git rev-list --count HEAD)
-          IFS='.' read -r V_MAJOR V_MINOR V_PATCH <<< "$BASE_VERSION"
-          VERSION_CODE=$((2000000000 + (V_MAJOR * 10000 + V_MINOR * 100 + V_PATCH) * 1000 + COMMIT_COUNT % 1000))
           VERSION_NAME="${BASE_VERSION}-fdroidRelease-${SHORT_SHA}+${VERSION_CODE}"
           AAPT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools/37.0.0/aapt"
           APK=$(ls app/build/outputs/apk/fdroid/release/*.apk | head -n1)
