@@ -54,22 +54,21 @@ jobs:
     outputs:
       version_code: ${{ steps.allocate.outputs.version_code }}
     steps:
-      # The run number is unique across branches, so concurrent runs never share a version code.
       - name: Allocate the version code
         id: allocate
-        run: echo "version_code=$((2013000000 + GITHUB_RUN_NUMBER * 10 + GITHUB_RUN_ATTEMPT % 10))" >> "$GITHUB_OUTPUT"
+        run: echo "version_code=$((2014000000 +GITHUB_RUN_NUMBER * 10 + GITHUB_RUN_ATTEMPT % 10))" >> "$GITHUB_OUTPUT"
 
       - name: Check out the pull request branch
         if: &pushable >-
           github.event_name == 'pull_request' &&
           github.event.pull_request.head.repo.full_name == github.repository &&
           github.event.pull_request.user.login != 'dependabot[bot]' &&
+          github.head_ref != 'preview' &&
           !startsWith(github.head_ref, 'release-please--')
         uses: actions/checkout@v7
         with:
           ref: ${{ github.head_ref }}
 
-      # One empty file per number lets concurrent pull requests merge without conflicts.
       - name: Push the build number to the pull request
         if: *pushable
         env:
@@ -82,7 +81,7 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -qm "chore: raise the build number to ${VERSION_CODE}"
-          git push || echo "::warning::The branch moved during this run, so the build number was not pushed."
+          git push
 
   build:
     name: Build
