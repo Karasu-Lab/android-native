@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.27.1](https://github.com/Karasu-Lab/android-native/compare/v1.27.0...v1.27.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* smooth the splash theme change and center settings item icons ([9fed8fd](https://github.com/Karasu-Lab/android-native/commit/9fed8fd72747a6df0ee943b0bb2059d495139236))
+
 ## [1.27.0](https://github.com/Karasu-Lab/android-native/compare/v1.26.0...v1.27.0) (2026-12-16)
 
 
