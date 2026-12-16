@@ -40,6 +40,7 @@ import com.ramcosta.composedestinations.generated.destinations.ProfileScreenDest
 import com.ramcosta.composedestinations.generated.destinations.SecurityScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.ThemeSettingsScreenDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import com.ramcosta.composedestinations.spec.Direction
 
 @Destination<RootGraph>
 @Composable
@@ -124,7 +125,7 @@ fun SettingsScreen(
 
 @Composable
 fun AppSettingsContent(
-    navigator: DestinationsNavigator,
+    onNavigate: (Direction) -> Unit,
     viewModel: AppSettingsViewModel = hiltViewModel(),
 ) {
     val developerOptionsEnabled by viewModel.developerOptionsEnabled.collectAsStateWithLifecycle()
@@ -148,7 +149,7 @@ fun AppSettingsContent(
                 title = stringResource(R.string.settings_theme),
                 leading = { IconTile(Icons.Filled.Palette) },
                 chevron = true,
-                onClick = { navigator.navigate(ThemeSettingsScreenDestination) },
+                onClick = { onNavigate(ThemeSettingsScreenDestination) },
             )
         }
     }
@@ -159,7 +160,7 @@ fun AppSettingsContent(
                 title = stringResource(R.string.settings_licenses),
                 leading = { IconTile(Icons.Filled.Description) },
                 chevron = true,
-                onClick = { navigator.navigate(LicensesScreenDestination) },
+                onClick = { onNavigate(LicensesScreenDestination) },
             )
         }
         if (developerOptionsEnabled) {
@@ -169,7 +170,7 @@ fun AppSettingsContent(
                     description = stringResource(R.string.settings_developer_options_description),
                     leading = { IconTile(Icons.Filled.Code) },
                     chevron = true,
-                    onClick = { navigator.navigate(DebugScreenDestination) },
+                    onClick = { onNavigate(DebugScreenDestination) },
                 )
             }
         }
