@@ -49,11 +49,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.window.layout.FoldingFeature
 import androidx.window.layout.WindowInfoTracker
+import com.karasu256.accounts.pages.settings.AccountMenuViewModel
+import com.karasu256.accounts.pages.settings.LocalAccountMenu
 import com.karasu256.accounts.ui.components.layout.PaneMaximizer
 import com.ramcosta.composedestinations.generated.destinations.ShellLayoutDestination
 import com.ramcosta.composedestinations.generated.destinations.SignInScreenDestination
@@ -74,7 +77,11 @@ internal enum class ShellPaneMode {
 }
 
 @Composable
-internal fun ShellHost(navController: NavHostController, content: @Composable () -> Unit) {
+internal fun ShellHost(
+    navController: NavHostController,
+    accountMenu: AccountMenuViewModel = hiltViewModel(),
+    content: @Composable () -> Unit,
+) {
     var settings by rememberSaveable { mutableStateOf(false) }
     var fraction by rememberSaveable { mutableFloatStateOf(0.38f) }
     val entry by navController.currentBackStackEntryAsState()
@@ -121,11 +128,19 @@ internal fun ShellHost(navController: NavHostController, content: @Composable ()
         val canMaximize = mode == ShellPaneMode.Both && !resizing
         val maximizeNavigation =
             remember(canMaximize, resizable) {
-                if (canMaximize) PaneMaximizer { selectedMode = ShellPaneMode.Navigation } else null
+                PaneMaximizer(
+                    if (canMaximize) {
+                        { selectedMode = ShellPaneMode.Navigation }
+                    } else null,
+                )
             }
         val maximizeContent =
             remember(canMaximize, resizable) {
-                if (canMaximize) PaneMaximizer { selectedMode = ShellPaneMode.Content } else null
+                PaneMaximizer(
+                    if (canMaximize) {
+                        { selectedMode = ShellPaneMode.Content }
+                    } else null,
+                )
             }
         val left = position.coerceIn(0.dp, maxWidth)
         val rightStart = (position + (panes?.dividerWidth ?: 0.dp)).coerceIn(0.dp, maxWidth)
@@ -137,7 +152,10 @@ internal fun ShellHost(navController: NavHostController, content: @Composable ()
         val contentWidth =
             if (openingContent && panes != null) panes.availableWidth - targetPosition
             else maxWidth - rightStart
-        CompositionLocalProvider(LocalShellNavigation provides navigation) {
+        CompositionLocalProvider(
+            LocalShellNavigation provides navigation,
+            LocalAccountMenu provides accountMenu,
+        ) {
             Column(Modifier.fillMaxSize()) {
                 Box(
                     Modifier.weight(1f)
@@ -187,7 +205,7 @@ internal fun ShellHost(navController: NavHostController, content: @Composable ()
                     ) {
                         ShellPane(
                             if (openingContent) null else frozen?.content,
-                            maximizeContent,
+                            maximizeContent.takeIf { panes != null },
                             content,
                         )
                     }

@@ -21,12 +21,14 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.karasu256.accounts.pages.settings.AccountScaffold
+import com.karasu256.accounts.pages.settings.LocalAccountMenu
 import com.karasu256.accounts.ui.components.avatar.MinecraftAvatar
 import com.karasu256.accounts.ui.components.avatar.UserAvatar
 import com.karasu256.accounts.ui.components.dialog.AppBottomSheet
 import com.karasu256.accounts.ui.components.dialog.TextInputDialog
 import com.karasu256.accounts.ui.components.settings.SettingsGroup
 import com.karasu256.accounts.ui.components.settings.SettingsItem
+import com.karasu256.accounts.ui.components.settings.SettingsItemSkeleton
 import com.karasu256.karasulab.R
 import com.karasu256.theme.iconTint
 import com.ramcosta.composedestinations.annotation.Destination
@@ -40,7 +42,8 @@ fun ProfileScreen(
     navigator: DestinationsNavigator,
     viewModel: ProfileViewModel = hiltViewModel(),
 ) {
-    val account by viewModel.account.collectAsStateWithLifecycle()
+    val accounts by LocalAccountMenu.current.accounts.collectAsStateWithLifecycle()
+    val account = accounts?.firstOrNull { it.isActive }
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val message = state.message?.resolve()
@@ -62,6 +65,12 @@ fun ProfileScreen(
         loading = state.iconBusy,
         snackbarHostState = snackbarHostState,
     ) {
+        if (accounts == null) {
+            SettingsGroup {
+                item { SettingsItemSkeleton() }
+                item { SettingsItemSkeleton() }
+            }
+        }
         account?.let { current ->
             SettingsGroup {
                 item {

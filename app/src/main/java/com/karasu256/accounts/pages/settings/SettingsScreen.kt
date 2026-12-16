@@ -27,6 +27,7 @@ import com.karasu256.accounts.ui.components.settings.IconTile
 import com.karasu256.accounts.ui.components.settings.SectionHeader
 import com.karasu256.accounts.ui.components.settings.SettingsGroup
 import com.karasu256.accounts.ui.components.settings.SettingsItem
+import com.karasu256.accounts.ui.components.settings.SettingsItemSkeleton
 import com.karasu256.karasulab.BuildConfig
 import com.karasu256.karasulab.R
 import com.ramcosta.composedestinations.annotation.Destination
@@ -48,13 +49,18 @@ fun SettingsScreen(
     navigator: DestinationsNavigator,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
-    val account by viewModel.activeAccount.collectAsStateWithLifecycle()
+    val accounts by LocalAccountMenu.current.accounts.collectAsStateWithLifecycle()
+    val account = accounts?.firstOrNull { it.isActive }
     val loading by viewModel.loading.collectAsStateWithLifecycle()
     AccountScaffold(
         title = stringResource(R.string.settings_title),
         navigator = navigator,
         loading = loading,
     ) {
+        if (accounts == null) {
+            SettingsGroup { item { SettingsItemSkeleton() } }
+            ThemeDivider()
+        }
         account?.let { current ->
             SettingsGroup {
                 item {
