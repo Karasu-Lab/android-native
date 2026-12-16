@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.30.0](https://github.com/Karasu-Lab/android-native/compare/v1.29.0...v1.30.0) (2026-12-16)
+
+
+### Features
+
+* maximize either pane from its header ([379cb3c](https://github.com/Karasu-Lab/android-native/commit/379cb3cda24addf37d2a8351b001573570cc66a4))
+* maximize either pane from its header ([55c9d20](https://github.com/Karasu-Lab/android-native/commit/55c9d20ef0ba6bf3b25695ced6301ab3a486e61f))
+
 ## [1.29.0](https://github.com/Karasu-Lab/android-native/compare/v1.28.0...v1.29.0) (2026-12-16)
 
 
