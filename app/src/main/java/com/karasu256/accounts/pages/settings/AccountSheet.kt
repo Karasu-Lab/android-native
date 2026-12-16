@@ -14,6 +14,7 @@ import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Group
+import androidx.compose.material.icons.filled.ManageAccounts
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -43,6 +44,7 @@ import com.karasu256.theme.accountColors
 @Composable
 fun AccountSheet(
     accounts: List<Account>,
+    onManage: () -> Unit,
     onSwitch: (String) -> Unit,
     onAddAccount: () -> Unit,
     onSignOut: () -> Unit,
@@ -74,6 +76,11 @@ fun AccountSheet(
             )
         }
         ThemeDivider(modifier = Modifier.padding(vertical = 8.dp))
+        SettingsItem(
+            title = stringResource(R.string.account_manage),
+            modifier = Modifier.clickable(onClick = onManage),
+            leading = { Icon(Icons.Filled.ManageAccounts, contentDescription = null) },
+        )
         SettingsItem(
             title = stringResource(R.string.account_add),
             modifier = Modifier.clickable(onClick = onAddAccount),

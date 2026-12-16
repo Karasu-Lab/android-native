@@ -32,9 +32,8 @@ import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.karasu256.theme.ContainerStyle
-import com.karasu256.theme.LocalContainerStyle
 import com.karasu256.theme.LocalThemeColors
+import com.karasu256.theme.LocalThemeWidgets
 import com.karasu256.theme.frostedGlassColors
 
 internal fun headerSurfaceColor(glass: Boolean, supportsBlur: Boolean, surface: Color): Color =
@@ -55,7 +54,7 @@ fun Header(
     val colors = frostedGlassColors()
     val gradientStart = LocalThemeColors.current.components.backdrop.gradient.first()
     val supportsBlur = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-    val glass = LocalContainerStyle.current == ContainerStyle.LiquidGlass
+    val glass = LocalThemeWidgets.current.glass != null
     Box(modifier.fillMaxWidth().clipToBounds()) {
         if (supportsBlur) {
             val blurred = rememberGraphicsLayer()

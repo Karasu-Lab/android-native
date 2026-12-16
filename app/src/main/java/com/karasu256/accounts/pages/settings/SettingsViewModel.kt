@@ -27,21 +27,12 @@ class SettingsViewModel
 constructor(
     session: Session,
     private val profileRepository: ProfileRepository,
-    private val developerOptionsStore: DeveloperOptionsStore,
 ) : ViewModel() {
     val activeAccount: StateFlow<Account?> =
         session.activeAccount.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    val developerOptionsEnabled: StateFlow<Boolean> = developerOptionsStore.enabled
-
     private val _loading = MutableStateFlow(true)
     val loading: StateFlow<Boolean> = _loading.asStateFlow()
-
-    private val _toast = Channel<UiText>(Channel.BUFFERED)
-    val toast: Flow<UiText> = _toast.receiveAsFlow()
-
-    private var versionTapCount = 0
-    private var lastVersionTapAt = 0L
 
     init {
         viewModelScope.launch {
@@ -49,6 +40,19 @@ constructor(
             _loading.value = false
         }
     }
+}
+
+@HiltViewModel
+class AppSettingsViewModel @Inject constructor(
+    private val developerOptionsStore: DeveloperOptionsStore,
+) : ViewModel() {
+    val developerOptionsEnabled: StateFlow<Boolean> = developerOptionsStore.enabled
+
+    private val _toast = Channel<UiText>(Channel.BUFFERED)
+    val toast: Flow<UiText> = _toast.receiveAsFlow()
+
+    private var versionTapCount = 0
+    private var lastVersionTapAt = 0L
 
     fun onVersionTapped() {
         if (developerOptionsStore.enabled.value) {

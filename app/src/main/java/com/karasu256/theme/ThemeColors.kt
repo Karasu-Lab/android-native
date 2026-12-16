@@ -33,10 +33,10 @@ data class ThemeColors(
     val screens: ScreenColors,
 )
 
-abstract class AbstractTheme {
-    abstract fun light(): ThemeColors
+abstract class AbstractTheme(val widgets: ThemeWidgets) {
+    open fun light(): ThemeColors = themeColors(isDark = false, colorScheme = lightScheme)
 
-    abstract fun dark(): ThemeColors
+    open fun dark(): ThemeColors = themeColors(isDark = true, colorScheme = darkScheme)
 }
 
 private val glassShade = Color(0xFF2E2E6E).copy(alpha = 0.45f)
@@ -66,4 +66,6 @@ internal fun themeColors(isDark: Boolean, colorScheme: ColorScheme, sheetScrim: 
             ),
     )
 
-val LocalThemeColors = staticCompositionLocalOf { Material3Theme.light() }
+val LocalThemeColors = staticCompositionLocalOf {
+    themeColors(isDark = false, colorScheme = lightScheme)
+}

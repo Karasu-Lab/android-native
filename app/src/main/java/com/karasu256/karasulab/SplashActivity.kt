@@ -11,7 +11,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.withFrameNanos
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.karasu256.theme.AppTheme
-import com.karasu256.theme.ThemePreferences
+import com.karasu256.theme.ThemeRepository
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
@@ -19,7 +19,7 @@ import javax.inject.Inject
 class SplashActivity : ComponentActivity() {
     @Inject lateinit var startup: StartupState
 
-    @Inject lateinit var themePreferences: ThemePreferences
+    @Inject lateinit var themeRepository: ThemeRepository
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -29,7 +29,7 @@ class SplashActivity : ComponentActivity() {
         }
         enableEdgeToEdge()
         setContent {
-            AppTheme(containerStyle = themePreferences.style.collectAsStateWithLifecycle().value) {
+            AppTheme(themeRepository) {
                 val splash by startup.splash.collectAsStateWithLifecycle()
                 LaunchedEffect(Unit) {
                     withFrameNanos {}

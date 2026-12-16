@@ -2,6 +2,7 @@ package com.karasu256.accounts.ui.components.button
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
@@ -13,7 +14,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.IconButtonColors
 import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -26,9 +26,8 @@ import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import com.karasu256.accounts.ui.components.settings.GlassBackdrop
-import com.karasu256.theme.ContainerStyle
-import com.karasu256.theme.LocalContainerStyle
 import com.karasu256.theme.LocalThemeColors
+import com.karasu256.theme.LocalThemeWidgets
 
 @Composable
 internal fun GlassButtonSurface(
@@ -85,33 +84,41 @@ fun AppButton(
     outlined: Boolean = false,
     content: @Composable RowScope.() -> Unit,
 ) {
-    if (LocalContainerStyle.current == ContainerStyle.LiquidGlass) {
-        val foreground = LocalContentColor.current
-        GlassButtonSurface(modifier, enabled) { interactions ->
-            Button(
-                onClick,
-                enabled = enabled,
-                interactionSource = interactions,
-                elevation = null,
-                colors =
-                    colors
-                        ?: ButtonDefaults.buttonColors(
-                            containerColor = Color.Transparent,
-                            contentColor = foreground,
-                            disabledContainerColor = Color.Transparent,
-                            disabledContentColor = foreground.copy(alpha = 0.38f),
-                        ),
-                content = content,
+    LocalThemeWidgets.current.Button(onClick, modifier, enabled, colors, outlined, content)
+}
+
+@Composable
+internal fun GlassButton(
+    onClick: () -> Unit,
+    modifier: Modifier,
+    enabled: Boolean,
+    colors: ButtonColors?,
+    content: @Composable RowScope.() -> Unit,
+) {
+    val foreground = LocalContentColor.current
+    val buttonColors =
+        colors
+            ?: ButtonDefaults.buttonColors(
+                containerColor = Color.Transparent,
+                contentColor = foreground,
+                disabledContainerColor = Color.Transparent,
+                disabledContentColor = foreground.copy(alpha = 0.38f),
             )
-        }
-    } else if (outlined) {
-        OutlinedButton(onClick, modifier, enabled, content = content)
-    } else {
+    val background =
+        if (enabled) buttonColors.containerColor else buttonColors.disabledContainerColor
+    GlassButtonSurface(modifier, enabled) { interactions ->
         Button(
             onClick,
-            modifier,
-            enabled,
-            colors = colors ?: ButtonDefaults.buttonColors(),
+            // Cover the full glass surface, including Material's touch target padding.
+            modifier = Modifier.background(background, CircleShape),
+            enabled = enabled,
+            interactionSource = interactions,
+            elevation = null,
+            colors =
+                buttonColors.copy(
+                    containerColor = Color.Transparent,
+                    disabledContainerColor = Color.Transparent,
+                ),
             content = content,
         )
     }
@@ -125,17 +132,24 @@ fun AppFilledIconButton(
     colors: IconButtonColors,
     content: @Composable () -> Unit,
 ) {
-    if (LocalContainerStyle.current == ContainerStyle.LiquidGlass) {
-        GlassButtonSurface(modifier, enabled) { interactions ->
-            FilledIconButton(
-                onClick,
-                enabled = enabled,
-                colors = colors,
-                interactionSource = interactions,
-                content = content,
-            )
-        }
-    } else {
-        FilledIconButton(onClick, modifier, enabled, colors = colors, content = content)
+    LocalThemeWidgets.current.IconButton(onClick, modifier, enabled, colors, content)
+}
+
+@Composable
+internal fun GlassIconButton(
+    onClick: () -> Unit,
+    modifier: Modifier,
+    enabled: Boolean,
+    colors: IconButtonColors,
+    content: @Composable () -> Unit,
+) {
+    GlassButtonSurface(modifier, enabled) { interactions ->
+        FilledIconButton(
+            onClick,
+            enabled = enabled,
+            colors = colors,
+            interactionSource = interactions,
+            content = content,
+        )
     }
 }
