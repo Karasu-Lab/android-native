@@ -121,11 +121,19 @@ internal fun ShellHost(navController: NavHostController, content: @Composable ()
         val canMaximize = mode == ShellPaneMode.Both && !resizing
         val maximizeNavigation =
             remember(canMaximize, resizable) {
-                if (canMaximize) PaneMaximizer { selectedMode = ShellPaneMode.Navigation } else null
+                PaneMaximizer(
+                    if (canMaximize) {
+                        { selectedMode = ShellPaneMode.Navigation }
+                    } else null,
+                )
             }
         val maximizeContent =
             remember(canMaximize, resizable) {
-                if (canMaximize) PaneMaximizer { selectedMode = ShellPaneMode.Content } else null
+                PaneMaximizer(
+                    if (canMaximize) {
+                        { selectedMode = ShellPaneMode.Content }
+                    } else null,
+                )
             }
         val left = position.coerceIn(0.dp, maxWidth)
         val rightStart = (position + (panes?.dividerWidth ?: 0.dp)).coerceIn(0.dp, maxWidth)
@@ -187,7 +195,7 @@ internal fun ShellHost(navController: NavHostController, content: @Composable ()
                     ) {
                         ShellPane(
                             if (openingContent) null else frozen?.content,
-                            maximizeContent,
+                            maximizeContent.takeIf { panes != null },
                             content,
                         )
                     }
