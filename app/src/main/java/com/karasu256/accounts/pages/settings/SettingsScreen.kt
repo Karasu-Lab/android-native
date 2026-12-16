@@ -44,7 +44,6 @@ import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 fun SettingsScreen(
     navigator: DestinationsNavigator,
     viewModel: SettingsViewModel = hiltViewModel(),
-    menuViewModel: AccountMenuViewModel = hiltViewModel(),
 ) {
     val account by viewModel.activeAccount.collectAsStateWithLifecycle()
     val loading by viewModel.loading.collectAsStateWithLifecycle()
@@ -52,7 +51,6 @@ fun SettingsScreen(
         title = stringResource(R.string.settings_title),
         navigator = navigator,
         loading = loading,
-        menuViewModel = menuViewModel,
     ) {
         account?.let { current ->
             SettingsGroup {
@@ -159,8 +157,7 @@ fun AppSettingsContent(
             item {
                 SettingsItem(
                     title = stringResource(R.string.settings_developer_options),
-                    description =
-                        stringResource(R.string.settings_developer_options_description),
+                    description = stringResource(R.string.settings_developer_options_description),
                     leading = { IconTile(Icons.Filled.Code) },
                     chevron = true,
                     onClick = { navigator.navigate(DebugScreenDestination) },
@@ -197,8 +194,7 @@ fun AppSettingsContent(
             SettingsItem(
                 title = stringResource(R.string.settings_build_type),
                 description =
-                    BuildConfig.FLAVOR +
-                        BuildConfig.BUILD_TYPE.replaceFirstChar { it.uppercase() },
+                    BuildConfig.FLAVOR + BuildConfig.BUILD_TYPE.replaceFirstChar { it.uppercase() },
                 leading = { IconTile(Icons.Filled.Build) },
             )
         }

@@ -22,30 +22,53 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.karasu256.accounts.pages.settings.AccountScaffold
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.karasu256.accounts.pages.settings.AccountMenuBusy
+import com.karasu256.accounts.pages.settings.AccountMenuViewModel
+import com.karasu256.accounts.pages.settings.AccountSheet
+import com.karasu256.accounts.pages.settings.AddAccountDialog
 import com.karasu256.accounts.pages.settings.AppSettingsContent
+import com.karasu256.accounts.pages.settings.SignOutDialog
+import com.karasu256.accounts.ui.components.avatar.UserAvatar
+import com.karasu256.accounts.ui.components.dialog.AppDialogSurface
+import com.karasu256.accounts.ui.components.layout.SettingsScaffold
 import com.karasu256.accounts.ui.components.settings.AppBackdrop
+import com.karasu256.accounts.ui.components.settings.SkeletonBar
+import com.karasu256.accounts.ui.components.state.LoadingView
 import com.karasu256.karasulab.R
 import com.karasu256.theme.AppTheme
+import com.karasu256.theme.LocalThemeWidgets
 import com.karasu256.theme.ThemeRepository
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
+import com.ramcosta.composedestinations.generated.destinations.SettingsScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.SignInScreenDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 
 @Composable
@@ -59,22 +82,139 @@ fun AppSurface(repository: ThemeRepository, content: @Composable () -> Unit) {
 
 @Destination<RootGraph>(start = true)
 @Composable
-fun ShellLayout(navigator: DestinationsNavigator) {
+fun ShellLayout(
+    navigator: DestinationsNavigator,
+    menuViewModel: AccountMenuViewModel = hiltViewModel(),
+) {
+    val menu by menuViewModel.uiState.collectAsStateWithLifecycle()
+    val accounts by menuViewModel.accounts.collectAsStateWithLifecycle()
+    val active = accounts?.firstOrNull { it.isActive }
+    val snackbarHostState = remember { SnackbarHostState() }
+    var sheetOpen by rememberSaveable { mutableStateOf(false) }
+    var addDialogOpen by rememberSaveable { mutableStateOf(false) }
+    val message = menu.message?.resolve()
+
+    LaunchedEffect(menuViewModel) {
+        menuViewModel.switched.collect {
+            sheetOpen = false
+        }
+    }
+    LaunchedEffect(message) {
+        if (message != null) {
+            snackbarHostState.showSnackbar(message)
+            menuViewModel.messageShown()
+        }
+    }
+
     var settings by rememberSaveable { mutableStateOf(false) }
     val homeTitle = stringResource(R.string.home_title)
     val settingsTitle = stringResource(R.string.app_settings_title)
     BackHandler(enabled = settings) { settings = false }
 
-    Column(Modifier.fillMaxSize()) {
-        AccountScaffold(
-            title = if (settings) settingsTitle else homeTitle,
-            navigator = navigator,
-            modifier = Modifier.weight(1f).consumeWindowInsets(WindowInsets.navigationBars),
-            shell = true,
-        ) {
-            if (settings) AppSettingsContent(navigator)
+    Box(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize()) {
+            SettingsScaffold(
+                title = if (settings) settingsTitle else homeTitle,
+                onBack = null,
+                snackbarHostState = snackbarHostState,
+                modifier = Modifier.weight(1f).consumeWindowInsets(WindowInsets.navigationBars),
+                actions = {
+                    val account = active
+                    val label =
+                        stringResource(
+                            if (accounts?.isEmpty() == true) R.string.sign_in
+                            else R.string.account_menu,
+                        )
+                    IconButton(
+                        modifier = Modifier.semantics { contentDescription = label },
+                        enabled = accounts != null && menu.busy == AccountMenuBusy.None,
+                        onClick = {
+                            if (accounts?.isEmpty() == true)
+                                navigator.navigate(SignInScreenDestination())
+                            else sheetOpen = true
+                        },
+                    ) {
+                        if (accounts == null) {
+                            SkeletonBar(
+                                width = 32.dp,
+                                height = 32.dp,
+                                modifier = Modifier.clip(CircleShape),
+                            )
+                        } else if (account == null) {
+                            Icon(Icons.Filled.AccountCircle, contentDescription = null)
+                        } else {
+                            UserAvatar(
+                                id = account.id,
+                                label = account.displayName,
+                                imageUrl = account.image,
+                                size = 32.dp,
+                            )
+                        }
+                    }
+                },
+            ) {
+                if (settings) AppSettingsContent(navigator)
+            }
+            ShellNavigationBar(settings, onSelect = { settings = it })
         }
-        ShellNavigationBar(settings, onSelect = { settings = it })
+        when (menu.busy) {
+            AccountMenuBusy.SigningOut -> BusyOverlay(stringResource(R.string.settings_signing_out))
+            AccountMenuBusy.Switching -> BusyOverlay(stringResource(R.string.account_switching))
+            AccountMenuBusy.None -> Unit
+        }
+    }
+    if (sheetOpen && !accounts.isNullOrEmpty()) {
+        AccountSheet(
+            accounts = accounts.orEmpty(),
+            onManage = {
+                sheetOpen = false
+                navigator.navigate(SettingsScreenDestination)
+            },
+            onSwitch = menuViewModel::switchTo,
+            onAddAccount = {
+                sheetOpen = false
+                addDialogOpen = true
+            },
+            onSignOut = {
+                sheetOpen = false
+                menuViewModel.requestSignOut()
+            },
+            onDismiss = { sheetOpen = false },
+        )
+    }
+    if (menu.signOutDialogOpen) {
+        SignOutDialog(
+            onSignOutCurrent = menuViewModel::signOut,
+            onSignOutAll = menuViewModel::signOutAll,
+            onDismiss = menuViewModel::dismissSignOut,
+        )
+    }
+    if (addDialogOpen) {
+        AddAccountDialog(
+            onContinue = { switchToNew ->
+                addDialogOpen = false
+                navigator.navigate(
+                    SignInScreenDestination(addAccount = true, switchToNewAccount = switchToNew),
+                )
+            },
+            onDismiss = { addDialogOpen = false },
+        )
+    }
+}
+
+@Composable
+private fun BusyOverlay(message: String) {
+    if (LocalThemeWidgets.current.glass != null) {
+        AppDialogSurface(onDismissRequest = {}) {
+            LoadingView(modifier = Modifier.height(160.dp), message = message)
+        }
+        return
+    }
+    Surface(
+        modifier = Modifier.fillMaxSize(),
+        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.7f),
+    ) {
+        LoadingView(message = message)
     }
 }
 
