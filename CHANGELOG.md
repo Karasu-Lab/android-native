@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.30.1](https://github.com/Karasu-Lab/android-native/compare/v1.30.0...v1.30.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* raise the version code base above the published builds ([bcfeafb](https://github.com/Karasu-Lab/android-native/commit/bcfeafb26b43b06220760afe7cf4690829c5da8a))
+
 ## [1.30.0](https://github.com/Karasu-Lab/android-native/compare/v1.29.0...v1.30.0) (2026-12-16)
 
 
