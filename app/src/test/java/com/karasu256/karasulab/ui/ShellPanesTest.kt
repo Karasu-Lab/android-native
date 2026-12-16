@@ -39,7 +39,8 @@ class ShellPanesTest {
             assertEquals(ShellPaneMode.Navigation, panes.displayMode(false, ShellPaneMode.Content))
         }
         assertEquals(ShellPaneMode.Content, tablet.displayMode(true, ShellPaneMode.Content))
-        assertEquals(ShellPaneMode.Both, fold.displayMode(true, ShellPaneMode.Content))
+        assertEquals(ShellPaneMode.Content, fold.displayMode(true, ShellPaneMode.Content))
+        assertEquals(ShellPaneMode.Navigation, fold.displayMode(true, ShellPaneMode.Navigation))
     }
 
     @Test

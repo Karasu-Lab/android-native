@@ -1,6 +1,5 @@
 package com.karasu256.karasulab.ui
 
-import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.core.EaseInOut
 import androidx.compose.animation.core.animate
@@ -24,6 +23,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.progressSemantics
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
@@ -54,6 +54,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.window.layout.FoldingFeature
 import androidx.window.layout.WindowInfoTracker
+import com.karasu256.accounts.ui.components.layout.PaneMaximizer
 import com.ramcosta.composedestinations.generated.destinations.ShellLayoutDestination
 import com.ramcosta.composedestinations.generated.destinations.SignInScreenDestination
 
@@ -84,7 +85,7 @@ internal fun ShellHost(navController: NavHostController, content: @Composable ()
             currentShellPanes(maxWidth).takeUnless { route == SignInScreenDestination.route }
         val resizable = panes != null && panes.minLeft < panes.maxLeft
         val hasDetail = route != null && route != root
-        var selectedMode by remember(resizable, hasDetail) { mutableStateOf(ShellPaneMode.Both) }
+        var selectedMode by remember(resizable) { mutableStateOf(ShellPaneMode.Both) }
         val mode = panes?.displayMode(hasDetail, selectedMode)
         val resize = remember(panes, hasDetail) { ShellResize() }
         var dragStart by remember(panes) { mutableStateOf<Dp?>(null) }
@@ -113,11 +114,19 @@ internal fun ShellHost(navController: NavHostController, content: @Composable ()
                     else tween(durationMillis = 260, easing = EaseInOut),
                 label = "Shell pane boundary",
             )
-        // Both panes follow the same boundary, including while a drag interrupts a transition.
         val position = if (panes == null) 0.dp else dragPosition ?: animatedPosition
         val resizing = panes != null && (dragPosition != null || animatedPosition != targetPosition)
         if (!resizing && dragStart != null) SideEffect { dragStart = null }
         val frozen = if (resizing) panes?.resizeWidths(dragStart) else null
+        val canMaximize = mode == ShellPaneMode.Both && !resizing
+        val maximizeNavigation =
+            remember(canMaximize, resizable) {
+                if (canMaximize) PaneMaximizer { selectedMode = ShellPaneMode.Navigation } else null
+            }
+        val maximizeContent =
+            remember(canMaximize, resizable) {
+                if (canMaximize) PaneMaximizer { selectedMode = ShellPaneMode.Content } else null
+            }
         val left = position.coerceIn(0.dp, maxWidth)
         val rightStart = (position + (panes?.dividerWidth ?: 0.dp)).coerceIn(0.dp, maxWidth)
         CompositionLocalProvider(LocalShellNavigation provides navigation) {
@@ -132,14 +141,22 @@ internal fun ShellHost(navController: NavHostController, content: @Composable ()
                             else Modifier,
                         ),
                 ) {
-                    if (panes != null && mode != ShellPaneMode.Content) {
+                    if (panes != null) {
+                        val covered = selectedMode == ShellPaneMode.Content
+                        val navigationWidth =
+                            if (covered) panes.availableWidth + panes.dividerWidth else left
                         Box(
                             Modifier.align(AbsoluteAlignment.CenterLeft)
                                 .width(left)
                                 .fillMaxHeight()
-                                .clipToBounds(),
+                                .clipToBounds()
+                                .wrapContentWidth(AbsoluteAlignment.Left, unbounded = true)
+                                .width(navigationWidth),
                         ) {
-                            ShellPane(frozen?.navigation) {
+                            ShellPane(
+                                if (covered) null else frozen?.navigation,
+                                maximizeNavigation,
+                            ) {
                                 ShellList(
                                     onNavigate = { destination ->
                                         resize.reset()
@@ -153,9 +170,8 @@ internal fun ShellHost(navController: NavHostController, content: @Composable ()
                             }
                         }
                     }
-                    // Keep the same navigation host and back stack across folds and window resizes.
                     Box(Modifier.fillMaxSize().absolutePadding(left = rightStart).clipToBounds()) {
-                        ShellPane(frozen?.content, content)
+                        ShellPane(frozen?.content, maximizeContent, content)
                     }
                     if (panes != null && mode == ShellPaneMode.Both) {
                         ShellDivider(
@@ -183,7 +199,6 @@ internal fun ShellHost(navController: NavHostController, content: @Composable ()
                 if (panes != null) ShellNavigationBar(settings, navigation.onSelect)
             }
         }
-        BackHandler(enabled = mode == ShellPaneMode.Content) { selectedMode = ShellPaneMode.Both }
     }
 }
 
@@ -229,11 +244,7 @@ internal data class ShellPanes(
             )
 
     fun displayMode(hasDetail: Boolean, selectedMode: ShellPaneMode): ShellPaneMode =
-        when {
-            !hasDetail -> ShellPaneMode.Navigation
-            minLeft == maxLeft -> ShellPaneMode.Both
-            else -> selectedMode
-        }
+        if (hasDetail) selectedMode else ShellPaneMode.Navigation
 
     fun navigationWidth(fraction: Float): Dp =
         (availableWidth * fraction).coerceIn(minLeft, maxLeft)
