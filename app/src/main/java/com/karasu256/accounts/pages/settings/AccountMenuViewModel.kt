@@ -1,5 +1,6 @@
 package com.karasu256.accounts.pages.settings
 
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.karasu256.accounts.data.Account
@@ -19,6 +20,10 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+
+internal val LocalAccountMenu = staticCompositionLocalOf<AccountMenuViewModel> {
+    error("Missing account menu")
+}
 
 enum class AccountMenuBusy {
     None,
@@ -40,7 +45,7 @@ constructor(
     private val session: Session,
 ) : ViewModel() {
     val accounts: StateFlow<List<Account>?> =
-        session.accounts.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+        session.accounts.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     private val activeAccount
         get() = accounts.value?.firstOrNull { it.isActive }

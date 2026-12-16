@@ -47,13 +47,12 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.karasu256.accounts.pages.settings.AccountMenuBusy
-import com.karasu256.accounts.pages.settings.AccountMenuViewModel
 import com.karasu256.accounts.pages.settings.AccountSheet
 import com.karasu256.accounts.pages.settings.AddAccountDialog
 import com.karasu256.accounts.pages.settings.AppSettingsContent
+import com.karasu256.accounts.pages.settings.LocalAccountMenu
 import com.karasu256.accounts.pages.settings.SignOutDialog
 import com.karasu256.accounts.ui.components.avatar.UserAvatar
 import com.karasu256.accounts.ui.components.dialog.AppDialogSurface
@@ -92,10 +91,8 @@ fun ShellLayout(navigator: DestinationsNavigator) {
 }
 
 @Composable
-internal fun ShellList(
-    onNavigate: (Direction) -> Unit,
-    menuViewModel: AccountMenuViewModel = hiltViewModel(),
-) {
+internal fun ShellList(onNavigate: (Direction) -> Unit) {
+    val menuViewModel = LocalAccountMenu.current
     val menu by menuViewModel.uiState.collectAsStateWithLifecycle()
     val accounts by menuViewModel.accounts.collectAsStateWithLifecycle()
     val active = accounts?.firstOrNull { it.isActive }

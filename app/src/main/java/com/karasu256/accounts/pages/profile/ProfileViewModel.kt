@@ -13,7 +13,6 @@ import coil3.request.ImageRequest
 import coil3.request.SuccessResult
 import coil3.request.allowHardware
 import coil3.toBitmap
-import com.karasu256.accounts.data.Account
 import com.karasu256.accounts.data.OAuthProvider
 import com.karasu256.accounts.data.ProviderIconOption
 import com.karasu256.accounts.repository.LinkedProviderRepository
@@ -21,7 +20,6 @@ import com.karasu256.accounts.repository.OAuthProviderRepository
 import com.karasu256.accounts.repository.ProfileRepository
 import com.karasu256.accounts.repository.ProviderProfileCacheRepository
 import com.karasu256.accounts.ui.components.UiText
-import com.karasu256.auth.Session
 import com.karasu256.karasulab.R
 import com.karasu256.utils.logging.attempt
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -30,10 +28,8 @@ import java.io.ByteArrayOutputStream
 import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -53,15 +49,11 @@ class ProfileViewModel
 @Inject
 constructor(
     @ApplicationContext private val context: Context,
-    session: Session,
     private val profileRepository: ProfileRepository,
     private val linkedProviderRepository: LinkedProviderRepository,
     private val oauthProviderRepository: OAuthProviderRepository,
     private val profileCache: ProviderProfileCacheRepository,
 ) : ViewModel() {
-    val account: StateFlow<Account?> =
-        session.activeAccount.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
-
     private val _uiState = MutableStateFlow(ProfileUiState())
     val uiState: StateFlow<ProfileUiState> = _uiState.asStateFlow()
 
