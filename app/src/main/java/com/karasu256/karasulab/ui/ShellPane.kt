@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -20,10 +21,16 @@ import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
+import com.karasu256.accounts.ui.components.layout.LocalPaneMaximizer
+import com.karasu256.accounts.ui.components.layout.PaneMaximizer
 import kotlin.math.roundToInt
 
 @Composable
-internal fun ShellPane(resizeWidth: Dp?, content: @Composable () -> Unit) {
+internal fun ShellPane(
+    resizeWidth: Dp?,
+    maximizer: PaneMaximizer?,
+    content: @Composable () -> Unit,
+) {
     val resizing = resizeWidth != null
     val opacity =
         animateFloatAsState(
@@ -33,7 +40,6 @@ internal fun ShellPane(resizeWidth: Dp?, content: @Composable () -> Unit) {
             label = "Settled pane opacity",
         )
     val fading by remember { derivedStateOf { opacity.value < 1f } }
-    // Retain only the drawing during the fade. Each pane owns a single live composition.
     val previous = if (resizing || fading) rememberGraphicsLayer() else null
     val layout =
         when {
@@ -66,6 +72,6 @@ internal fun ShellPane(resizeWidth: Dp?, content: @Composable () -> Unit) {
             }
             .then(layout),
     ) {
-        content()
+        CompositionLocalProvider(LocalPaneMaximizer provides maximizer, content = content)
     }
 }

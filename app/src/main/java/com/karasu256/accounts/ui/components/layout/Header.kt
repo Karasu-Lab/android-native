@@ -11,10 +11,15 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.OpenInFull
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
@@ -30,11 +35,29 @@ import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.karasu256.karasulab.R
 import com.karasu256.theme.LocalThemeColors
 import com.karasu256.theme.LocalThemeWidgets
 import com.karasu256.theme.frostedGlassColors
+
+internal fun interface PaneMaximizer {
+    fun maximize()
+}
+
+internal val LocalPaneMaximizer = compositionLocalOf<PaneMaximizer?> { null }
+
+@Composable
+private fun MaximizeButton(maximizer: PaneMaximizer? = LocalPaneMaximizer.current) {
+    IconButton(enabled = maximizer != null, onClick = { maximizer?.maximize() }) {
+        Icon(
+            imageVector = Icons.Filled.OpenInFull,
+            contentDescription = stringResource(R.string.pane_maximize),
+        )
+    }
+}
 
 internal fun headerSurfaceColor(glass: Boolean, supportsBlur: Boolean, surface: Color): Color =
     when {
@@ -114,6 +137,7 @@ fun Header(
                         overflow = TextOverflow.Ellipsis,
                         style = MaterialTheme.typography.titleLarge,
                     )
+                    MaximizeButton()
                     actions?.invoke(this)
                 }
             }

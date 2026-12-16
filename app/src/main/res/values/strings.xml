@@ -59,6 +59,7 @@
     <string name="strength_strong">強い</string>
 
     <string name="home_title">ホーム</string>
+    <string name="pane_maximize">最大化</string>
     <string name="app_settings_title">設定</string>
     <string name="account_manage">アカウントを管理</string>
     <string name="account_menu">アカウントメニュー</string>
