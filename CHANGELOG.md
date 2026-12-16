@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.28.0](https://github.com/Karasu-Lab/android-native/compare/v1.27.1...v1.28.0) (2026-12-16)
+
+
+### Features
+
+* add a URL Cleaner tool to the home screen ([7b317b7](https://github.com/Karasu-Lab/android-native/commit/7b317b75866776e98c947fb35c60b9f2c30dadc5))
+
 ## [1.27.1](https://github.com/Karasu-Lab/android-native/compare/v1.27.0...v1.27.1) (2026-12-16)
 
 
