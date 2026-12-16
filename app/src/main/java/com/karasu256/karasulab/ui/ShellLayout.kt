@@ -153,7 +153,7 @@ fun ShellLayout(
                     }
                 },
             ) {
-                if (settings) AppSettingsContent(navigator)
+                if (settings) AppSettingsContent(navigator) else HomeScreen()
             }
             ShellNavigationBar(settings, onSelect = { settings = it })
         }
