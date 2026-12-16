@@ -129,6 +129,14 @@ internal fun ShellHost(navController: NavHostController, content: @Composable ()
             }
         val left = position.coerceIn(0.dp, maxWidth)
         val rightStart = (position + (panes?.dividerWidth ?: 0.dp)).coerceIn(0.dp, maxWidth)
+        val openingContent =
+            mode == ShellPaneMode.Both &&
+                dragStart == null &&
+                dragPosition == null &&
+                position > targetPosition
+        val contentWidth =
+            if (openingContent && panes != null) panes.availableWidth - targetPosition
+            else maxWidth - rightStart
         CompositionLocalProvider(LocalShellNavigation provides navigation) {
             Column(Modifier.fillMaxSize()) {
                 Box(
@@ -170,8 +178,18 @@ internal fun ShellHost(navController: NavHostController, content: @Composable ()
                             }
                         }
                     }
-                    Box(Modifier.fillMaxSize().absolutePadding(left = rightStart).clipToBounds()) {
-                        ShellPane(frozen?.content, maximizeContent, content)
+                    Box(
+                        Modifier.fillMaxSize()
+                            .absolutePadding(left = rightStart)
+                            .clipToBounds()
+                            .wrapContentWidth(AbsoluteAlignment.Right, unbounded = true)
+                            .width(contentWidth),
+                    ) {
+                        ShellPane(
+                            if (openingContent) null else frozen?.content,
+                            maximizeContent,
+                            content,
+                        )
                     }
                     if (panes != null && mode == ShellPaneMode.Both) {
                         ShellDivider(
