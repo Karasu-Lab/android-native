@@ -79,13 +79,14 @@ jobs:
         uses: actions/checkout@v7
         with:
           ref: ${{ github.head_ref }}
+          fetch-depth: 2
 
       - name: Push the build number to the pull request
         if: *pushable
         env:
           VERSION_CODE: ${{ steps.allocate.outputs.version_code }}
         run: |
-          if [[ "$(git log -1 --format=%s)" == "chore: raise the build number to "* ]]; then
+          if git diff --quiet HEAD~1 HEAD -- ':(exclude)build-number'; then
             exit 0
           fi
           git rm -q --ignore-unmatch 'build-number/*'
