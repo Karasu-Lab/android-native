@@ -4,6 +4,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.karasu256.accounts.data.Account
+import com.karasu256.accounts.repository.AccountRepository
 import com.karasu256.accounts.ui.components.UiText
 import com.karasu256.auth.Session
 import com.karasu256.karasulab.R
@@ -43,9 +44,10 @@ class AccountMenuViewModel
 @Inject
 constructor(
     private val session: Session,
+    accountRepository: AccountRepository,
 ) : ViewModel() {
     val accounts: StateFlow<List<Account>?> =
-        session.accounts.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+        accountRepository.accounts.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     private val activeAccount
         get() = accounts.value?.firstOrNull { it.isActive }

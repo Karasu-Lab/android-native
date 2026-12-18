@@ -1,8 +1,8 @@
 package com.karasu256.accounts.ui.components.form
 
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
@@ -24,8 +24,6 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.sp
 import com.karasu256.karasulab.R
 
@@ -58,7 +56,7 @@ fun TextEntryField(
         placeholder = placeholder,
         error = error,
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = imeAction),
-        keyboardActions = KeyboardActions(onAny = { onImeAction() }),
+        onImeAction = onImeAction,
     )
 }
 
@@ -109,11 +107,10 @@ fun PasswordField(
         enabled = enabled,
         label = label,
         error = error,
-        visualTransformation =
-            if (visible) VisualTransformation.None else PasswordVisualTransformation(),
+        obfuscation = if (visible) TextObfuscationMode.Visible else TextObfuscationMode.Hidden,
         keyboardOptions =
             KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = imeAction),
-        keyboardActions = KeyboardActions(onAny = { onImeAction() }),
+        onImeAction = onImeAction,
         trailingIcon = {
             IconButton(onClick = { visible = !visible }, enabled = enabled) {
                 Icon(
@@ -159,6 +156,6 @@ fun CodeField(
                 capitalization = KeyboardCapitalization.Characters,
                 imeAction = ImeAction.Done,
             ),
-        keyboardActions = KeyboardActions(onAny = { onImeAction() }),
+        onImeAction = onImeAction,
     )
 }

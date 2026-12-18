@@ -143,14 +143,6 @@ fun SettingsItem(
             }
             ListItem(
                 modifier = Modifier.weight(1f),
-                headlineContent = {
-                    Text(
-                        text = title,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        color = titleColor,
-                    )
-                },
                 supportingContent =
                     descriptionContent
                         ?: description?.let {
@@ -161,7 +153,14 @@ fun SettingsItem(
                         containerColor = Color.Transparent,
                         supportingColor = descriptionColor,
                     ),
-            )
+            ) {
+                Text(
+                    text = title,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    color = titleColor,
+                )
+            }
             if (trailing != null || chevron) {
                 Box(Modifier.padding(end = 16.dp), contentAlignment = Alignment.CenterEnd) {
                     if (trailing != null) trailing()
