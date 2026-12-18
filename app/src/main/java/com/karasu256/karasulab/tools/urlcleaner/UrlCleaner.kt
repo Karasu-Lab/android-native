@@ -8,6 +8,8 @@ internal object UrlCleaner {
 
     private val link = Regex("""https?://[^\s\p{Z}<>"「」『』【】（）]+""", RegexOption.IGNORE_CASE)
 
+    private val cleaners: List<IURLCleaner> = listOf(URLCleanerXRepository)
+
     fun clean(text: String): Result? {
         for (match in link.findAll(text)) {
             val url =
@@ -20,32 +22,10 @@ internal object UrlCleaner {
             val query = url.indexOf('?')
             if (query !in 0 until fragment) return Result(url, false)
 
-            // Preserve the original encoding, parameter order, duplicates and fragment.
-            val fields = url.substring(query + 1, fragment).split('&')
-            val retained = fields.filterNot {
-                val key = Uri.decode(it.substringBefore('=')).lowercase()
-                isTrackingParameter(host, key)
-            }
-            if (retained.size == fields.size) return Result(url, false)
-            val remaining = retained.joinToString("&")
-            val cleaned =
-                url.take(query) +
-                    (if (remaining.isEmpty()) "" else "?" + remaining) +
-                    url.substring(fragment)
-            return Result(cleaned, true)
+            val cleaner = cleaners.firstOrNull { it.matches(host) } ?: DefaultURLCleaner
+            val cleaned = cleaner.clean(Uri.parse(url)).toString()
+            return Result(cleaned, cleaned != url)
         }
         return null
-    }
-
-    private fun isTrackingParameter(host: String, key: String): Boolean {
-        fun matches(domain: String) = host == domain || host.endsWith(".$domain")
-        return when {
-            key.startsWith("utm_") || key == "fbclid" || key == "gclid" || key == "msclkid" -> true
-            matches("youtube.com") || matches("youtu.be") -> key == "si" || key == "feature"
-            matches("x.com") || matches("twitter.com") -> key == "s" || key == "t"
-            matches("instagram.com") -> key == "igsh" || key == "igshid"
-            matches("spotify.com") -> key == "si"
-            else -> false
-        }
     }
 }
