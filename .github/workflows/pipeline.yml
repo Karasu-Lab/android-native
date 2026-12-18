@@ -85,6 +85,9 @@ jobs:
         env:
           VERSION_CODE: ${{ steps.allocate.outputs.version_code }}
         run: |
+          if [[ "$(git log -1 --format=%s)" == "chore: raise the build number to "* ]]; then
+            exit 0
+          fi
           git rm -q --ignore-unmatch 'build-number/*'
           mkdir -p build-number
           touch "build-number/${VERSION_CODE}"
