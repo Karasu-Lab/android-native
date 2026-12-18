@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.32.0](https://github.com/Karasu-Lab/android-native/compare/v1.31.0...v1.32.0) (2026-12-18)
+
+
+### Features
+
+* split the URL cleaner into per-domain repositories ([fd4cc35](https://github.com/Karasu-Lab/android-native/commit/fd4cc35f316cb7a2811542bcf1f55ee6480be2b5))
+
 ## [1.31.0](https://github.com/Karasu-Lab/android-native/compare/v1.30.3...v1.31.0) (2026-12-16)
 
 
