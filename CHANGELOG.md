@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.32.1](https://github.com/Karasu-Lab/android-native/compare/v1.32.0...v1.32.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* load the active account profile through the account repository ([2f68447](https://github.com/Karasu-Lab/android-native/commit/2f68447aa65df58449f3811ea29d643f3992c808))
+
 ## [1.32.0](https://github.com/Karasu-Lab/android-native/compare/v1.31.0...v1.32.0) (2026-12-18)
 
 
