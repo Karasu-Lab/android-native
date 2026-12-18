@@ -21,12 +21,10 @@ constructor(
     private val accountClient: AccountClient,
     private val apiClient: ApiClient,
     private val uploads: CdnUploadRepository,
+    private val accounts: AccountRepository,
     private val session: Session,
 ) {
-    suspend fun refresh() {
-        val profile = apiCall { apiClient.profile() }
-        session.updateProfile(profile.id, profile.name, profile.image)
-    }
+    suspend fun refresh() = accounts.refresh()
 
     suspend fun updateName(name: String) {
         accountClient
