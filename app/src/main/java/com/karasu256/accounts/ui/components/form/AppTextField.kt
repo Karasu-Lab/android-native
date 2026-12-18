@@ -7,19 +7,29 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.KeyboardActionHandler
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.TextObfuscationMode
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SecureTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.innerShadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import com.karasu256.theme.LocalThemeWidgets
@@ -36,9 +46,9 @@ fun AppTextField(
     error: String? = null,
     placeholder: String? = null,
     textStyle: TextStyle = LocalTextStyle.current,
-    visualTransformation: VisualTransformation = VisualTransformation.None,
+    obfuscation: TextObfuscationMode? = null,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
-    keyboardActions: KeyboardActions = KeyboardActions.Default,
+    onImeAction: () -> Unit = {},
     trailingIcon: (@Composable () -> Unit)? = null,
 ) {
     LocalThemeWidgets.current.fields.Field(
@@ -50,11 +60,29 @@ fun AppTextField(
         error,
         placeholder,
         textStyle,
-        visualTransformation,
+        obfuscation,
         keyboardOptions,
-        keyboardActions,
+        onImeAction,
         trailingIcon,
     )
+}
+
+@Composable
+private fun rememberSyncedTextState(
+    value: String,
+    onValueChange: (String) -> Unit,
+): TextFieldState {
+    val state = rememberTextFieldState(value)
+    val currentValue by rememberUpdatedState(value)
+    val currentOnValueChange by rememberUpdatedState(onValueChange)
+    LaunchedEffect(value) {
+        if (state.text.toString() != value) state.setTextAndPlaceCursorAtEnd(value)
+    }
+    LaunchedEffect(state) {
+        snapshotFlow { state.text.toString() }
+            .collect { if (it != currentValue) currentOnValueChange(it) }
+    }
+    return state
 }
 
 open class TextFieldWidget @Inject constructor() {
@@ -68,11 +96,28 @@ open class TextFieldWidget @Inject constructor() {
         error: String?,
         placeholder: String?,
         textStyle: TextStyle,
-        visualTransformation: VisualTransformation,
+        obfuscation: TextObfuscationMode?,
         keyboardOptions: KeyboardOptions,
-        keyboardActions: KeyboardActions,
+        onImeAction: () -> Unit,
         trailingIcon: (@Composable () -> Unit)?,
     ) {
+        if (obfuscation != null) {
+            OutlinedSecureTextField(
+                state = rememberSyncedTextState(value, onValueChange),
+                modifier = modifier,
+                enabled = enabled,
+                textStyle = textStyle,
+                label = { Text(label) },
+                placeholder = placeholder?.let { { Text(it) } },
+                isError = error != null,
+                supportingText = error?.let { { Text(it) } },
+                textObfuscationMode = obfuscation,
+                keyboardOptions = keyboardOptions,
+                onKeyboardAction = KeyboardActionHandler { onImeAction() },
+                trailingIcon = trailingIcon,
+            )
+            return
+        }
         OutlinedTextField(
             value = value,
             onValueChange = onValueChange,
@@ -84,9 +129,8 @@ open class TextFieldWidget @Inject constructor() {
             singleLine = true,
             isError = error != null,
             supportingText = error?.let { { Text(it) } },
-            visualTransformation = visualTransformation,
             keyboardOptions = keyboardOptions,
-            keyboardActions = keyboardActions,
+            keyboardActions = KeyboardActions(onAny = { onImeAction() }),
             trailingIcon = trailingIcon,
         )
     }
@@ -103,53 +147,69 @@ class GlassTextFieldWidget @Inject constructor() : TextFieldWidget() {
         error: String?,
         placeholder: String?,
         textStyle: TextStyle,
-        visualTransformation: VisualTransformation,
+        obfuscation: TextObfuscationMode?,
         keyboardOptions: KeyboardOptions,
-        keyboardActions: KeyboardActions,
+        onImeAction: () -> Unit,
         trailingIcon: (@Composable () -> Unit)?,
     ) {
         val colors = glassFieldColors()
         val shape = RoundedCornerShape(16.dp)
-        Column(modifier) {
-            TextField(
-                value = value,
-                onValueChange = onValueChange,
-                modifier =
-                    Modifier.fillMaxWidth()
-                        .background(colors.container, shape)
-                        .innerShadow(
-                            shape,
-                            Shadow(8.dp, colors.shade, offset = DpOffset(3.dp, 3.dp)),
-                        )
-                        .innerShadow(
-                            shape,
-                            Shadow(8.dp, colors.light, offset = DpOffset((-3).dp, (-3).dp)),
-                        ),
-                enabled = enabled,
-                textStyle = textStyle,
-                label = { Text(label) },
-                placeholder = placeholder?.let { { Text(it) } },
-                singleLine = true,
-                isError = error != null,
-                visualTransformation = visualTransformation,
-                keyboardOptions = keyboardOptions,
-                keyboardActions = keyboardActions,
-                trailingIcon = trailingIcon,
-                shape = shape,
-                colors =
-                    TextFieldDefaults.colors(
-                        focusedContainerColor = Color.Transparent,
-                        unfocusedContainerColor = Color.Transparent,
-                        disabledContainerColor = Color.Transparent,
-                        errorContainerColor = Color.Transparent,
-                        focusedIndicatorColor = Color.Transparent,
-                        unfocusedIndicatorColor = Color.Transparent,
-                        disabledIndicatorColor = Color.Transparent,
-                        errorIndicatorColor = Color.Transparent,
-                        focusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                        cursorColor = MaterialTheme.colorScheme.onSurface,
-                    ),
+        val fieldModifier =
+            Modifier.fillMaxWidth()
+                .background(colors.container, shape)
+                .innerShadow(shape, Shadow(8.dp, colors.shade, offset = DpOffset(3.dp, 3.dp)))
+                .innerShadow(
+                    shape,
+                    Shadow(8.dp, colors.light, offset = DpOffset((-3).dp, (-3).dp)),
+                )
+        val fieldColors =
+            TextFieldDefaults.colors(
+                focusedContainerColor = Color.Transparent,
+                unfocusedContainerColor = Color.Transparent,
+                disabledContainerColor = Color.Transparent,
+                errorContainerColor = Color.Transparent,
+                focusedIndicatorColor = Color.Transparent,
+                unfocusedIndicatorColor = Color.Transparent,
+                disabledIndicatorColor = Color.Transparent,
+                errorIndicatorColor = Color.Transparent,
+                focusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                cursorColor = MaterialTheme.colorScheme.onSurface,
             )
+        Column(modifier) {
+            if (obfuscation != null) {
+                SecureTextField(
+                    state = rememberSyncedTextState(value, onValueChange),
+                    modifier = fieldModifier,
+                    enabled = enabled,
+                    textStyle = textStyle,
+                    label = { Text(label) },
+                    placeholder = placeholder?.let { { Text(it) } },
+                    isError = error != null,
+                    textObfuscationMode = obfuscation,
+                    keyboardOptions = keyboardOptions,
+                    onKeyboardAction = KeyboardActionHandler { onImeAction() },
+                    trailingIcon = trailingIcon,
+                    shape = shape,
+                    colors = fieldColors,
+                )
+            } else {
+                TextField(
+                    value = value,
+                    onValueChange = onValueChange,
+                    modifier = fieldModifier,
+                    enabled = enabled,
+                    textStyle = textStyle,
+                    label = { Text(label) },
+                    placeholder = placeholder?.let { { Text(it) } },
+                    singleLine = true,
+                    isError = error != null,
+                    keyboardOptions = keyboardOptions,
+                    keyboardActions = KeyboardActions(onAny = { onImeAction() }),
+                    trailingIcon = trailingIcon,
+                    shape = shape,
+                    colors = fieldColors,
+                )
+            }
             if (error != null) {
                 Text(
                     text = error,

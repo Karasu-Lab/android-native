@@ -124,7 +124,7 @@ internal fun ShellHost(
         val position = if (panes == null) 0.dp else dragPosition ?: animatedPosition
         val resizing = panes != null && (dragPosition != null || animatedPosition != targetPosition)
         if (!resizing && dragStart != null) SideEffect { dragStart = null }
-        val frozen = if (resizing) panes?.resizeWidths(dragStart) else null
+        val frozen = if (resizing) panes.resizeWidths(dragStart) else null
         val canMaximize = mode == ShellPaneMode.Both && !resizing
         val maximizeNavigation =
             remember(canMaximize, resizable) {
@@ -150,7 +150,7 @@ internal fun ShellHost(
                 dragPosition == null &&
                 position > targetPosition
         val contentWidth =
-            if (openingContent && panes != null) panes.availableWidth - targetPosition
+            if (openingContent) panes.availableWidth - targetPosition
             else maxWidth - rightStart
         CompositionLocalProvider(
             LocalShellNavigation provides navigation,
