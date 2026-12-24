@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.32.4](https://github.com/Karasu-Lab/android-native/compare/v1.32.3...v1.32.4) (2026-12-24)
+
+
+### Bug Fixes
+
+* show only the platform of a session ([cf8d74d](https://github.com/Karasu-Lab/android-native/commit/cf8d74db22eeec1105262a5db4599c675197a7ce))
+
 ## [1.32.3](https://github.com/Karasu-Lab/android-native/compare/v1.32.2...v1.32.3) (2026-12-24)
 
 
