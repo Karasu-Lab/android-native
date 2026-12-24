@@ -8,8 +8,8 @@ import com.karasu256.accounts.data.dto.PasskeyRegisterRequest
 import com.karasu256.auth.AuthClient
 import com.karasu256.auth.Session
 import com.karasu256.auth.credential.CredentialProvider
-import com.karasu256.utils.http.ApiException
-import com.karasu256.utils.http.ServerErrorCode
+import com.karasu256.auth.credential.PasskeyException
+import com.karasu256.auth.credential.PasskeyFailure
 import com.karasu256.utils.http.apiCall
 import com.karasu256.utils.http.bodyString
 import com.karasu256.utils.http.ensureSuccess
@@ -63,9 +63,9 @@ constructor(
         val passkey =
             apiCall { accountClient.listPasskeys(session.cookieHeader()) }.firstOrNull {
                 it.id == id
-            } ?: throw ApiException(404, ServerErrorCode.PasskeyNotFound, null)
+            } ?: throw PasskeyException(PasskeyFailure.NotRegistered)
         val credentialId =
-            passkey.credentialID ?: throw ApiException(404, ServerErrorCode.PasskeyNotFound, null)
+            passkey.credentialID ?: throw PasskeyException(PasskeyFailure.NotRegistered)
         val challenge = authClient.requestPasskeyChallenge()
         val allowCredentials = buildJsonArray {
             add(

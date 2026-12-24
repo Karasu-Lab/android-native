@@ -64,9 +64,8 @@
     <string name="error_passkey_unsupported">この端末はパスキーに対応していません</string>
     <string name="error_passkey_rejected">パスキーの操作が拒否されました。このアプリのドメインがパスキーに関連付けられているか確認してください</string>
     <string name="error_passkey_unexpected">パスキーの操作中に予期しないエラーが発生しました</string>
-    <string name="error_passkey_challenge_expired">パスキーの確認の有効期限が切れました。もう一度お試しください</string>
     <string name="error_passkey_not_found">サーバーにこのパスキーが登録されていません</string>
-    <string name="error_passkey_verification_failed">サーバーがパスキーを検証できませんでした</string>
+    <string name="error_server_message">%1$s</string>
 
     <string name="strength_weak">弱い</string>
     <string name="strength_fair">普通</string>

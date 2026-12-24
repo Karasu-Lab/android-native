@@ -20,11 +20,11 @@ import com.karasu256.utils.cookieHeader
 import com.karasu256.utils.http.ApiException
 import com.karasu256.utils.http.ErrorBody
 import com.karasu256.utils.http.RateLimitBody
-import com.karasu256.utils.http.ServerErrorCode
 import com.karasu256.utils.http.bodyString
 import com.karasu256.utils.http.ensureSuccess
 import com.karasu256.utils.logging.Log
 import java.io.IOException
+import java.net.HttpURLConnection
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.coroutines.cancellation.CancellationException
@@ -136,7 +136,7 @@ internal constructor(
         try {
             response.ensureSuccess()
         } catch (e: ApiException) {
-            if (e.code == ServerErrorCode.AccountAlreadySignedIn) return
+            if (e.status == HttpURLConnection.HTTP_CONFLICT) return
             throw e
         }
         val cookie = created ?: throw ApiException(response.code(), null, null)
@@ -199,7 +199,7 @@ internal constructor(
                 400,
                 401,
                 429 ->
-                    if (code == ServerErrorCode.InvalidOtp) SignInResult.InvalidCode
+                    if (code == "INVALID_OTP") SignInResult.InvalidCode
                     else SignInResult.ExpiredCode
                 else -> SignInResult.Failed
             }
@@ -227,17 +227,18 @@ internal constructor(
 
     private fun rejection(method: String, response: Response<ResponseBody>): SignInResult {
         val status = response.code()
-        val code =
-            response.errorBody()?.use { body ->
-                runCatching { json.decodeFromString<ErrorBody>(body.string()).code }
+        val body =
+            response.errorBody()?.use { raw ->
+                runCatching { json.decodeFromString<ErrorBody>(raw.string()) }
                     .onFailure { Log.e("AuthRepository", "Unreadable $method error body", it) }
                     .getOrNull()
             }
-        Log.e("AuthRepository", "$method sign-in was refused with $status $code")
+        val detail = body?.reason ?: body?.message ?: body?.error
+        Log.e("AuthRepository", "$method sign-in was refused with $status $detail")
         return when (status) {
             429 -> SignInResult.RateLimited
             in 500..599 -> SignInResult.ServerError
-            in 400..403 -> SignInResult.Rejected(status, code)
+            in 400..403 -> SignInResult.Rejected(status, detail)
             else -> SignInResult.Failed
         }
     }

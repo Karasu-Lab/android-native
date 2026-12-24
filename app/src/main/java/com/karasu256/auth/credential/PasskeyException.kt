@@ -7,6 +7,7 @@ enum class PasskeyFailure {
     Interrupted,
     Unsupported,
     Rejected,
+    NotRegistered,
     Unexpected,
 }
 

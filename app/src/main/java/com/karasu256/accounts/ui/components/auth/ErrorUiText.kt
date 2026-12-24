@@ -5,7 +5,6 @@ import com.karasu256.auth.credential.PasskeyException
 import com.karasu256.auth.credential.PasskeyFailure
 import com.karasu256.karasulab.R
 import com.karasu256.utils.http.ApiException
-import com.karasu256.utils.http.ServerErrorCode
 import com.karasu256.utils.http.toApiException
 import java.io.IOException
 import retrofit2.HttpException
@@ -16,9 +15,14 @@ fun Throwable.toCauseUiText(fallback: Int = R.string.error_unknown): UiText =
         is IOException -> UiText(R.string.error_network)
         is PasskeyException -> UiText(failure.messageRes())
         is HttpException -> toApiException().toCauseUiText(fallback)
-        is ApiException -> UiText(messageRes(status, code, fallback))
+        is ApiException -> serverUiText(status, detail, fallback)
         else -> UiText(fallback)
     }
+
+/** Shows the message the server sent, and falls back to the status when it sent none. */
+fun serverUiText(status: Int, detail: String?, fallback: Int): UiText =
+    if (detail != null) UiText(R.string.error_server_message, listOf(detail))
+    else UiText(statusMessageRes(status, fallback))
 
 fun PasskeyFailure.messageRes(): Int =
     when (this) {
@@ -28,26 +32,16 @@ fun PasskeyFailure.messageRes(): Int =
         PasskeyFailure.Interrupted -> R.string.error_passkey_interrupted
         PasskeyFailure.Unsupported -> R.string.error_passkey_unsupported
         PasskeyFailure.Rejected -> R.string.error_passkey_rejected
+        PasskeyFailure.NotRegistered -> R.string.error_passkey_not_found
         PasskeyFailure.Unexpected -> R.string.error_passkey_unexpected
     }
 
-fun messageRes(status: Int, code: ServerErrorCode?, fallback: Int): Int =
-    when (code) {
-        ServerErrorCode.ChallengeNotFound -> R.string.error_passkey_challenge_expired
-        ServerErrorCode.PasskeyNotFound -> R.string.error_passkey_not_found
-        ServerErrorCode.AuthenticationFailed,
-        ServerErrorCode.FailedToVerifyRegistration -> R.string.error_passkey_verification_failed
-        ServerErrorCode.AccountAlreadySignedIn -> R.string.error_account_already_signed_in
-        ServerErrorCode.InvalidPassword -> R.string.security_wrong_password
-        ServerErrorCode.PasswordTooShort -> R.string.security_weak_password
-        ServerErrorCode.InvalidOtp -> R.string.code_invalid
-        null ->
-            when (status) {
-                401 -> R.string.error_session_expired
-                403 -> R.string.error_forbidden
-                404 -> R.string.error_not_found
-                429 -> R.string.error_rate_limited
-                in 500..599 -> R.string.error_server
-                else -> fallback
-            }
+private fun statusMessageRes(status: Int, fallback: Int): Int =
+    when (status) {
+        401 -> R.string.error_session_expired
+        403 -> R.string.error_forbidden
+        404 -> R.string.error_not_found
+        429 -> R.string.error_rate_limited
+        in 500..599 -> R.string.error_server
+        else -> fallback
     }
