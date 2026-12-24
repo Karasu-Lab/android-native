@@ -9,7 +9,6 @@ import com.karasu256.utils.http.toApiException
 import java.io.IOException
 import retrofit2.HttpException
 
-/** Maps a failure to the message that names its cause, so no case collapses into a generic one. */
 fun Throwable.toCauseUiText(fallback: Int = R.string.error_unknown): UiText =
     when (this) {
         is IOException -> UiText(R.string.error_network)
@@ -19,7 +18,6 @@ fun Throwable.toCauseUiText(fallback: Int = R.string.error_unknown): UiText =
         else -> UiText(fallback)
     }
 
-/** Shows the message the server sent, and falls back to the status when it sent none. */
 fun serverUiText(status: Int, detail: String?, fallback: Int): UiText =
     if (detail != null) UiText(R.string.error_server_message, listOf(detail))
     else UiText(statusMessageRes(status, fallback))
