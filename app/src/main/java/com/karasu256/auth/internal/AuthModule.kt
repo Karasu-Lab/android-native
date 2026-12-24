@@ -1,6 +1,7 @@
 package com.karasu256.auth.internal
 
 import android.content.Context
+import android.os.Build
 import androidx.room.Room
 import com.karasu256.auth.AuthHttpClient
 import com.karasu256.auth.internal.local.AppDatabase
@@ -8,6 +9,7 @@ import com.karasu256.auth.internal.local.RoomSessionStore
 import com.karasu256.auth.internal.local.SessionStore
 import com.karasu256.karasulab.BuildConfig
 import com.karasu256.utils.OriginInterceptor
+import com.karasu256.utils.UserAgentInterceptor
 import com.karasu256.utils.logging.HttpErrorLoggingInterceptor
 import dagger.Binds
 import dagger.Module
@@ -30,6 +32,11 @@ internal object AuthModule {
     @AuthHttpClient
     fun provideAuthHttpClient(): OkHttpClient =
         OkHttpClient.Builder()
+            .addInterceptor(
+                UserAgentInterceptor(
+                    "KarasuLab/${BuildConfig.VERSION_NAME} (Linux; Android ${Build.VERSION.RELEASE}; ${Build.MODEL})",
+                ),
+            )
             .addInterceptor(OriginInterceptor("https://${BuildConfig.AUTH_HOST}"))
             .addInterceptor(HttpErrorLoggingInterceptor())
             .build()

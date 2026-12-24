@@ -8,6 +8,9 @@ import com.karasu256.accounts.data.dto.PasskeyRegisterRequest
 import com.karasu256.auth.AuthClient
 import com.karasu256.auth.Session
 import com.karasu256.auth.credential.CredentialProvider
+import com.karasu256.auth.credential.PasskeyException
+import com.karasu256.auth.credential.PasskeyFailure
+import com.karasu256.utils.http.apiCall
 import com.karasu256.utils.http.bodyString
 import com.karasu256.utils.http.ensureSuccess
 import com.karasu256.utils.setCookies
@@ -57,13 +60,12 @@ constructor(
     }
 
     suspend fun test(id: String, credentials: CredentialProvider): Boolean {
+        val passkey =
+            apiCall { accountClient.listPasskeys(session.cookieHeader()) }.firstOrNull {
+                it.id == id
+            } ?: throw PasskeyException(PasskeyFailure.NotRegistered)
         val credentialId =
-            checkNotNull(
-                accountClient
-                    .listPasskeys(session.cookieHeader())
-                    .first { it.id == id }
-                    .credentialID,
-            )
+            passkey.credentialID ?: throw PasskeyException(PasskeyFailure.NotRegistered)
         val challenge = authClient.requestPasskeyChallenge()
         val allowCredentials = buildJsonArray {
             add(

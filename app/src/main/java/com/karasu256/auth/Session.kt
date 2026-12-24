@@ -109,15 +109,18 @@ internal constructor(
     }
 
     suspend fun activeSessions(): List<ActiveSession> {
-        return apiCall { service.listSessions(sessionCookie.header()) }
-            .map {
+        val cookie = sessionCookie.header()
+        val tokens = apiCall { service.listSessions(cookie) }.associateBy { it.id }
+        return apiCall { service.sessionOverviews(cookie) }
+            .mapNotNull { overview ->
+                val entry = tokens[overview.id] ?: return@mapNotNull null
                 ActiveSession(
-                    id = it.id,
-                    token = it.token,
-                    createdAt = it.createdAt,
-                    ipAddress = it.ipAddress,
-                    userAgent = it.userAgent,
-                    current = isCurrent(it.token),
+                    id = overview.id,
+                    token = entry.token,
+                    createdAt = overview.createdAt,
+                    ipAddress = overview.ipAddress,
+                    client = overview.client,
+                    current = overview.current,
                 )
             }
     }

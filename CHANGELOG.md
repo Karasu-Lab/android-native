@@ -1,5 +1,27 @@
 # Changelog
 
+## [1.32.4](https://github.com/Karasu-Lab/android-native/compare/v1.32.3...v1.32.4) (2026-12-24)
+
+
+### Bug Fixes
+
+* show only the platform of a session ([cf8d74d](https://github.com/Karasu-Lab/android-native/commit/cf8d74db22eeec1105262a5db4599c675197a7ce))
+
+## [1.32.3](https://github.com/Karasu-Lab/android-native/compare/v1.32.2...v1.32.3) (2026-12-24)
+
+
+### Bug Fixes
+
+* show the session client the server reports instead of guessing it ([0adad2c](https://github.com/Karasu-Lab/android-native/commit/0adad2cfaf3ba4bf966e427372591179797e65a5))
+
+## [1.32.2](https://github.com/Karasu-Lab/android-native/compare/v1.32.1...v1.32.2) (2026-12-24)
+
+
+### Bug Fixes
+
+* report the cause of each passkey failure instead of a generic error ([39da6f1](https://github.com/Karasu-Lab/android-native/commit/39da6f1dfd551fd954fb89fd89b661472053f5ea))
+* show the error message the API returns instead of matching error codes ([44ab957](https://github.com/Karasu-Lab/android-native/commit/44ab957b03b6f00f53b512d352c1170e8c792168))
+
 ## [1.32.1](https://github.com/Karasu-Lab/android-native/compare/v1.32.0...v1.32.1) (2026-12-18)
 
 

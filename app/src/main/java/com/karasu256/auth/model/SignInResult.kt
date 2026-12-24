@@ -3,7 +3,11 @@ package com.karasu256.auth.model
 sealed interface SignInResult {
     data object Success : SignInResult
 
-    data object InvalidCredentials : SignInResult
+    data class Rejected(val status: Int, val detail: String?) : SignInResult
+
+    data object RateLimited : SignInResult
+
+    data object ServerError : SignInResult
 
     data object NetworkError : SignInResult
 

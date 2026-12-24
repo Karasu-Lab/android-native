@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.karasu256.accounts.data.ActiveSession
+import com.karasu256.accounts.data.SessionPlatform
 import com.karasu256.accounts.pages.settings.AccountScaffold
 import com.karasu256.accounts.ui.components.button.RoundIconButton
 import com.karasu256.accounts.ui.components.dialog.ConfirmDialog
@@ -30,7 +31,6 @@ import com.karasu256.accounts.ui.components.state.EmptyText
 import com.karasu256.accounts.ui.components.state.ErrorRetry
 import com.karasu256.karasulab.R
 import com.karasu256.utils.DateTimeUtils
-import com.karasu256.utils.UserAgentUtils
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
@@ -91,11 +91,10 @@ fun ActiveSessionsScreen(
 
 @Composable
 private fun SessionItem(session: ActiveSession, revoking: Boolean, onRevoke: () -> Unit) {
-    val platform = UserAgentUtils.platformOf(session.userAgent)
+    val platform = session.client.platform
     val title =
-        listOfNotNull(platform, UserAgentUtils.browserOf(session.userAgent))
-            .joinToString(" • ")
-            .ifEmpty { stringResource(R.string.active_sessions_unknown_device) }
+        platform?.let { stringResource(it.labelRes()) }
+            ?: stringResource(R.string.active_sessions_unknown_device)
     val details =
         listOfNotNull(
                 "${stringResource(R.string.active_sessions_created_at)}: ${DateTimeUtils.formatDateTime(session.createdAt)}",
@@ -109,8 +108,8 @@ private fun SessionItem(session: ActiveSession, revoking: Boolean, onRevoke: () 
         leading = {
             val icon =
                 when (platform) {
-                    "Android" -> Icons.Filled.PhoneAndroid
-                    "iOS" -> Icons.Filled.PhoneIphone
+                    SessionPlatform.Android -> Icons.Filled.PhoneAndroid
+                    SessionPlatform.Ios -> Icons.Filled.PhoneIphone
                     else -> Icons.Filled.Computer
                 }
             IconTile(icon, if (session.current) Tone.Primary else Tone.Neutral)
@@ -129,3 +128,12 @@ private fun SessionItem(session: ActiveSession, revoking: Boolean, onRevoke: () 
         },
     )
 }
+
+private fun SessionPlatform.labelRes(): Int =
+    when (this) {
+        SessionPlatform.Android -> R.string.session_platform_android
+        SessionPlatform.Ios -> R.string.session_platform_ios
+        SessionPlatform.Windows -> R.string.session_platform_windows
+        SessionPlatform.Macos -> R.string.session_platform_macos
+        SessionPlatform.Linux -> R.string.session_platform_linux
+    }

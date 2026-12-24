@@ -76,8 +76,8 @@ fun SecurityScreen(
         loading = state.loading,
         snackbarHostState = snackbarHostState,
     ) {
-        if (state.loadFailed) {
-            ErrorRetry(message = stringResource(R.string.load_error), onRetry = viewModel::load)
+        state.loadError?.let { error ->
+            ErrorRetry(message = error.resolve(), onRetry = viewModel::load)
         }
         SettingsGroup {
             item {
