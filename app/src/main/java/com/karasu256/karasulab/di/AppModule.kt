@@ -28,6 +28,7 @@ object AppModule {
     @Singleton
     fun provideJson(): Json = Json {
         ignoreUnknownKeys = true
+        coerceInputValues = true
         explicitNulls = false
     }
 

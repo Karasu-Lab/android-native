@@ -6,6 +6,7 @@ import com.karasu256.auth.dto.OneTimeTokenRequest
 import com.karasu256.auth.dto.PasskeyVerifyRequest
 import com.karasu256.auth.dto.RevokeSessionRequest
 import com.karasu256.auth.dto.SessionEntryResponse
+import com.karasu256.auth.dto.SessionOverviewResponse
 import com.karasu256.auth.dto.SocialSignInRequest
 import com.karasu256.auth.dto.VerifyOtpRequest
 import kotlinx.serialization.json.JsonObject
@@ -67,6 +68,9 @@ internal interface AuthService {
         @Header("Cookie") cookie: String,
         @Body body: JsonObject = JsonObject(emptyMap()),
     ): Response<ResponseBody>
+
+    @GET("api/users/me/sessions")
+    suspend fun sessionOverviews(@Header("Cookie") cookie: String): List<SessionOverviewResponse>
 
     @GET("api/auth/list-sessions")
     suspend fun listSessions(@Header("Cookie") cookie: String): List<SessionEntryResponse>

@@ -1,6 +1,8 @@
 package com.karasu256.accounts.data
 
 import com.karasu256.auth.model.SignInResult
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 
 data class Account(
     val id: String,
@@ -70,11 +72,35 @@ data class AuthorizedAppDetail(
     val createdAt: String,
 )
 
+@Serializable
+enum class SessionPlatform {
+    @SerialName("android") Android,
+    @SerialName("ios") Ios,
+    @SerialName("windows") Windows,
+    @SerialName("macos") Macos,
+    @SerialName("linux") Linux,
+}
+
+@Serializable
+enum class SessionApplication {
+    @SerialName("karasulab") KarasuLab,
+    @SerialName("edge") Edge,
+    @SerialName("firefox") Firefox,
+    @SerialName("chrome") Chrome,
+    @SerialName("safari") Safari,
+}
+
+@Serializable
+data class SessionClient(
+    val platform: SessionPlatform? = null,
+    val application: SessionApplication? = null,
+)
+
 data class ActiveSession(
     val id: String,
     val token: String,
     val createdAt: String,
     val ipAddress: String?,
-    val userAgent: String?,
+    val client: SessionClient,
     val current: Boolean,
 )
