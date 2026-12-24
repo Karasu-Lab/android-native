@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.32.3](https://github.com/Karasu-Lab/android-native/compare/v1.32.2...v1.32.3) (2026-12-24)
+
+
+### Bug Fixes
+
+* show the session client the server reports instead of guessing it ([0adad2c](https://github.com/Karasu-Lab/android-native/commit/0adad2cfaf3ba4bf966e427372591179797e65a5))
+
 ## [1.32.2](https://github.com/Karasu-Lab/android-native/compare/v1.32.1...v1.32.2) (2026-12-24)
 
 
