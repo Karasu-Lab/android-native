@@ -1,9 +1,15 @@
 package com.karasu256.auth.model
 
+import com.karasu256.utils.http.ServerErrorCode
+
 sealed interface SignInResult {
     data object Success : SignInResult
 
-    data object InvalidCredentials : SignInResult
+    data class Rejected(val status: Int, val code: ServerErrorCode?) : SignInResult
+
+    data object RateLimited : SignInResult
+
+    data object ServerError : SignInResult
 
     data object NetworkError : SignInResult
 

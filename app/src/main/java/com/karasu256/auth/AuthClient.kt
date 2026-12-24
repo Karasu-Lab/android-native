@@ -17,8 +17,10 @@ import com.karasu256.auth.model.PasskeyChallenge
 import com.karasu256.auth.model.SignInLookup
 import com.karasu256.auth.model.SignInResult
 import com.karasu256.utils.cookieHeader
+import com.karasu256.utils.http.ApiException
 import com.karasu256.utils.http.ErrorBody
 import com.karasu256.utils.http.RateLimitBody
+import com.karasu256.utils.http.ServerErrorCode
 import com.karasu256.utils.http.bodyString
 import com.karasu256.utils.http.ensureSuccess
 import com.karasu256.utils.logging.Log
@@ -131,8 +133,14 @@ internal constructor(
                 body = PasskeyVerifyRequest(json.parseToJsonElement(responseJson)),
             )
         val created = SessionCookie.from(response)
-        response.ensureSuccess()
-        service.signOut(checkNotNull(created).toHeader()).ensureSuccess()
+        try {
+            response.ensureSuccess()
+        } catch (e: ApiException) {
+            if (e.code == ServerErrorCode.AccountAlreadySignedIn) return
+            throw e
+        }
+        val cookie = created ?: throw ApiException(response.code(), null, null)
+        service.signOut(cookie.toHeader()).ensureSuccess()
     }
 
     suspend fun startEmailChallenge(email: String): ChallengeOutcome =
@@ -191,7 +199,7 @@ internal constructor(
                 400,
                 401,
                 429 ->
-                    if (code == "INVALID_OTP") SignInResult.InvalidCode
+                    if (code == ServerErrorCode.InvalidOtp) SignInResult.InvalidCode
                     else SignInResult.ExpiredCode
                 else -> SignInResult.Failed
             }
@@ -208,27 +216,29 @@ internal constructor(
         try {
             val response = request()
             response.body()?.close()
-            response.errorBody()?.close()
-            when {
-                response.code() in 400..403 -> {
-                    Log.e("AuthRepository", "$method sign-in was rejected with ${response.code()}")
-                    SignInResult.InvalidCredentials
-                }
-
-                !response.isSuccessful -> {
-                    Log.e("AuthRepository", "$method sign-in failed with ${response.code()}")
-                    SignInResult.Failed
-                }
-
-                else -> completer.finish(response, rejectKnown)
-            }
+            if (response.isSuccessful) completer.finish(response, rejectKnown)
+            else rejection(method, response)
         } catch (e: CancellationException) {
             throw e
         } catch (e: IOException) {
             Log.e("AuthRepository", "$method sign-in failed on the network: $e", e)
             SignInResult.NetworkError
-        } catch (e: Exception) {
-            Log.e("AuthRepository", "$method sign-in failed: $e", e)
-            SignInResult.Failed
         }
+
+    private fun rejection(method: String, response: Response<ResponseBody>): SignInResult {
+        val status = response.code()
+        val code =
+            response.errorBody()?.use { body ->
+                runCatching { json.decodeFromString<ErrorBody>(body.string()).code }
+                    .onFailure { Log.e("AuthRepository", "Unreadable $method error body", it) }
+                    .getOrNull()
+            }
+        Log.e("AuthRepository", "$method sign-in was refused with $status $code")
+        return when (status) {
+            429 -> SignInResult.RateLimited
+            in 500..599 -> SignInResult.ServerError
+            in 400..403 -> SignInResult.Rejected(status, code)
+            else -> SignInResult.Failed
+        }
+    }
 }

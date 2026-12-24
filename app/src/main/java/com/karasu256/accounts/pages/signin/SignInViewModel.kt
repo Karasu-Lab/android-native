@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.karasu256.accounts.ui.components.UiText
 import com.karasu256.accounts.ui.components.auth.ProviderMethod
+import com.karasu256.accounts.ui.components.auth.toCauseUiText
 import com.karasu256.accounts.ui.components.toUiText
 import com.karasu256.auth.AuthClient
 import com.karasu256.auth.OAuthClient
@@ -123,7 +124,7 @@ constructor(
                 authClient.lookup(state.email.trim())
             }
                 .getOrElse { error ->
-                    _uiState.update { it.copy(emailError = error.toUiText()) }
+                    _uiState.update { it.copy(emailError = error.toCauseUiText()) }
                     return@launchBusy
                 }
             when (outcome) {
@@ -173,7 +174,7 @@ constructor(
                 flow.start("passkey", _uiState.value.addingAccount, credentials)
             }
                 .getOrElse { error ->
-                    reportPasskeyError(fromStep, error.toUiText(R.string.error_passkey_failed))
+                    reportPasskeyError(fromStep, error.toCauseUiText(R.string.error_passkey_failed))
                     return@launchBusy
                 }
             if (start is LoginStart.Completed) {

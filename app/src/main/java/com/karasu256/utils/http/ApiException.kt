@@ -8,12 +8,15 @@ import retrofit2.Response
 
 class ApiException(
     val status: Int,
-    val code: String?,
+    val code: ServerErrorCode?,
     message: String?,
     cause: Throwable? = null,
-) : Exception("HTTP $status${code?.let { " $it" }.orEmpty()}: $message", cause)
+) : Exception(message, cause)
 
-private val errorJson = Json { ignoreUnknownKeys = true }
+private val errorJson = Json {
+    ignoreUnknownKeys = true
+    coerceInputValues = true
+}
 
 private fun parseErrorBody(raw: String?): ErrorBody? =
     raw?.takeIf { it.isNotBlank() }

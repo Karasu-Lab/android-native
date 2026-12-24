@@ -9,7 +9,7 @@ data class RateLimitBody(
 
 @Serializable
 data class ErrorBody(
-    val code: String? = null,
+    val code: ServerErrorCode? = null,
     val message: String? = null,
     val error: String? = null,
     val reason: String? = null,
