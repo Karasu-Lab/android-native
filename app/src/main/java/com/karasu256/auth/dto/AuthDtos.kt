@@ -1,5 +1,6 @@
 package com.karasu256.auth.dto
 
+import com.karasu256.accounts.data.SessionClient
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
@@ -66,6 +67,15 @@ data class EmailChallengeRequest(
 @Serializable
 data class VerifyOtpRequest(
     val otp: String,
+)
+
+@Serializable
+data class SessionOverviewResponse(
+    val id: String,
+    val current: Boolean,
+    val createdAt: String,
+    val ipAddress: String? = null,
+    val client: SessionClient = SessionClient(),
 )
 
 @Serializable
