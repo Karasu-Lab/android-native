@@ -31,7 +31,7 @@ class AuthFlowTest {
             fixture.service.signInResponse = { response(code = 401) }
 
             assertEquals(
-                SignInResult.InvalidCredentials,
+                SignInResult.Rejected(401, null),
                 fixture.authClient.signInWithGoogle("id-token"),
             )
             assertFalse(session.isSignedIn.first())

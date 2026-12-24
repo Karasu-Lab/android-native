@@ -8,9 +8,9 @@ import com.karasu256.accounts.data.SecuritySettings
 import com.karasu256.accounts.repository.PasskeyRepository
 import com.karasu256.accounts.repository.SecurityRepository
 import com.karasu256.accounts.ui.components.UiText
+import com.karasu256.accounts.ui.components.auth.toCauseUiText
 import com.karasu256.auth.credential.CredentialProvider
 import com.karasu256.karasulab.R
-import com.karasu256.utils.http.ApiException
 import com.karasu256.utils.logging.attempt
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -41,7 +41,7 @@ data class PasskeyNameDialogState(
 
 data class SecurityUiState(
     val loading: Boolean = true,
-    val loadFailed: Boolean = false,
+    val loadError: UiText? = null,
     val settings: SecuritySettings? = null,
     val passwordDialog: PasswordDialogState? = null,
     val registering: Boolean = false,
@@ -68,13 +68,17 @@ constructor(
     }
 
     fun load() {
-        _uiState.update { it.copy(loading = true, loadFailed = false) }
+        _uiState.update { it.copy(loading = true, loadError = null) }
         viewModelScope.launch {
             attempt { securityRepository.settings() }
                 .onSuccess { settings ->
                     _uiState.update { it.copy(loading = false, settings = settings) }
                 }
-                .onFailure { _uiState.update { it.copy(loading = false, loadFailed = true) } }
+                .onFailure { error ->
+                    _uiState.update {
+                        it.copy(loading = false, loadError = error.toCauseUiText(R.string.load_error))
+                    }
+                }
         }
     }
 
@@ -127,13 +131,9 @@ constructor(
                     if (!hasPassword) load()
                 }
                 .onFailure { error ->
-                    val message =
-                        when ((error as? ApiException)?.code) {
-                            "INVALID_PASSWORD" -> R.string.security_wrong_password
-                            "PASSWORD_TOO_SHORT" -> R.string.security_weak_password
-                            else -> R.string.error_unknown
-                        }
-                    updatePasswordDialog { it.copy(saving = false, error = UiText(message)) }
+                    updatePasswordDialog {
+                        it.copy(saving = false, error = error.toCauseUiText())
+                    }
                 }
         }
     }
@@ -152,11 +152,11 @@ constructor(
                         )
                     }
                 }
-                .onFailure {
+                .onFailure { error ->
                     _uiState.update {
                         it.copy(
                             registering = false,
-                            message = UiText(R.string.passkey_register_failed),
+                            message = error.toCauseUiText(R.string.passkey_register_failed),
                         )
                     }
                 }
@@ -186,11 +186,11 @@ constructor(
                     }
                     load()
                 }
-                .onFailure {
+                .onFailure { error ->
                     _uiState.update {
                         it.copy(
                             passkeyNameDialog = dialog.copy(saving = false),
-                            message = UiText(R.string.passkey_register_failed),
+                            message = error.toCauseUiText(R.string.passkey_register_failed),
                         )
                     }
                 }
@@ -208,8 +208,10 @@ constructor(
                             it.copy(message = UiText(R.string.passkey_test_succeeded))
                         }
                 }
-                .onFailure {
-                    _uiState.update { it.copy(message = UiText(R.string.passkey_test_failed)) }
+                .onFailure { error ->
+                    _uiState.update {
+                        it.copy(message = error.toCauseUiText(R.string.passkey_test_failed))
+                    }
                 }
             _uiState.update { it.copy(testingPasskeyId = null) }
         }
@@ -225,8 +227,10 @@ constructor(
         viewModelScope.launch {
             attempt { passkeyRepository.delete(passkey.id) }
                 .onSuccess { load() }
-                .onFailure {
-                    _uiState.update { it.copy(message = UiText(R.string.passkey_delete_failed)) }
+                .onFailure { error ->
+                    _uiState.update {
+                        it.copy(message = error.toCauseUiText(R.string.passkey_delete_failed))
+                    }
                 }
             _uiState.update { it.copy(deletingPasskeyId = null) }
         }

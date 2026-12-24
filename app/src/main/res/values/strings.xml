@@ -52,6 +52,20 @@
     <string name="error_sso_unsupported">このメールアドレスは SSO でのサインインが必要です。ブラウザからサインインしてください。</string>
     <string name="error_network">ネットワークに接続できませんでした</string>
     <string name="error_unknown">エラーが発生しました。もう一度お試しください。</string>
+    <string name="error_session_expired">セッションの有効期限が切れました。サインインし直してください</string>
+    <string name="error_forbidden">この操作は許可されていません</string>
+    <string name="error_not_found">対象が見つかりませんでした</string>
+    <string name="error_rate_limited">リクエストが多すぎます。しばらくしてからお試しください</string>
+    <string name="error_server">サーバーでエラーが発生しました。しばらくしてからお試しください</string>
+    <string name="error_passkey_no_credential">この端末に利用できるパスキーがありません</string>
+    <string name="error_passkey_no_create_option">この端末ではパスキーを作成できません。パスキーに対応したプロバイダーを設定してください</string>
+    <string name="error_passkey_provider_unavailable">パスキーのプロバイダーが利用できません。端末の設定を確認してください</string>
+    <string name="error_passkey_interrupted">パスキーの操作が中断されました。もう一度お試しください</string>
+    <string name="error_passkey_unsupported">この端末はパスキーに対応していません</string>
+    <string name="error_passkey_rejected">パスキーの操作が拒否されました。このアプリのドメインがパスキーに関連付けられているか確認してください</string>
+    <string name="error_passkey_unexpected">パスキーの操作中に予期しないエラーが発生しました</string>
+    <string name="error_passkey_not_found">サーバーにこのパスキーが登録されていません</string>
+    <string name="error_server_message">%1$s</string>
 
     <string name="strength_weak">弱い</string>
     <string name="strength_fair">普通</string>

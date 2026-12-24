@@ -2,6 +2,7 @@ package com.karasu256.accounts.pages.signin
 
 import com.karasu256.accounts.ui.components.UiText
 import com.karasu256.accounts.ui.components.auth.ProviderMethod
+import com.karasu256.accounts.ui.components.auth.serverUiText
 import com.karasu256.auth.model.SignInResult
 import com.karasu256.karasulab.R
 
@@ -35,6 +36,8 @@ fun SignInResult.toError(fallback: Int): UiText? =
         SignInResult.PasskeyMismatch -> UiText(R.string.error_passkey_mismatch)
         SignInResult.InvalidCode -> UiText(R.string.code_invalid)
         SignInResult.ExpiredCode -> UiText(R.string.code_expired)
-        SignInResult.InvalidCredentials,
+        is SignInResult.Rejected -> serverUiText(status, detail, fallback)
+        SignInResult.RateLimited -> UiText(R.string.error_rate_limited)
+        SignInResult.ServerError -> UiText(R.string.error_server)
         SignInResult.Failed -> UiText(fallback)
     }

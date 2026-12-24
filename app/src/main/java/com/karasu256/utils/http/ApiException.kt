@@ -9,11 +9,13 @@ import retrofit2.Response
 class ApiException(
     val status: Int,
     val code: String?,
-    message: String?,
+    val detail: String?,
     cause: Throwable? = null,
-) : Exception("HTTP $status${code?.let { " $it" }.orEmpty()}: $message", cause)
+) : Exception(detail, cause)
 
 private val errorJson = Json { ignoreUnknownKeys = true }
+
+private fun ErrorBody.detail(): String? = reason ?: message ?: error
 
 private fun parseErrorBody(raw: String?): ErrorBody? =
     raw?.takeIf { it.isNotBlank() }
@@ -25,12 +27,7 @@ private fun parseErrorBody(raw: String?): ErrorBody? =
 
 fun HttpException.toApiException(): ApiException {
     val body = parseErrorBody(response()?.errorBody()?.use { it.string() })
-    return ApiException(
-        code(),
-        body?.code,
-        body?.reason ?: body?.message ?: body?.error ?: message(),
-        this,
-    )
+    return ApiException(code(), body?.code, body?.detail(), this)
 }
 
 fun Response<ResponseBody>.ensureSuccess() {
@@ -39,15 +36,11 @@ fun Response<ResponseBody>.ensureSuccess() {
         return
     }
     val body = parseErrorBody(errorBody()?.use { it.string() })
-    throw ApiException(
-        code(),
-        body?.code,
-        body?.reason ?: body?.message ?: body?.error ?: message(),
-    )
+    throw ApiException(code(), body?.code, body?.detail())
 }
 
 fun Response<ResponseBody>.bodyString(): String =
-    body()?.use { it.string() } ?: throw ApiException(code(), null, "Empty response body")
+    body()?.use { it.string() } ?: throw ApiException(code(), null, null)
 
 suspend fun <T> apiCall(block: suspend () -> T): T =
     try {
