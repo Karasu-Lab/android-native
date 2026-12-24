@@ -225,11 +225,6 @@
     <string name="session_platform_windows">Windows</string>
     <string name="session_platform_macos">macOS</string>
     <string name="session_platform_linux">Linux</string>
-    <string name="session_application_karasulab">Karasu Lab アプリ</string>
-    <string name="session_application_edge">Edge</string>
-    <string name="session_application_firefox">Firefox</string>
-    <string name="session_application_chrome">Chrome</string>
-    <string name="session_application_safari">Safari</string>
     <string name="active_sessions_revoke">セッションを破棄</string>
     <string name="active_sessions_revoked">セッションを破棄しました</string>
     <string name="active_sessions_revoke_title">セッションを破棄しますか？</string>

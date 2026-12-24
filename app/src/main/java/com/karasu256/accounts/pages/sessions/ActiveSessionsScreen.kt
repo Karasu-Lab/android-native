@@ -19,7 +19,6 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.karasu256.accounts.data.ActiveSession
-import com.karasu256.accounts.data.SessionApplication
 import com.karasu256.accounts.data.SessionPlatform
 import com.karasu256.accounts.pages.settings.AccountScaffold
 import com.karasu256.accounts.ui.components.button.RoundIconButton
@@ -94,12 +93,8 @@ fun ActiveSessionsScreen(
 private fun SessionItem(session: ActiveSession, revoking: Boolean, onRevoke: () -> Unit) {
     val platform = session.client.platform
     val title =
-        listOfNotNull(
-                platform?.let { stringResource(it.labelRes()) },
-                session.client.application?.let { stringResource(it.labelRes()) },
-            )
-            .joinToString(" • ")
-            .ifEmpty { stringResource(R.string.active_sessions_unknown_device) }
+        platform?.let { stringResource(it.labelRes()) }
+            ?: stringResource(R.string.active_sessions_unknown_device)
     val details =
         listOfNotNull(
                 "${stringResource(R.string.active_sessions_created_at)}: ${DateTimeUtils.formatDateTime(session.createdAt)}",
@@ -141,13 +136,4 @@ private fun SessionPlatform.labelRes(): Int =
         SessionPlatform.Windows -> R.string.session_platform_windows
         SessionPlatform.Macos -> R.string.session_platform_macos
         SessionPlatform.Linux -> R.string.session_platform_linux
-    }
-
-private fun SessionApplication.labelRes(): Int =
-    when (this) {
-        SessionApplication.KarasuLab -> R.string.session_application_karasulab
-        SessionApplication.Edge -> R.string.session_application_edge
-        SessionApplication.Firefox -> R.string.session_application_firefox
-        SessionApplication.Chrome -> R.string.session_application_chrome
-        SessionApplication.Safari -> R.string.session_application_safari
     }
